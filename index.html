@@ -18,6 +18,8 @@
       --primary-hover: #1d4ed8;
       --success: #16a34a;
       --success-hover: #15803d;
+      --whatsapp: #15803d;
+      --whatsapp-hover: #166534;
       --warning: #d97706;
       --danger: #dc2626;
       --text-main: #0f172a;
@@ -215,7 +217,7 @@
 
     .input-desktop {
       width: 100%;
-      max-width: 270px;
+      max-width: 240px;
     }
 
     .input-desktop:focus, .select-desktop:focus {
@@ -236,6 +238,24 @@
 
     .btn-primary:hover {
       background: var(--primary-hover);
+    }
+
+    .btn-whatsapp {
+      background: var(--whatsapp);
+      color: white;
+      border: none;
+      padding: 8px 13px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-whatsapp:hover {
+      background: var(--whatsapp-hover);
     }
 
     .btn-secondary {
@@ -348,6 +368,17 @@
       color: #1e293b;
       padding: 2px 7px;
       border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .prov-pill {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 2px 7px;
+      border-radius: 4px;
       font-size: 11px;
       font-weight: 600;
     }
@@ -567,7 +598,7 @@
       color: #334155;
     }
 
-    .form-field input, .form-field select {
+    .form-field input, .form-field select, .form-field textarea {
       padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: 4px;
@@ -577,7 +608,7 @@
       color: var(--text-main);
     }
 
-    .form-field input:focus, .form-field select:focus {
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
       border-color: var(--primary);
     }
 
@@ -585,6 +616,15 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 6px;
+    }
+
+    .input-with-btn input, .input-with-btn select {
+      flex: 1;
     }
 
     .margin-preview {
@@ -693,6 +733,7 @@
       </nav>
 
       <main class="main-view">
+        <!-- MÓDULO 1: CAJA / VENTAS -->
         <section id="mod-caja" class="module-screen active">
           <div class="toolbar">
             <div class="toolbar-left">
@@ -754,11 +795,12 @@
           </div>
         </section>
 
+        <!-- MÓDULO 2: INVENTARIO -->
         <section id="mod-inventario" class="module-screen">
           <div class="toolbar">
             <div class="toolbar-left">
               <strong>Inventario</strong>
-              <input type="text" class="input-desktop" id="invSearchInput" placeholder="Buscar nombre, marca, código o SKU..." oninput="actualizarVistas()" />
+              <input type="text" class="input-desktop" id="invSearchInput" placeholder="Buscar nombre, código, SKU o proveedor..." oninput="actualizarVistas()" />
               <select class="select-desktop" id="invCategoriaFilter" onchange="actualizarVistas()">
                 <option value="">Todas las categorías</option>
                 <option value="Tecnología">Tecnología</option>
@@ -768,12 +810,18 @@
                 <option value="Hogar">Hogar</option>
                 <option value="General">General</option>
               </select>
+              <select class="select-desktop" id="invProveedorFilter" onchange="actualizarVistas()">
+                <option value="">Todos los proveedores</option>
+              </select>
               <label class="checkbox-row">
                 <input type="checkbox" id="soloBajoStock" onchange="actualizarVistas()" />
                 Bajo stock (≤ 5)
               </label>
             </div>
             <div class="action-group">
+              <button class="btn-whatsapp" onclick="abrirModalWhatsAppAgotados()">
+                <span>📲 Enviar Agotados WhatsApp (<span id="countAgotadosBtn">0</span>)</span>
+              </button>
               <button class="btn-primary" onclick="abrirModalProducto()">+ Nuevo Producto</button>
             </div>
           </div>
@@ -806,6 +854,7 @@
                     <th>Código / SKU</th>
                     <th>Producto</th>
                     <th>Categoría</th>
+                    <th>Proveedor</th>
                     <th>Unidad</th>
                     <th>Costo</th>
                     <th>Venta</th>
@@ -820,6 +869,7 @@
           </div>
         </section>
 
+        <!-- MÓDULO 3: REPORTES -->
         <section id="mod-reportes" class="module-screen">
           <div class="toolbar">
             <strong>Resumen de Caja del Día</strong>
@@ -848,6 +898,7 @@
     </footer>
   </div>
 
+  <!-- MODAL CREAR / EDITAR PRODUCTO -->
   <div id="modalProducto" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -916,6 +967,15 @@
             </div>
           </div>
 
+          <div class="form-field">
+            <label for="prodProveedor">Proveedor</label>
+            <div class="input-with-btn">
+              <input type="text" id="prodProveedor" list="listaProveedores" placeholder="Elige o escribe el proveedor..." />
+              <datalist id="listaProveedores"></datalist>
+              <button type="button" class="btn-secondary" onclick="agregarProveedorRapido()" title="Registrar nuevo proveedor">+ Nuevo</button>
+            </div>
+          </div>
+
           <div class="form-grid-2">
             <div class="form-field">
               <label for="prodCosto">Precio de costo (Q)</label>
@@ -945,8 +1005,50 @@
     </div>
   </div>
 
+  <!-- MODAL ENVIAR AGOTADOS POR WHATSAPP -->
+  <div id="modalWhatsApp" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>Enviar Agotados / Bajo Stock por WhatsApp</span>
+        <button class="btn-top" onclick="cerrarModalWhatsApp()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="waFiltroProveedor">Filtrar por proveedor</label>
+            <select id="waFiltroProveedor" onchange="generarMensajeWhatsApp()">
+              <option value="">Todos los proveedores</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="waNivelStock">Incluir productos</label>
+            <select id="waNivelStock" onchange="generarMensajeWhatsApp()">
+              <option value="bajo">Agotados y bajo stock (≤ 5)</option>
+              <option value="cero">Solo agotados (Stock = 0)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="waTelefono">Teléfono WhatsApp del proveedor (opcional)</label>
+          <input type="tel" id="waTelefono" placeholder="Ej. 50235650881 (si lo dejas vacío eliges contacto en WhatsApp)" />
+        </div>
+
+        <div class="form-field">
+          <label for="waMensajePreview">Mensaje a enviar</label>
+          <textarea id="waMensajePreview" rows="8" style="resize:vertical; line-height:1.4;"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="copiarMensajeWhatsApp()">Copiar texto</button>
+        <button type="button" class="btn-secondary" onclick="cerrarModalWhatsApp()">Cancelar</button>
+        <button type="button" class="btn-whatsapp" onclick="enviarWhatsAppAhora()">Abrir WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = 'tienda_pos_pro_state_v3';
+    const STORAGE_KEY = 'tienda_pos_pro_state_v4';
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(console.error);
@@ -968,44 +1070,101 @@
       btnInstall.style.display = 'none';
     });
 
-    const PRODUCTOS_DEMO = [
-      { codigo: 'TEC-1001', nombre: 'Mouse Inalámbrico Óptico Logitech M170', categoria: 'Tecnología', unidad: 'Pieza', costo: 48.00, precio: 85.00, stock: 15, incluyeIva: true, imagen: '' },
-      { codigo: 'TEC-1002', nombre: 'Teclado USB Español Genius KB-110', categoria: 'Tecnología', unidad: 'Pieza', costo: 65.00, precio: 110.00, stock: 10, incluyeIva: true, imagen: '' },
-      { codigo: 'TEC-1003', nombre: 'Cable HDMI 2.0 Mallado 2 Metros', categoria: 'Tecnología', unidad: 'Pieza', costo: 22.00, precio: 45.00, stock: 25, incluyeIva: true, imagen: '' },
-      { codigo: 'ABR-2001', nombre: 'Azúcar Blanca Refinada Bolsa', categoria: 'Abarrotes', unidad: 'Libra', costo: 3.50, precio: 5.50, stock: 4, incluyeIva: true, imagen: '' }
+    const PROVEEDORES_BASE = [
+      'Distribuidora Central',
+      'Importadora Tech GT',
+      'Abarrotera Mayorista',
+      'Droguería Nacional',
+      'Proveedor General'
+    ];
+
+    const PRODUCTOS_INICIALES = [
+      { codigo: 'TEC-1001', nombre: 'Mouse Inalámbrico Óptico Logitech M170', categoria: 'Tecnología', proveedor: 'Importadora Tech GT', unidad: 'Pieza', costo: 48.00, precio: 85.00, stock: 15, incluyeIva: true, imagen: '' },
+      { codigo: 'TEC-1002', nombre: 'Teclado USB Español Genius KB-110', categoria: 'Tecnología', proveedor: 'Importadora Tech GT', unidad: 'Pieza', costo: 65.00, precio: 110.00, stock: 10, incluyeIva: true, imagen: '' },
+      { codigo: 'TEC-1003', nombre: 'Cable HDMI 2.0 Mallado 2 Metros', categoria: 'Tecnología', proveedor: 'Distribuidora Central', unidad: 'Pieza', costo: 22.00, precio: 45.00, stock: 0, incluyeIva: true, imagen: '' },
+      { codigo: 'ABR-2001', nombre: 'Azúcar Blanca Refinada Bolsa', categoria: 'Abarrotes', proveedor: 'Abarrotera Mayorista', unidad: 'Libra', costo: 3.50, precio: 5.50, stock: 4, incluyeIva: true, imagen: '' }
     ];
 
     let productos = [];
+    let proveedores = [];
     let carrito = [];
     let ventasHoy = 0;
     let ingresosHoy = 0;
 
     function cargarEstado() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v2');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v3');
         if (raw) {
           const data = JSON.parse(raw);
-          productos = Array.isArray(data.productos) ? data.productos : PRODUCTOS_DEMO.map(p => ({ ...p }));
+          productos = Array.isArray(data.productos) ? data.productos : PRODUCTOS_INICIALES.map(p => ({ ...p }));
+          proveedores = Array.isArray(data.proveedores) ? data.proveedores : [...PROVEEDORES_BASE];
           ventasHoy = Number(data.ventasHoy) || 0;
           ingresosHoy = Number(data.ingresosHoy) || 0;
+          sincronizarProveedores();
           return;
         }
       } catch (err) {
         console.error('Error leyendo estado:', err);
       }
-      productos = PRODUCTOS_DEMO.map(p => ({ ...p }));
+      productos = PRODUCTOS_INICIALES.map(p => ({ ...p }));
+      proveedores = [...PROVEEDORES_BASE];
+      sincronizarProveedores();
     }
 
     function guardarEstado() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           productos,
+          proveedores,
           ventasHoy,
           ingresosHoy
         }));
       } catch (err) {
         alert('No se pudo guardar: el almacenamiento local está lleno. Usa fotos más ligeras o enlaces.');
       }
+    }
+
+    function sincronizarProveedores() {
+      const setProv = new Set([...PROVEEDORES_BASE, ...proveedores]);
+      productos.forEach(p => {
+        if (p.proveedor && p.proveedor.trim()) {
+          setProv.add(p.proveedor.trim());
+        }
+      });
+      proveedores = Array.from(setProv).sort((a, b) => a.localeCompare(b));
+
+      const datalist = document.getElementById('listaProveedores');
+      if (datalist) {
+        datalist.innerHTML = proveedores.map(pr => `<option value="${pr}"></option>`).join('');
+      }
+
+      const invFilter = document.getElementById('invProveedorFilter');
+      if (invFilter) {
+        const selActual = invFilter.value;
+        invFilter.innerHTML = '<option value="">Todos los proveedores</option>' +
+          proveedores.map(pr => `<option value="${pr}">${pr}</option>`).join('');
+        invFilter.value = selActual;
+      }
+
+      const waFilter = document.getElementById('waFiltroProveedor');
+      if (waFilter) {
+        const waActual = waFilter.value;
+        waFilter.innerHTML = '<option value="">Todos los proveedores</option>' +
+          proveedores.map(pr => `<option value="${pr}">${pr}</option>`).join('');
+        waFilter.value = waActual;
+      }
+    }
+
+    function agregarProveedorRapido() {
+      const nuevo = prompt('Nombre del nuevo proveedor:');
+      if (!nuevo || !nuevo.trim()) return;
+      const limpio = nuevo.trim();
+      if (!proveedores.includes(limpio)) {
+        proveedores.push(limpio);
+      }
+      sincronizarProveedores();
+      document.getElementById('prodProveedor').value = limpio;
+      guardarEstado();
     }
 
     function cambiarModulo(mod, btn) {
@@ -1047,7 +1206,8 @@
       const filtradosCaja = productos.filter(p =>
         p.codigo.toLowerCase().includes(filtroCaja) ||
         p.nombre.toLowerCase().includes(filtroCaja) ||
-        (p.categoria || '').toLowerCase().includes(filtroCaja)
+        (p.categoria || '').toLowerCase().includes(filtroCaja) ||
+        (p.proveedor || '').toLowerCase().includes(filtroCaja)
       );
 
       document.getElementById('countCatalogo').textContent = `${filtradosCaja.length} ítems`;
@@ -1064,28 +1224,33 @@
 
       const filtroInv = document.getElementById('invSearchInput').value.trim().toLowerCase();
       const catFiltro = document.getElementById('invCategoriaFilter').value;
+      const provFiltro = document.getElementById('invProveedorFilter').value;
       const soloBajo = document.getElementById('soloBajoStock').checked;
 
       const filtradosInv = productos.filter(p => {
         const coincideTexto =
           p.codigo.toLowerCase().includes(filtroInv) ||
           p.nombre.toLowerCase().includes(filtroInv) ||
-          (p.categoria || '').toLowerCase().includes(filtroInv);
+          (p.categoria || '').toLowerCase().includes(filtroInv) ||
+          (p.proveedor || '').toLowerCase().includes(filtroInv);
         const coincideCat = !catFiltro || (p.categoria || 'General') === catFiltro;
+        const coincideProv = !provFiltro || (p.proveedor || 'Sin proveedor') === provFiltro;
         const cumpleStock = soloBajo ? Number(p.stock) <= 5 : true;
-        return coincideTexto && coincideCat && cumpleStock;
+        return coincideTexto && coincideCat && coincideProv && cumpleStock;
       });
 
       document.getElementById('countInventario').textContent = `${filtradosInv.length} de ${productos.length} productos`;
       document.getElementById('inventarioBody').innerHTML = filtradosInv.map(p => {
         const margen = calcularMargenPct(p.costo, p.precio);
         const ivaTexto = p.incluyeIva !== false ? 'IVA incl.' : 'Sin IVA';
+        const provNombre = p.proveedor && p.proveedor.trim() ? p.proveedor.trim() : 'Sin proveedor';
         return `
           <tr>
             <td>${renderMiniatura(p.imagen, p.nombre)}</td>
             <td><strong>${p.codigo}</strong></td>
             <td>${p.nombre}</td>
             <td><span class="cat-pill">${p.categoria || 'General'}</span></td>
+            <td><span class="prov-pill">${provNombre}</span></td>
             <td>${p.unidad || 'Pieza'}</td>
             <td>Q ${Number(p.costo || 0).toFixed(2)}</td>
             <td>
@@ -1113,6 +1278,7 @@
       document.getElementById('kpiInvValorCosto').textContent = `Q ${valorCostoTotal.toFixed(2)}`;
       document.getElementById('kpiInvValorVenta').textContent = `Q ${valorVentaTotal.toFixed(2)}`;
       document.getElementById('kpiInvBajoStock').textContent = `${bajoStockCount} / ${productos.length}`;
+      document.getElementById('countAgotadosBtn').textContent = bajoStockCount;
 
       let total = 0;
       let cantTotal = 0;
@@ -1195,6 +1361,82 @@
       alert(`Venta cobrada con éxito: Q ${total.toFixed(2)}`);
     }
 
+    // WhatsApp Agotados
+    function abrirModalWhatsAppAgotados() {
+      sincronizarProveedores();
+      const provFiltroActual = document.getElementById('invProveedorFilter').value;
+      document.getElementById('waFiltroProveedor').value = provFiltroActual || '';
+      generarMensajeWhatsApp();
+      document.getElementById('modalWhatsApp').classList.add('open');
+    }
+
+    function cerrarModalWhatsApp() {
+      document.getElementById('modalWhatsApp').classList.remove('open');
+    }
+
+    function generarMensajeWhatsApp() {
+      const provSel = document.getElementById('waFiltroProveedor').value;
+      const nivel = document.getElementById('waNivelStock').value;
+      const fechaHoy = new Date().toLocaleDateString('es-GT');
+
+      const lista = productos.filter(p => {
+        const st = Number(p.stock) || 0;
+        const cumpleStock = nivel === 'cero' ? st <= 0 : st <= 5;
+        const cumpleProv = !provSel || (p.proveedor || '').trim() === provSel;
+        return cumpleStock && cumpleProv;
+      });
+
+      const encabezadoProv = provSel ? `*Proveedor:* ${provSel}\n` : '';
+      const titulo = nivel === 'cero' ? 'LISTA DE PRODUCTOS AGOTADOS' : 'PEDIDO / PRODUCTOS AGOTADOS Y BAJO STOCK';
+
+      if (lista.length === 0) {
+        document.getElementById('waMensajePreview').value = `No hay productos ${nivel === 'cero' ? 'agotados' : 'con bajo stock'} para los filtros seleccionados.`;
+        return;
+      }
+
+      const lineas = lista.map((p, idx) => {
+        const st = Number(p.stock) || 0;
+        const estado = st <= 0 ? 'AGOTADO (0)' : `Quedan ${formatStock(st, p.unidad)}`;
+        const provInfo = !provSel && p.proveedor ? ` | Prov: ${p.proveedor}` : '';
+        return `${idx + 1}. *${p.nombre}* (${p.codigo}) — ${estado}${provInfo}`;
+      });
+
+      const mensaje =
+        `*TIENDA POS PRO*\n` +
+        `*${titulo}*\n` +
+        `Fecha: ${fechaHoy}\n` +
+        encabezadoProv +
+        `Total ítems: ${lista.length}\n\n` +
+        lineas.join('\n') +
+        `\n\nPor favor confirmar disponibilidad y precios para reposición.`;
+
+      document.getElementById('waMensajePreview').value = mensaje;
+    }
+
+    function copiarMensajeWhatsApp() {
+      const texto = document.getElementById('waMensajePreview').value;
+      if (!texto.trim()) return;
+      navigator.clipboard.writeText(texto).then(() => {
+        alert('Listado copiado al portapapeles.');
+      }).catch(() => {
+        document.getElementById('waMensajePreview').select();
+        document.execCommand('copy');
+        alert('Listado copiado al portapapeles.');
+      });
+    }
+
+    function enviarWhatsAppAhora() {
+      const texto = document.getElementById('waMensajePreview').value.trim();
+      if (!texto) return alert('No hay mensaje para enviar.');
+      const telRaw = document.getElementById('waTelefono').value.replace(/\D/g, '');
+      const encoded = encodeURIComponent(texto);
+      const url = telRaw
+        ? `https://wa.me/${telRaw}?text=${encoded}`
+        : `https://api.whatsapp.com/send?text=${encoded}`;
+      window.open(url, '_blank');
+    }
+
+    // Fotos
     function mostrarPreviewFoto(src) {
       const prev = document.getElementById('prodImagenPreview');
       const vacia = document.getElementById('prodImagenVacia');
@@ -1303,6 +1545,7 @@
     }
 
     function abrirModalProducto(codigoExistente = null) {
+      sincronizarProveedores();
       const modal = document.getElementById('modalProducto');
       const titulo = document.getElementById('modalProductoTitulo');
       const origInput = document.getElementById('prodEditCodigoOriginal');
@@ -1310,6 +1553,7 @@
       const nomInput = document.getElementById('prodNombre');
       const catInput = document.getElementById('prodCategoria');
       const uniInput = document.getElementById('prodUnidad');
+      const provInput = document.getElementById('prodProveedor');
       const cosInput = document.getElementById('prodCosto');
       const preInput = document.getElementById('prodPrecio');
       const stoInput = document.getElementById('prodStock');
@@ -1327,6 +1571,7 @@
         nomInput.value = prod.nombre;
         catInput.value = prod.categoria || 'General';
         uniInput.value = prod.unidad || 'Pieza';
+        provInput.value = prod.proveedor || '';
         cosInput.value = Number(prod.costo || 0).toFixed(2);
         preInput.value = Number(prod.precio).toFixed(2);
         stoInput.value = Number(prod.stock);
@@ -1343,6 +1588,7 @@
         nomInput.value = '';
         catInput.value = 'Tecnología';
         uniInput.value = 'Pieza';
+        provInput.value = '';
         cosInput.value = '0.00';
         preInput.value = '';
         stoInput.value = '1';
@@ -1380,6 +1626,7 @@
       const nombre = document.getElementById('prodNombre').value.trim();
       const categoria = document.getElementById('prodCategoria').value;
       const unidad = document.getElementById('prodUnidad').value;
+      const proveedor = document.getElementById('prodProveedor').value.trim() || 'Proveedor General';
       const costo = parseFloat(document.getElementById('prodCosto').value) || 0;
       const precio = parseFloat(document.getElementById('prodPrecio').value);
       const stock = parseFloat(document.getElementById('prodStock').value);
@@ -1395,7 +1642,11 @@
         return alert(`Ya existe otro producto con el código/SKU "${codigo}".`);
       }
 
-      const nuevoObj = { codigo, nombre, categoria, unidad, costo, precio, stock, incluyeIva, imagen };
+      if (!proveedores.includes(proveedor)) {
+        proveedores.push(proveedor);
+      }
+
+      const nuevoObj = { codigo, nombre, categoria, proveedor, unidad, costo, precio, stock, incluyeIva, imagen };
 
       if (origCodigo) {
         const idx = productos.findIndex(p => p.codigo === origCodigo);
@@ -1413,6 +1664,7 @@
         productos.push(nuevoObj);
       }
 
+      sincronizarProveedores();
       guardarEstado();
       cerrarModalProducto();
       actualizarVistas();
@@ -1441,6 +1693,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         cerrarModalProducto();
+        cerrarModalWhatsApp();
         document.getElementById('barcodeInput').value = '';
         actualizarVistas();
       } else if (e.key === 'F2') {
