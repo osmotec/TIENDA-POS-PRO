@@ -86,8 +86,18 @@
 
     .title-actions {
       display: flex;
+      align-items: center;
       gap: 8px;
       app-region: no-drag;
+    }
+
+    .operator-tag {
+      font-size: 12px;
+      color: #cbd5e1;
+      background: #0f172a;
+      border: 1px solid #334155;
+      padding: 4px 9px;
+      border-radius: 4px;
     }
 
     .btn-top {
@@ -384,6 +394,26 @@
       font-weight: 600;
     }
 
+    .status-active {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .status-inactive {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
     .iva-tag {
       display: block;
       font-size: 10.5px;
@@ -529,6 +559,31 @@
       font-weight: 800;
       margin-top: 4px;
       color: #0f172a;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      overflow-y: auto;
+      padding-bottom: 6px;
+    }
+
+    .settings-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settings-card h3 {
+      font-size: 14px;
+      color: #0f172a;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
     }
 
     .modal-backdrop {
@@ -734,10 +789,10 @@
         grid-template-columns: 1fr;
         grid-template-rows: 1fr 1fr;
       }
-      .kpi-row, .form-grid-2 {
+      .kpi-row, .form-grid-2, .settings-grid {
         grid-template-columns: 1fr;
       }
-      .status-bar {
+      .operator-tag, .status-bar {
         display: none;
       }
     }
@@ -748,9 +803,10 @@
     <header class="title-bar">
       <div class="brand">
         <span class="badge">POS PRO</span>
-        <span>TIENDA POS PRO</span>
+        <span id="headerBrandTitle">TIENDA POS PRO</span>
       </div>
       <div class="title-actions">
+        <span class="operator-tag">Operador: <strong id="headerOperadorNombre">Administrador</strong></span>
         <button id="btnInstall" class="btn-top btn-install" style="display:none;">Instalar App</button>
         <button class="btn-top" onclick="location.reload()">Refrescar</button>
       </div>
@@ -764,6 +820,9 @@
         <button class="nav-item" onclick="cambiarModulo('clientes', this)">Clientes</button>
         <button class="nav-item" onclick="cambiarModulo('proveedores', this)">Proveedores</button>
         <button class="nav-item" onclick="cambiarModulo('reportes', this)">Corte y Reportes</button>
+        <div class="nav-section-title">Sistema</div>
+        <button class="nav-item" onclick="cambiarModulo('usuarios', this)">Usuarios</button>
+        <button class="nav-item" onclick="cambiarModulo('ajustes', this)">Ajustes</button>
       </nav>
 
       <main class="main-view">
@@ -855,7 +914,7 @@
               </select>
               <label class="checkbox-row">
                 <input type="checkbox" id="soloBajoStock" onchange="actualizarVistas()" />
-                Bajo stock (≤ 5)
+                Bajo stock
               </label>
             </div>
             <div class="action-group">
@@ -876,7 +935,7 @@
               <div class="kpi-value" id="kpiInvValorVenta">Q 0.00</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Bajo Stock (≤ 5) / Total Ítems</div>
+              <div class="kpi-label">Bajo Stock / Total Ítems</div>
               <div class="kpi-value" id="kpiInvBajoStock">0 / 0</div>
             </div>
           </div>
@@ -1025,11 +1084,125 @@
             </div>
           </div>
         </section>
+
+        <!-- MÓDULO 6: USUARIOS -->
+        <section id="mod-usuarios" class="module-screen">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <strong>Usuarios y Roles</strong>
+              <select class="select-desktop" id="operadorActivoSelect" onchange="cambiarOperadorActivo(this.value)">
+                <option value="">Operador activo...</option>
+              </select>
+            </div>
+            <button class="btn-primary" onclick="abrirModalUsuario()">+ Nuevo Usuario</button>
+          </div>
+
+          <div class="kpi-row">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Usuarios</div>
+              <div class="kpi-value" id="kpiUsrTotal">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Usuarios Activos</div>
+              <div class="kpi-value" id="kpiUsrActivos">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Administradores</div>
+              <div class="kpi-value" id="kpiUsrAdmins">0</div>
+            </div>
+          </div>
+
+          <div class="panel-box" style="flex:1;">
+            <div class="panel-header">
+              <span>Cuentas del Sistema</span>
+              <span id="countUsuarios">0 usuarios</span>
+            </div>
+            <div class="scroll-area">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Usuario</th>
+                    <th>Rol</th>
+                    <th>PIN</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="usuariosBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MÓDULO 7: AJUSTES -->
+        <section id="mod-ajustes" class="module-screen">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <strong>Ajustes del Sistema</strong>
+            </div>
+            <button class="btn-primary" onclick="guardarAjustesDesdeForm()">Guardar Ajustes</button>
+          </div>
+
+          <div class="settings-grid">
+            <div class="settings-card">
+              <h3>Datos del Negocio</h3>
+              <div class="form-field">
+                <label for="cfgNombreNegocio">Nombre comercial</label>
+                <input type="text" id="cfgNombreNegocio" placeholder="TIENDA POS PRO" />
+              </div>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="cfgTelefono">Teléfono / WhatsApp</label>
+                  <input type="text" id="cfgTelefono" placeholder="Ej. 50235650881" />
+                </div>
+                <div class="form-field">
+                  <label for="cfgMoneda">Símbolo de moneda</label>
+                  <input type="text" id="cfgMoneda" maxlength="5" placeholder="Q" />
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="cfgDireccion">Dirección</label>
+                <input type="text" id="cfgDireccion" placeholder="Dirección del local o sucursal" />
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <h3>Inventario, Impuestos y Mensajes</h3>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="cfgUmbralStock">Alerta bajo stock (≤)</label>
+                  <input type="number" id="cfgUmbralStock" min="0" step="1" value="5" />
+                </div>
+                <div class="form-field">
+                  <label for="cfgIvaPct">IVA por defecto (%)</label>
+                  <input type="number" id="cfgIvaPct" min="0" max="100" step="0.1" value="12" />
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="cfgNotaPedido">Nota final para pedidos de agotados (WhatsApp)</label>
+                <textarea id="cfgNotaPedido" rows="3" placeholder="Por favor confirmar disponibilidad y precios para reposición."></textarea>
+              </div>
+            </div>
+
+            <div class="settings-card" style="grid-column: 1 / -1;">
+              <h3>Respaldo y Datos Locales</h3>
+              <div class="action-group" style="flex-wrap:wrap;">
+                <button type="button" class="btn-secondary" onclick="exportarRespaldoJSON()">Exportar Respaldo (.json)</button>
+                <label class="btn-secondary" style="cursor:pointer;">
+                  Importar Respaldo (.json)
+                  <input type="file" id="importarJsonFile" accept="application/json" style="display:none;" onchange="importarRespaldoJSON(event)" />
+                </label>
+              </div>
+              <span class="photo-hint">Los cambios se guardan automáticamente en el almacenamiento local del dispositivo.</span>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
 
     <footer class="status-bar">
-      <div><span class="status-dot"></span>TIENDA POS PRO • Listo para operar (F2: Buscar | F9: Cobrar)</div>
+      <div><span class="status-dot"></span><span id="statusBarBrand">TIENDA POS PRO</span> • Listo para operar (F2: Buscar | F9: Cobrar)</div>
       <div id="clockDisplay"></div>
     </footer>
   </div>
@@ -1116,11 +1289,11 @@
 
           <div class="form-grid-2">
             <div class="form-field">
-              <label for="prodCosto">Precio de costo (Q)</label>
+              <label for="prodCosto">Precio de costo</label>
               <input type="number" id="prodCosto" min="0" step="0.01" required value="0.00" oninput="actualizarVistaMargenModal()" />
             </div>
             <div class="form-field">
-              <label for="prodPrecio">Precio de venta (Q)</label>
+              <label for="prodPrecio">Precio de venta</label>
               <input type="number" id="prodPrecio" min="0" step="0.01" required placeholder="0.00" oninput="actualizarVistaMargenModal()" />
             </div>
           </div>
@@ -1217,6 +1390,56 @@
     </div>
   </div>
 
+  <!-- MODAL CREAR / EDITAR USUARIO -->
+  <div id="modalUsuario" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="modalUsuarioTitulo">Nuevo Usuario</span>
+        <button class="btn-top" onclick="cerrarModalUsuario()">✕</button>
+      </div>
+      <form id="formUsuario" onsubmit="guardarUsuario(event)">
+        <div class="modal-body">
+          <input type="hidden" id="usrEditId" />
+          <div class="form-field">
+            <label for="usrNombre">Nombre completo</label>
+            <input type="text" id="usrNombre" required placeholder="Ej. Ana Pérez" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="usrUsuario">Usuario de acceso</label>
+              <input type="text" id="usrUsuario" required placeholder="Ej. aperez" />
+            </div>
+            <div class="form-field">
+              <label for="usrRol">Rol</label>
+              <select id="usrRol">
+                <option value="Administrador">Administrador</option>
+                <option value="Cajero">Cajero</option>
+                <option value="Bodega">Bodega</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="usrPin">PIN (4 dígitos)</label>
+              <input type="text" id="usrPin" maxlength="6" placeholder="Ej. 1234" />
+            </div>
+            <div class="form-field">
+              <label for="usrEstado">Estado</label>
+              <select id="usrEstado">
+                <option value="Activo">Activo</option>
+                <option value="Inactivo">Inactivo</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="cerrarModalUsuario()">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar Usuario</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL ENVIAR AGOTADOS POR WHATSAPP -->
   <div id="modalWhatsApp" class="modal-backdrop">
     <div class="modal-card">
@@ -1235,7 +1458,7 @@
           <div class="form-field">
             <label for="waNivelStock">Incluir productos</label>
             <select id="waNivelStock" onchange="generarMensajeWhatsApp()">
-              <option value="bajo">Agotados y bajo stock (≤ 5)</option>
+              <option value="bajo">Agotados y bajo stock</option>
               <option value="cero">Solo agotados (Stock = 0)</option>
             </select>
           </div>
@@ -1260,7 +1483,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tienda_pos_pro_state_v5';
+    const STORAGE_KEY = 'tienda_pos_pro_state_v6';
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(console.error);
@@ -1282,6 +1505,21 @@
       btnInstall.style.display = 'none';
     });
 
+    const AJUSTES_INICIALES = {
+      nombreNegocio: 'TIENDA POS PRO',
+      telefono: '',
+      moneda: 'Q',
+      direccion: '',
+      umbralStock: 5,
+      ivaPct: 12,
+      notaPedido: 'Por favor confirmar disponibilidad y precios para reposición.'
+    };
+
+    const USUARIOS_INICIALES = [
+      { id: 'usr-1', nombre: 'Administrador General', usuario: 'admin', rol: 'Administrador', pin: '1234', estado: 'Activo' },
+      { id: 'usr-2', nombre: 'Caja Principal', usuario: 'caja1', rol: 'Cajero', pin: '0000', estado: 'Activo' }
+    ];
+
     const PROVEEDORES_INICIALES = [
       { id: 'prov-1', nombre: 'Distribuidora Central', contacto: 'Ventas Mostrador', telefono: '', notas: 'Entrega general' },
       { id: 'prov-2', nombre: 'Importadora Tech GT', contacto: 'Soporte Mayorista', telefono: '', notas: 'Accesorios y cómputo' },
@@ -1302,29 +1540,28 @@
     let productos = [];
     let proveedores = [];
     let clientes = [];
+    let usuarios = [];
+    let operadorActivoId = 'usr-1';
+    let ajustes = { ...AJUSTES_INICIALES };
     let carrito = [];
     let ventasHoy = 0;
     let ingresosHoy = 0;
 
     function cargarEstado() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v4');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v5');
         if (raw) {
           const data = JSON.parse(raw);
           productos = Array.isArray(data.productos) ? data.productos : PRODUCTOS_INICIALES.map(p => ({ ...p }));
-          if (Array.isArray(data.proveedores) && data.proveedores.length > 0) {
-            proveedores = data.proveedores.map((item, i) =>
-              typeof item === 'string'
-                ? { id: `prov-${i + 1}`, nombre: item, contacto: '', telefono: '', notas: '' }
-                : { id: item.id || `prov-${i + 1}`, nombre: item.nombre || '', contacto: item.contacto || '', telefono: item.telefono || '', notas: item.notas || '' }
-            );
-          } else {
-            proveedores = PROVEEDORES_INICIALES.map(p => ({ ...p }));
-          }
+          proveedores = Array.isArray(data.proveedores) && data.proveedores.length > 0 ? data.proveedores : PROVEEDORES_INICIALES.map(p => ({ ...p }));
           clientes = Array.isArray(data.clientes) && data.clientes.length > 0 ? data.clientes : CLIENTES_INICIALES.map(c => ({ ...c }));
+          usuarios = Array.isArray(data.usuarios) && data.usuarios.length > 0 ? data.usuarios : USUARIOS_INICIALES.map(u => ({ ...u }));
+          operadorActivoId = data.operadorActivoId || usuarios[0].id;
+          ajustes = { ...AJUSTES_INICIALES, ...(data.ajustes || {}) };
           ventasHoy = Number(data.ventasHoy) || 0;
           ingresosHoy = Number(data.ingresosHoy) || 0;
           sincronizarCatalogos();
+          cargarFormularioAjustes();
           return;
         }
       } catch (err) {
@@ -1333,7 +1570,11 @@
       productos = PRODUCTOS_INICIALES.map(p => ({ ...p }));
       proveedores = PROVEEDORES_INICIALES.map(p => ({ ...p }));
       clientes = CLIENTES_INICIALES.map(c => ({ ...c }));
+      usuarios = USUARIOS_INICIALES.map(u => ({ ...u }));
+      operadorActivoId = usuarios[0].id;
+      ajustes = { ...AJUSTES_INICIALES };
       sincronizarCatalogos();
+      cargarFormularioAjustes();
     }
 
     function guardarEstado() {
@@ -1342,12 +1583,25 @@
           productos,
           proveedores,
           clientes,
+          usuarios,
+          operadorActivoId,
+          ajustes,
           ventasHoy,
           ingresosHoy
         }));
       } catch (err) {
         alert('No se pudo guardar: el almacenamiento local está lleno. Usa fotos más ligeras o enlaces.');
       }
+    }
+
+    function fmtMoneda(val) {
+      const sim = (ajustes.moneda || 'Q').trim();
+      return `${sim} ${Number(val || 0).toFixed(2)}`;
+    }
+
+    function getUmbralStock() {
+      const n = Number(ajustes.umbralStock);
+      return isNaN(n) || n < 0 ? 5 : n;
     }
 
     function sincronizarCatalogos() {
@@ -1403,6 +1657,31 @@
           clientes.map(c => `<option value="${c.id}">${c.nombre}${c.nit && c.nit !== 'CF' ? ` (${c.nit})` : ''}</option>`).join('');
         ticketCli.value = cliActual;
       }
+
+      const opSel = document.getElementById('operadorActivoSelect');
+      if (opSel) {
+        opSel.innerHTML = usuarios
+          .filter(u => u.estado === 'Activo')
+          .map(u => `<option value="${u.id}" ${u.id === operadorActivoId ? 'selected' : ''}>${u.nombre} (${u.rol})</option>`)
+          .join('');
+      }
+
+      const opActual = usuarios.find(u => u.id === operadorActivoId) || usuarios[0];
+      if (opActual) {
+        document.getElementById('headerOperadorNombre').textContent = `${opActual.nombre} • ${opActual.rol}`;
+      }
+
+      const brandName = (ajustes.nombreNegocio || 'TIENDA POS PRO').trim() || 'TIENDA POS PRO';
+      document.title = brandName;
+      document.getElementById('headerBrandTitle').textContent = brandName;
+      document.getElementById('statusBarBrand').textContent = brandName;
+    }
+
+    function cambiarOperadorActivo(id) {
+      if (!id) return;
+      operadorActivoId = id;
+      guardarEstado();
+      sincronizarCatalogos();
     }
 
     function alCambiarSelectProveedor() {
@@ -1453,6 +1732,7 @@
 
     function actualizarVistas() {
       sincronizarCatalogos();
+      const umbral = getUmbralStock();
 
       // 1. Catálogo Caja
       const filtroCaja = document.getElementById('barcodeInput').value.trim().toLowerCase();
@@ -1470,8 +1750,8 @@
           <td><strong>${p.codigo}</strong></td>
           <td>${p.nombre}</td>
           <td>${p.unidad || 'Pieza'}</td>
-          <td class="${Number(p.stock) <= 5 ? 'stock-low' : 'stock-ok'}">${formatStock(p.stock, p.unidad)}</td>
-          <td><strong>Q ${Number(p.precio).toFixed(2)}</strong></td>
+          <td class="${Number(p.stock) <= umbral ? 'stock-low' : 'stock-ok'}">${formatStock(p.stock, p.unidad)}</td>
+          <td><strong>${fmtMoneda(p.precio)}</strong></td>
         </tr>
       `).join('');
 
@@ -1489,7 +1769,7 @@
           (p.proveedor || '').toLowerCase().includes(filtroInv);
         const coincideCat = !catFiltro || (p.categoria || 'General') === catFiltro;
         const coincideProv = !provFiltro || (p.proveedor || 'Sin proveedor') === provFiltro;
-        const cumpleStock = soloBajo ? Number(p.stock) <= 5 : true;
+        const cumpleStock = soloBajo ? Number(p.stock) <= umbral : true;
         return coincideTexto && coincideCat && coincideProv && cumpleStock;
       });
 
@@ -1506,13 +1786,13 @@
             <td><span class="cat-pill">${p.categoria || 'General'}</span></td>
             <td><span class="prov-pill">${provNombre}</span></td>
             <td>${p.unidad || 'Pieza'}</td>
-            <td>Q ${Number(p.costo || 0).toFixed(2)}</td>
+            <td>${fmtMoneda(p.costo || 0)}</td>
             <td>
-              <strong>Q ${Number(p.precio).toFixed(2)}</strong>
+              <strong>${fmtMoneda(p.precio)}</strong>
               <span class="iva-tag">${ivaTexto}</span>
             </td>
             <td class="margin-pill ${claseMargen(margen)}">${margen.toFixed(1)}%</td>
-            <td class="${Number(p.stock) <= 5 ? 'stock-low' : 'stock-ok'}">${formatStock(p.stock, p.unidad)}</td>
+            <td class="${Number(p.stock) <= umbral ? 'stock-low' : 'stock-ok'}">${formatStock(p.stock, p.unidad)}</td>
             <td>
               <div class="action-group">
                 <button class="btn-mini btn-stock" onclick="ajustarStock('${p.codigo}', 1)" title="Sumar 1">+1</button>
@@ -1527,10 +1807,10 @@
 
       const valorCostoTotal = productos.reduce((acc, p) => acc + ((Number(p.stock) || 0) * (Number(p.costo) || 0)), 0);
       const valorVentaTotal = productos.reduce((acc, p) => acc + ((Number(p.stock) || 0) * (Number(p.precio) || 0)), 0);
-      const bajoStockCount = productos.filter(p => (Number(p.stock) || 0) <= 5).length;
+      const bajoStockCount = productos.filter(p => (Number(p.stock) || 0) <= umbral).length;
 
-      document.getElementById('kpiInvValorCosto').textContent = `Q ${valorCostoTotal.toFixed(2)}`;
-      document.getElementById('kpiInvValorVenta').textContent = `Q ${valorVentaTotal.toFixed(2)}`;
+      document.getElementById('kpiInvValorCosto').textContent = fmtMoneda(valorCostoTotal);
+      document.getElementById('kpiInvValorVenta').textContent = fmtMoneda(valorVentaTotal);
       document.getElementById('kpiInvBajoStock').textContent = `${bajoStockCount} / ${productos.length}`;
       document.getElementById('countAgotadosBtn').textContent = bajoStockCount;
 
@@ -1555,7 +1835,7 @@
             <td>${c.telefono || '—'}</td>
             <td>${c.nit || 'CF'}</td>
             <td>${c.direccion || '—'}</td>
-            <td><strong>Q ${Number(c.comprasHoy || 0).toFixed(2)}</strong></td>
+            <td><strong>${fmtMoneda(c.comprasHoy || 0)}</strong></td>
             <td>
               <div class="action-group">
                 ${waBtn}
@@ -1571,7 +1851,7 @@
       const comprasCliHoy = clientes.reduce((acc, c) => acc + (Number(c.comprasHoy) || 0), 0);
       document.getElementById('kpiCliTotal').textContent = clientes.length;
       document.getElementById('kpiCliConTel').textContent = cliConTel;
-      document.getElementById('kpiCliComprasHoy').textContent = `Q ${comprasCliHoy.toFixed(2)}`;
+      document.getElementById('kpiCliComprasHoy').textContent = fmtMoneda(comprasCliHoy);
 
       // 4. Proveedores
       const filtroProv = document.getElementById('provSearchInput').value.trim().toLowerCase();
@@ -1613,7 +1893,34 @@
       document.getElementById('kpiProvConWa').textContent = provConWa;
       document.getElementById('kpiProvProductos').textContent = prodAsignados;
 
-      // 5. Ticket
+      // 5. Usuarios
+      document.getElementById('countUsuarios').textContent = `${usuarios.length} usuarios`;
+      document.getElementById('usuariosBody').innerHTML = usuarios.map(u => {
+        const estadoBadge = u.estado === 'Activo'
+          ? '<span class="status-active">Activo</span>'
+          : '<span class="status-inactive">Inactivo</span>';
+        return `
+          <tr>
+            <td><strong>${u.nombre}</strong></td>
+            <td>${u.usuario}</td>
+            <td><span class="prov-pill">${u.rol}</span></td>
+            <td>${u.pin ? '••••' : '—'}</td>
+            <td>${estadoBadge}</td>
+            <td>
+              <div class="action-group">
+                <button class="btn-mini btn-edit" onclick="abrirModalUsuario('${u.id}')">Editar</button>
+                ${usuarios.length > 1 ? `<button class="btn-mini btn-del" onclick="eliminarUsuario('${u.id}')">Borrar</button>` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('kpiUsrTotal').textContent = usuarios.length;
+      document.getElementById('kpiUsrActivos').textContent = usuarios.filter(u => u.estado === 'Activo').length;
+      document.getElementById('kpiUsrAdmins').textContent = usuarios.filter(u => u.rol === 'Administrador').length;
+
+      // 6. Ticket y Reportes
       let total = 0;
       let cantTotal = 0;
       document.getElementById('ticketBody').innerHTML = carrito.map((item, idx) => {
@@ -1624,16 +1931,16 @@
           <tr>
             <td>${item.nombre}</td>
             <td>${item.cantidad}</td>
-            <td>Q ${sub.toFixed(2)}</td>
+            <td>${fmtMoneda(sub)}</td>
             <td><button class="btn-mini btn-del" onclick="quitarDelCarrito(${idx})">X</button></td>
           </tr>
         `;
       }).join('');
 
       document.getElementById('countTicket').textContent = `${cantTotal} artículos`;
-      document.getElementById('totalVenta').textContent = `Q ${total.toFixed(2)}`;
+      document.getElementById('totalVenta').textContent = fmtMoneda(total);
       document.getElementById('kpiVentasCount').textContent = ventasHoy;
-      document.getElementById('kpiTotalIngresos').textContent = `Q ${ingresosHoy.toFixed(2)}`;
+      document.getElementById('kpiTotalIngresos').textContent = fmtMoneda(ingresosHoy);
       document.getElementById('kpiProductos').textContent = productos.length;
     }
 
@@ -1699,7 +2006,162 @@
       carrito = [];
       guardarEstado();
       actualizarVistas();
-      alert(`Venta cobrada con éxito: Q ${total.toFixed(2)}`);
+      alert(`Venta cobrada con éxito: ${fmtMoneda(total)}`);
+    }
+
+    // Usuarios CRUD
+    function abrirModalUsuario(id = null) {
+      document.getElementById('usrEditId').value = '';
+      document.getElementById('usrNombre').value = '';
+      document.getElementById('usrUsuario').value = '';
+      document.getElementById('usrRol').value = 'Cajero';
+      document.getElementById('usrPin').value = '';
+      document.getElementById('usrEstado').value = 'Activo';
+      document.getElementById('modalUsuarioTitulo').textContent = 'Nuevo Usuario';
+
+      if (id) {
+        const usr = usuarios.find(u => u.id === id);
+        if (!usr) return;
+        document.getElementById('modalUsuarioTitulo').textContent = 'Editar Usuario';
+        document.getElementById('usrEditId').value = usr.id;
+        document.getElementById('usrNombre').value = usr.nombre || '';
+        document.getElementById('usrUsuario').value = usr.usuario || '';
+        document.getElementById('usrRol').value = usr.rol || 'Cajero';
+        document.getElementById('usrPin').value = usr.pin || '';
+        document.getElementById('usrEstado').value = usr.estado || 'Activo';
+      }
+
+      document.getElementById('modalUsuario').classList.add('open');
+      setTimeout(() => document.getElementById('usrNombre').focus(), 50);
+    }
+
+    function cerrarModalUsuario() {
+      document.getElementById('modalUsuario').classList.remove('open');
+    }
+
+    function guardarUsuario(e) {
+      e.preventDefault();
+      const idEdit = document.getElementById('usrEditId').value;
+      const nombre = document.getElementById('usrNombre').value.trim();
+      const usuario = document.getElementById('usrUsuario').value.trim();
+      const rol = document.getElementById('usrRol').value;
+      const pin = document.getElementById('usrPin').value.trim();
+      const estado = document.getElementById('usrEstado').value;
+
+      if (!nombre || !usuario) return alert('Completa nombre y usuario.');
+
+      if (idEdit) {
+        const idx = usuarios.findIndex(u => u.id === idEdit);
+        if (idx !== -1) {
+          usuarios[idx] = { ...usuarios[idx], nombre, usuario, rol, pin, estado };
+        }
+      } else {
+        usuarios.push({
+          id: `usr-${Date.now()}`,
+          nombre,
+          usuario,
+          rol,
+          pin,
+          estado
+        });
+      }
+
+      if (operadorActivoId === idEdit && estado !== 'Activo') {
+        const activo = usuarios.find(u => u.estado === 'Activo');
+        if (activo) operadorActivoId = activo.id;
+      }
+
+      guardarEstado();
+      cerrarModalUsuario();
+      actualizarVistas();
+    }
+
+    function eliminarUsuario(id) {
+      if (usuarios.length <= 1) return alert('Debe existir al menos un usuario.');
+      const usr = usuarios.find(u => u.id === id);
+      if (!usr) return;
+      if (!confirm(`¿Eliminar al usuario "${usr.nombre}"?`)) return;
+      usuarios = usuarios.filter(u => u.id !== id);
+      if (operadorActivoId === id) {
+        operadorActivoId = usuarios[0].id;
+      }
+      guardarEstado();
+      actualizarVistas();
+    }
+
+    // Ajustes
+    function cargarFormularioAjustes() {
+      document.getElementById('cfgNombreNegocio').value = ajustes.nombreNegocio || 'TIENDA POS PRO';
+      document.getElementById('cfgTelefono').value = ajustes.telefono || '';
+      document.getElementById('cfgMoneda').value = ajustes.moneda || 'Q';
+      document.getElementById('cfgDireccion').value = ajustes.direccion || '';
+      document.getElementById('cfgUmbralStock').value = ajustes.umbralStock ?? 5;
+      document.getElementById('cfgIvaPct').value = ajustes.ivaPct ?? 12;
+      document.getElementById('cfgNotaPedido').value = ajustes.notaPedido || AJUSTES_INICIALES.notaPedido;
+    }
+
+    function guardarAjustesDesdeForm() {
+      ajustes = {
+        nombreNegocio: document.getElementById('cfgNombreNegocio').value.trim() || 'TIENDA POS PRO',
+        telefono: document.getElementById('cfgTelefono').value.trim(),
+        moneda: (document.getElementById('cfgMoneda').value || 'Q').trim() || 'Q',
+        direccion: document.getElementById('cfgDireccion').value.trim(),
+        umbralStock: Math.max(0, parseInt(document.getElementById('cfgUmbralStock').value, 10) || 0),
+        ivaPct: Math.max(0, parseFloat(document.getElementById('cfgIvaPct').value) || 0),
+        notaPedido: document.getElementById('cfgNotaPedido').value.trim() || AJUSTES_INICIALES.notaPedido
+      };
+      guardarEstado();
+      actualizarVistas();
+      alert('Ajustes guardados.');
+    }
+
+    function exportarRespaldoJSON() {
+      const payload = {
+        productos,
+        proveedores,
+        clientes,
+        usuarios,
+        operadorActivoId,
+        ajustes,
+        ventasHoy,
+        ingresosHoy,
+        exportadoEn: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `respaldo-tienda-pos-pro-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importarRespaldoJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!Array.isArray(data.productos)) return alert('Archivo de respaldo no válido.');
+          productos = data.productos;
+          if (Array.isArray(data.proveedores)) proveedores = data.proveedores;
+          if (Array.isArray(data.clientes)) clientes = data.clientes;
+          if (Array.isArray(data.usuarios) && data.usuarios.length > 0) usuarios = data.usuarios;
+          if (data.operadorActivoId) operadorActivoId = data.operadorActivoId;
+          if (data.ajustes) ajustes = { ...AJUSTES_INICIALES, ...data.ajustes };
+          ventasHoy = Number(data.ventasHoy) || 0;
+          ingresosHoy = Number(data.ingresosHoy) || 0;
+          guardarEstado();
+          cargarFormularioAjustes();
+          actualizarVistas();
+          alert('Respaldo importado correctamente.');
+        } catch (err) {
+          alert('Error al leer el archivo JSON.');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
     }
 
     // Clientes CRUD
@@ -1886,11 +2348,14 @@
     function generarMensajeWhatsApp() {
       const provSel = document.getElementById('waFiltroProveedor').value;
       const nivel = document.getElementById('waNivelStock').value;
+      const umbral = getUmbralStock();
       const fechaHoy = new Date().toLocaleDateString('es-GT');
+      const negocio = (ajustes.nombreNegocio || 'TIENDA POS PRO').trim();
+      const nota = (ajustes.notaPedido || AJUSTES_INICIALES.notaPedido).trim();
 
       const lista = productos.filter(p => {
         const st = Number(p.stock) || 0;
-        const cumpleStock = nivel === 'cero' ? st <= 0 : st <= 5;
+        const cumpleStock = nivel === 'cero' ? st <= 0 : st <= umbral;
         const cumpleProv = !provSel || (p.proveedor || '').trim() === provSel;
         return cumpleStock && cumpleProv;
       });
@@ -1911,13 +2376,13 @@
       });
 
       const mensaje =
-        `*TIENDA POS PRO*\n` +
+        `*${negocio}*\n` +
         `*${titulo}*\n` +
         `Fecha: ${fechaHoy}\n` +
         encabezadoProv +
         `Total ítems: ${lista.length}\n\n` +
         lineas.join('\n') +
-        `\n\nPor favor confirmar disponibilidad y precios para reposición.`;
+        `\n\n${nota}`;
 
       document.getElementById('waMensajePreview').value = mensaje;
     }
@@ -2047,7 +2512,7 @@
       const ganancia = precio - costo;
       const margen = calcularMargenPct(costo, precio);
 
-      document.getElementById('previewGanancia').textContent = `Q ${ganancia.toFixed(2)}`;
+      document.getElementById('previewGanancia').textContent = fmtMoneda(ganancia);
       const margenEl = document.getElementById('previewMargen');
       margenEl.textContent = `${margen.toFixed(1)}%`;
       margenEl.className = claseMargen(margen);
@@ -2212,6 +2677,7 @@
         cerrarModalProducto();
         cerrarModalCliente();
         cerrarModalProveedor();
+        cerrarModalUsuario();
         cerrarModalWhatsApp();
         document.getElementById('barcodeInput').value = '';
         actualizarVistas();
