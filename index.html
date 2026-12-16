@@ -176,8 +176,9 @@
       font-weight: 600;
     }
 
-    .nav-item.locked {
-      opacity: 0.45;
+    .nav-item.hidden-by-role,
+    .nav-section-title.hidden-by-role {
+      display: none !important;
     }
 
     .main-view {
@@ -897,13 +898,13 @@
       <nav class="sidebar">
         <div class="nav-section-title">Operación</div>
         <button class="nav-item active" data-mod="caja" onclick="cambiarModulo('caja', this)">Caja / Ventas</button>
-        <button class="nav-item" data-mod="inventario" onclick="cambiarModulo('inventario', this)">Inventario</button>
+        <button class="nav-item" data-mod="inventario" data-admin-only="true" onclick="cambiarModulo('inventario', this)">Inventario</button>
         <button class="nav-item" data-mod="clientes" onclick="cambiarModulo('clientes', this)">Clientes</button>
-        <button class="nav-item" data-mod="proveedores" onclick="cambiarModulo('proveedores', this)">Proveedores</button>
-        <button class="nav-item" data-mod="reportes" onclick="cambiarModulo('reportes', this)">Corte y Reportes</button>
-        <div class="nav-section-title">Sistema</div>
-        <button class="nav-item" data-mod="usuarios" onclick="cambiarModulo('usuarios', this)">Usuarios</button>
-        <button class="nav-item" data-mod="ajustes" onclick="cambiarModulo('ajustes', this)">Ajustes</button>
+        <button class="nav-item" data-mod="proveedores" data-admin-only="true" onclick="cambiarModulo('proveedores', this)">Proveedores</button>
+        <button class="nav-item" data-mod="reportes" data-admin-only="true" onclick="cambiarModulo('reportes', this)">Corte y Reportes</button>
+        <div class="nav-section-title" data-admin-only="true">Sistema</div>
+        <button class="nav-item" data-mod="usuarios" data-admin-only="true" onclick="cambiarModulo('usuarios', this)">Usuarios</button>
+        <button class="nav-item" data-mod="ajustes" data-admin-only="true" onclick="cambiarModulo('ajustes', this)">Ajustes</button>
       </nav>
 
       <main class="main-view">
@@ -1352,7 +1353,7 @@
             </div>
             <div class="role-pill-box">
               <strong>Ventas</strong>
-              Registra ventas con su usuario y consulta reportes.
+              Registra ventas con su usuario y clave asignados.
             </div>
           </div>
 
@@ -1658,7 +1659,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tienda_pos_pro_state_v9';
+    const STORAGE_KEY = 'tienda_pos_pro_state_v10';
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(console.error);
@@ -1741,7 +1742,7 @@
 
     function cargarEstado() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v8');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v9');
         if (raw) {
           const data = JSON.parse(raw);
           productos = Array.isArray(data.productos) ? data.productos : PRODUCTOS_INICIALES.map(p => ({ ...p }));
@@ -1847,33 +1848,27 @@
       document.getElementById('loginErrorBox').classList.remove('show');
       document.getElementById('modalLogin').classList.remove('open');
 
-      if (!esAdministrador()) {
-        const btnCaja = document.querySelector('.nav-item[data-mod="caja"]');
-        cambiarModulo('caja', btnCaja);
-      }
+      const btnCaja = document.querySelector('.nav-item[data-mod="caja"]');
+      cambiarModulo('caja', btnCaja);
       guardarEstado();
       actualizarVistas();
     }
 
     function aplicarPermisosRol() {
       const admin = esAdministrador();
-      const btnUsuarios = document.querySelector('.nav-item[data-mod="usuarios"]');
-      const btnAjustes = document.querySelector('.nav-item[data-mod="ajustes"]');
-
-      if (btnUsuarios) btnUsuarios.classList.toggle('locked', !admin);
-      if (btnAjustes) btnAjustes.classList.toggle('locked', !admin);
+      document.querySelectorAll('[data-admin-only="true"]').forEach(el => {
+        el.classList.toggle('hidden-by-role', !admin);
+      });
 
       if (!admin) {
-        const secUsr = document.getElementById('mod-usuarios');
-        const secAj = document.getElementById('mod-ajustes');
-        if ((secUsr && secUsr.classList.contains('active')) || (secAj && secAj.classList.contains('active'))) {
-          secUsr.classList.remove('active');
-          secAj.classList.remove('active');
-          document.getElementById('mod-caja').classList.add('active');
-          document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-          const btnCaja = document.querySelector('.nav-item[data-mod="caja"]');
-          if (btnCaja) btnCaja.classList.add('active');
-        }
+        ['inventario', 'proveedores', 'reportes', 'usuarios', 'ajustes'].forEach(mod => {
+          const sec = document.getElementById('mod-' + mod);
+          if (sec) sec.classList.remove('active');
+        });
+        document.getElementById('mod-caja').classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        const btnCaja = document.querySelector('.nav-item[data-mod="caja"]');
+        if (btnCaja) btnCaja.classList.add('active');
       }
     }
 
@@ -1915,6 +1910,7 @@
     }
 
     function exportarInventarioExcel() {
+      if (!esAdministrador()) return alert('Solo el Administrador puede exportar inventario.');
       const lista = obtenerProductosInventarioFiltrados();
       if (lista.length === 0) {
         return alert('No hay productos en el inventario para exportar con los filtros actuales.');
@@ -2355,8 +2351,9 @@
     }
 
     function cambiarModulo(mod, btn) {
-      if ((mod === 'usuarios' || mod === 'ajustes') && !esAdministrador()) {
-        return alert('Acceso restringido: solo el rol Administrador puede abrir Usuarios o Ajustes.');
+      const modulosAdmin = ['inventario', 'proveedores', 'reportes', 'usuarios', 'ajustes'];
+      if (modulosAdmin.includes(mod) && !esAdministrador()) {
+        return alert('Acceso restringido: este módulo no está disponible en modo Ventas.');
       }
       document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
@@ -2929,6 +2926,7 @@
     }
 
     function abrirModalProveedor(id = null) {
+      if (!esAdministrador()) return alert('Solo el Administrador puede gestionar proveedores.');
       document.getElementById('provEditId').value = '';
       document.getElementById('provNombre').value = '';
       document.getElementById('provContacto').value = '';
@@ -2957,6 +2955,7 @@
 
     function guardarProveedor(e) {
       e.preventDefault();
+      if (!esAdministrador()) return alert('Solo el Administrador puede guardar proveedores.');
       const idEdit = document.getElementById('provEditId').value;
       const nombre = document.getElementById('provNombre').value.trim();
       const contacto = document.getElementById('provContacto').value.trim();
@@ -2998,6 +2997,7 @@
     }
 
     function eliminarProveedor(id) {
+      if (!esAdministrador()) return alert('Solo el Administrador puede eliminar proveedores.');
       const pr = proveedores.find(p => p.id === id);
       if (!pr) return;
       if (!confirm(`¿Eliminar al proveedor "${pr.nombre}"?`)) return;
@@ -3007,6 +3007,7 @@
     }
 
     function abrirModalWhatsAppAgotados() {
+      if (!esAdministrador()) return alert('Solo el Administrador puede gestionar pedidos de agotados.');
       sincronizarCatalogos();
       const provFiltroActual = document.getElementById('invProveedorFilter').value;
       document.getElementById('waFiltroProveedor').value = provFiltroActual || '';
@@ -3016,6 +3017,7 @@
     }
 
     function abrirWhatsAppParaProveedor(nombreProv, telDigitos) {
+      if (!esAdministrador()) return alert('Solo el Administrador puede gestionar pedidos por WhatsApp.');
       sincronizarCatalogos();
       document.getElementById('waFiltroProveedor').value = nombreProv;
       document.getElementById('waTelefono').value = telDigitos || '';
@@ -3209,6 +3211,7 @@
     }
 
     function abrirModalProducto(codigoExistente = null) {
+      if (!esAdministrador()) return alert('Solo el Administrador puede crear o editar productos.');
       sincronizarCatalogos();
       const modal = document.getElementById('modalProducto');
       const titulo = document.getElementById('modalProductoTitulo');
@@ -3288,6 +3291,7 @@
 
     function guardarProducto(e) {
       e.preventDefault();
+      if (!esAdministrador()) return alert('Solo el Administrador puede guardar productos.');
       const origCodigo = document.getElementById('prodEditCodigoOriginal').value.trim();
       const codigo = document.getElementById('prodCodigo').value.trim();
       const nombre = document.getElementById('prodNombre').value.trim();
@@ -3343,6 +3347,7 @@
     }
 
     function ajustarStock(codigo, delta) {
+      if (!esAdministrador()) return alert('Solo el Administrador puede ajustar stock desde inventario.');
       const prod = productos.find(p => p.codigo === codigo);
       if (!prod) return;
       const nuevoStock = Number(prod.stock) + delta;
@@ -3353,6 +3358,7 @@
     }
 
     function eliminarProducto(codigo) {
+      if (!esAdministrador()) return alert('Solo el Administrador puede eliminar productos.');
       const prod = productos.find(p => p.codigo === codigo);
       if (!prod) return;
       if (!confirm(`¿Eliminar "${prod.nombre}" (${prod.codigo}) del inventario?`)) return;
