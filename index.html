@@ -890,7 +890,6 @@
         <span class="operator-tag">Sesión: <strong id="headerOperadorNombre">Sin iniciar</strong></span>
         <button id="btnInstall" class="btn-top btn-install" style="display:none;">Instalar App</button>
         <button class="btn-top" onclick="abrirModalLogin()">Cambiar Usuario</button>
-        <button class="btn-top" onclick="location.reload()">Refrescar</button>
       </div>
     </header>
 
@@ -1659,7 +1658,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tienda_pos_pro_state_v10';
+    const STORAGE_KEY = 'tienda_pos_pro_state_v11';
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(console.error);
@@ -1742,7 +1741,7 @@
 
     function cargarEstado() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v9');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v10');
         if (raw) {
           const data = JSON.parse(raw);
           productos = Array.isArray(data.productos) ? data.productos : PRODUCTOS_INICIALES.map(p => ({ ...p }));
