@@ -1,1 +1,1155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TIENDA POS PRO</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
 
+  <style>
+    :root {
+      --bg-app: #dbeafe;
+      --bg-sidebar: #0f172a;
+      --bg-topbar: #1e293b;
+      --bg-panel: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-hover: #15803d;
+      --danger: #dc2626;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --sidebar-width: 215px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      user-select: none;
+    }
+
+    input, textarea, select, td {
+      user-select: text;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Barra Superior tipo Software de Escritorio */
+    .title-bar {
+      height: 44px;
+      background: var(--bg-topbar);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      border-bottom: 1px solid #334155;
+      app-region: drag;
+    }
+
+    .title-bar .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.4px;
+    }
+
+    .title-bar .badge {
+      background: var(--primary);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .title-actions {
+      display: flex;
+      gap: 8px;
+      app-region: no-drag;
+    }
+
+    .btn-top {
+      background: #334155;
+      color: #fff;
+      border: 1px solid #475569;
+      padding: 5px 11px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-top:hover {
+      background: #475569;
+    }
+
+    .btn-install {
+      background: var(--success);
+      border-color: #22c55e;
+      font-weight: 600;
+    }
+
+    /* Espacio Principal */
+    .workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Menú Lateral Izquierdo */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-sidebar);
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 8px;
+      gap: 5px;
+      border-right: 1px solid #1e293b;
+    }
+
+    .nav-section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: #64748b;
+      padding: 8px 10px 4px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #cbd5e1;
+      border: none;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+    }
+
+    .nav-item:hover {
+      background: #1e293b;
+      color: #fff;
+    }
+
+    .nav-item.active {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Área de Vistas */
+    .main-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 10px;
+      overflow: hidden;
+      background: #f1f5f9;
+    }
+
+    .module-screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .module-screen.active {
+      display: flex;
+    }
+
+    /* Barra de Herramientas */
+    .toolbar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .input-desktop {
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 13.5px;
+      outline: none;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .input-desktop:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Layout Dividido para Caja POS */
+    .pos-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 12px;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .panel-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      background: #f8fafc;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 13px;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .scroll-area {
+      flex: 1;
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #f1f5f9;
+      color: #334155;
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+    }
+
+    tbody td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    tbody tr:hover {
+      background: #eff6ff;
+      cursor: pointer;
+    }
+
+    /* Panel de Cobro POS */
+    .checkout-footer {
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .btn-cobrar {
+      width: 100%;
+      background: var(--success);
+      color: #fff;
+      border: none;
+      padding: 11px;
+      border-radius: 5px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-cobrar:hover {
+      background: var(--success-hover);
+    }
+
+    .btn-del {
+      background: #fee2e2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Tarjetas Resumen Reportes */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 4px;
+      color: #0f172a;
+    }
+
+    /* Barra de Estado Inferior (PC) */
+    .status-bar {
+      height: 26px;
+      background: #1e293b;
+      color: #94a3b8;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      margin-right: 6px;
+    }
+
+    /* Adaptación Táctil para Android */
+    @media (max-width: 820px) {
+      .workspace {
+        flex-direction: column-reverse;
+      }
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-around;
+        padding: 6px;
+        border-right: none;
+        border-top: 1px solid #334155;
+      }
+      .nav-section-title {
+        display: none;
+      }
+      .nav-item {
+        justify-content: center;
+        text-align: center;
+        padding: 8px 6px;
+        font-size: 12px;
+      }
+      .pos-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+      }
+      .kpi-row {
+        grid-template-columns: 1fr;
+      }
+      .status-bar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra Superior -->
+    <header class="title-bar">
+      <div class="brand">
+        <span class="badge">POS PRO</span>
+        <span>TIENDA POS PRO</span>
+      </div>
+      <div class="title-actions">
+        <button id="btnInstall" class="btn-top btn-install" style="display:none;">Instalar App</button>
+        <button class="btn-top" onclick="location.reload()">Refrescar</button>
+      </div>
+    </header>
+
+    <!-- Espacio de Trabajo -->
+    <div class="workspace">
+      <!-- Menú Lateral PC / Barra Inferior Android -->
+      <nav class="sidebar">
+        <div class="nav-section-title">Operación</div>
+        <button class="nav-item active" onclick="cambiarModulo('caja', this)">Caja / Ventas</button>
+        <button class="nav-item" onclick="cambiarModulo('inventario', this)">Inventario</button>
+        <button class="nav-item" onclick="cambiarModulo('reportes', this)">Corte y Reportes</button>
+      </nav>
+
+      <!-- Área Principal -->
+      <main class="main-view">
+        <!-- MÓDULO 1: CAJA / VENTAS -->
+        <section id="mod-caja" class="module-screen active">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <strong>Caja Rápida</strong>
+              <input type="text" class="input-desktop" id="barcodeInput" placeholder="Escanear código o buscar producto (F2)..." oninput="filtrarCatalogo()" onkeydown="enterEscaner(event)" />
+            </div>
+            <button class="btn-primary" onclick="limpiarCarrito()">Vaciar Ticket</button>
+          </div>
+
+          <div class="pos-grid">
+            <!-- Catálogo Izquierda -->
+            <div class="panel-box">
+              <div class="panel-header">
+                <span>Productos Disponibles (Clic para agregar)</span>
+                <span id="countCatalogo">0 ítems</span>
+              </div>
+              <div class="scroll-area">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Código</th>
+                      <th>Producto</th>
+                      <th>Stock</th>
+                      <th>Precio</th>
+                    </tr>
+                  </thead>
+                  <tbody id="catalogoBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Ticket Derecha -->
+            <div class="panel-box">
+              <div class="panel-header">
+                <span>Ticket de Venta Actual</span>
+                <span id="countTicket">0 artículos</span>
+              </div>
+              <div class="scroll-area">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Producto</th>
+                      <th>Cant.</th>
+                      <th>Subtotal</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="ticketBody"></tbody>
+                </table>
+              </div>
+              <div class="checkout-footer">
+                <div class="total-row">
+                  <span>TOTAL:</span>
+                  <span id="totalVenta">Q 0.00</span>
+                </div>
+                <button class="btn-cobrar" onclick="procesarVenta()">Cobrar Venta (F9)</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MÓDULO 2: INVENTARIO -->
+        <section id="mod-inventario" class="module-screen">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <strong>Control de Inventario</strong>
+            </div>
+            <button class="btn-primary" onclick="agregarProductoDemo()">+ Agregar Producto</button>
+          </div>
+          <div class="panel-box" style="flex:1;">
+            <div class="scroll-area">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Nombre del Producto</th>
+                    <th>Existencia</th>
+                    <th>Precio Venta</th>
+                  </tr>
+                </thead>
+                <tbody id="inventarioBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MÓDULO 3: REPORTES -->
+        <section id="mod-reportes" class="module-screen">
+          <div class="toolbar">
+            <strong>Resumen de Caja del Día</strong>
+          </div>
+          <div class="kpi-row">
+            <div class="kpi-card">
+              <div class="kpi-label">Ventas Realizadas</div>
+              <div class="kpi-value" id="kpiVentasCount">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Ingresos Hoy</div>
+              <div class="kpi-value" id="kpiTotalIngresos">Q 0.00</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Productos en Catálogo</div>
+              <div class="kpi-value" id="kpiProductos">0</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Barra de Estado Inferior (PC) -->
+    <footer class="status-bar">
+      <div><span class="status-dot"></span>TIENDA POS PRO • Listo para operar (F2: Buscar | F9: Cobrar)</div>
+      <div id="clockDisplay"></div>
+    </footer>
+  </div>
+
+  <script>
+    // Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(console.error);
+    }
+
+    // Botón Instalar PWA
+    let deferredPrompt;
+    const btnInstall = document.getElementById('btnInstall');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btnInstall.style.display = 'inline-block';
+    });
+
+    btnInstall.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      btnInstall.style.display = 'none';
+    });
+
+    // Datos iniciales de demostración
+    let productos = [
+      { codigo: '1001', nombre: 'Mouse Inalámbrico Óptico', stock: 15, precio: 85.00 },
+      { codigo: '1002', nombre: 'Teclado USB Español', stock: 10, precio: 110.00 },
+      { codigo: '1003', nombre: 'Cable HDMI 2 Metros', stock: 25, precio: 45.00 },
+      { codigo: '1004', nombre: 'Memoria USB 64GB', stock: 18, precio: 75.00 }
+    ];
+    let carrito = [];
+    let ventasHoy = 0;
+    let ingresosHoy = 0;
+
+    function cambiarModulo(mod, btn) {
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.module-screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('mod-' + mod).classList.add('active');
+      actualizarVistas();
+    }
+
+    function actualizarVistas() {
+      const filtro = document.getElementById('barcodeInput').value.toLowerCase();
+      const filtrados = productos.filter(p =>
+        p.codigo.toLowerCase().includes(filtro) || p.nombre.toLowerCase().includes(filtro)
+      );
+
+      document.getElementById('countCatalogo').textContent = `${filtrados.length} ítems`;
+      document.getElementById('catalogoBody').innerHTML = filtrados.map(p => `
+        <tr onclick="agregarAlCarrito('${p.codigo}')">
+          <td><strong>${p.codigo}</strong></td>
+          <td>${p.nombre}</td>
+          <td>${p.stock}</td>
+          <td>Q ${p.precio.toFixed(2)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('inventarioBody').innerHTML = productos.map(p => `
+        <tr>
+          <td><strong>${p.codigo}</strong></td>
+          <td>${p.nombre}</td>
+          <td>${p.stock} uds.</td>
+          <td>Q ${p.precio.toFixed(2)}</td>
+        </tr>
+      `).join('');
+
+      let total = 0;
+      let cantTotal = 0;
+      document.getElementById('ticketBody').innerHTML = carrito.map((item, idx) => {
+        const sub = item.precio * item.cantidad;
+        total += sub;
+        cantTotal += item.cantidad;
+        return `
+          <tr>
+            <td>${item.nombre}</td>
+            <td>${item.cantidad}</td>
+            <td>Q ${sub.toFixed(2)}</td>
+            <td><button class="btn-del" onclick="quitarDelCarrito(${idx})">X</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('countTicket').textContent = `${cantTotal} artículos`;
+      document.getElementById('totalVenta').textContent = `Q ${total.toFixed(2)}`;
+      document.getElementById('kpiVentasCount').textContent = ventasHoy;
+      document.getElementById('kpiTotalIngresos').textContent = `Q ${ingresosHoy.toFixed(2)}`;
+      document.getElementById('kpiProductos').textContent = productos.length;
+    }
+
+    function filtrarCatalogo() {
+      actualizarVistas();
+    }
+
+    function enterEscaner(e) {
+      if (e.key === 'Enter') {
+        const code = e.target.value.trim();
+        const encontrado = productos.find(p => p.codigo === code);
+        if (encontrado) {
+          agregarAlCarrito(encontrado.codigo);
+          e.target.value = '';
+          actualizarVistas();
+        }
+      }
+    }
+
+    function agregarAlCarrito(codigo) {
+      const prod = productos.find(p => p.codigo === codigo);
+      if (!prod || prod.stock <= 0) return;
+      const existente = carrito.find(c => c.codigo === codigo);
+      if (existente) {
+        if (existente.cantidad < prod.stock) existente.cantidad++;
+      } else {
+        carrito.push({ codigo: prod.codigo, nombre: prod.nombre, precio: prod.precio, cantidad: 1 });
+      }
+      actualizarVistas();
+    }
+
+    function quitarDelCarrito(idx) {
+      carrito.splice(idx, 1);
+      actualizarVistas();
+    }
+
+    function limpiarCarrito() {
+      carrito = [];
+      actualizarVistas();
+    }
+
+    function procesarVenta() {
+      if (carrito.length === 0) return alert('Agrega productos al ticket antes de cobrar.');
+      let total = 0;
+      carrito.forEach(item => {
+        total += item.precio * item.cantidad;
+        const p = productos.find(x => x.codigo === item.codigo);
+        if (p) p.stock -= item.cantidad;
+      });
+      ventasHoy++;
+      ingresosHoy += total;
+      carrito = [];
+      actualizarVistas();
+      alert(`Venta cobrada con éxito: Q ${total.toFixed(2)}`);
+    }
+
+    function agregarProductoDemo() {
+      const nombre = prompt('Nombre del producto:');
+      if (!nombre) return;
+      const precio = parseFloat(prompt('Precio de venta (Q):') || '0');
+      const stock = parseInt(prompt('Cantidad inicial:') || '1', 10);
+      const codigo = String(1001 + productos.length);
+      productos.push({ codigo, nombre, stock, precio });
+      actualizarVistas();
+    }
+
+    // Atajos de teclado de escritorio
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'F2') {
+        e.preventDefault();
+        document.getElementById('barcodeInput').focus();
+      } else if (e.key === 'F9') {
+        e.preventDefault();
+        procesarVenta();
+      } else if (e.key === 'Escape') {
+        document.getElementById('barcodeInput').value = '';
+        actualizarVistas();
+      }
+    });
+
+    setInterval(() => {
+      document.getElementById('clockDisplay').textContent = new Date().toLocaleString('es-GT');
+    }, 1000);
+
+    actualizarVistas();
+  </script>
+</body>
+</html> #2563eb;
+      --primary-hover: #1d4ed8;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --sidebar-width: 230px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      /* Evita selección accidental de interfaz como en programas nativos */
+      user-select: none;
+    }
+
+    input, textarea, select, td {
+      user-select: text; /* Permite seleccionar texto solo en campos y tablas */
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden; /* Clave para que NO parezca página web con scroll */
+      background-color: var(--bg-app);
+      color: var(--text-main);
+    }
+
+    /* Contenedor Principal tipo Ventana de Software */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Barra Superior estilo Programa de Escritorio */
+    .title-bar {
+      height: 44px;
+      background: var(--bg-topbar);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-bottom: 1px solid #334155;
+      app-region: drag; /* Permite arrastrar ventana en modo escritorio */
+    }
+
+    .title-bar .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.3px;
+    }
+
+    .title-bar .badge {
+      background: var(--primary);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .title-actions {
+      display: flex;
+      gap: 8px;
+      app-region: no-drag;
+    }
+
+    .btn-top {
+      background: #334155;
+      color: #fff;
+      border: 1px solid #475569;
+      padding: 5px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-top:hover {
+      background: #475569;
+    }
+
+    /* Cuerpo Central (Sidebar + Área de Trabajo) */
+    .workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Menú Lateral Izquierdo */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-sidebar);
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 8px;
+      gap: 4px;
+      border-right: 1px solid #1e293b;
+    }
+
+    .nav-section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: #64748b;
+      padding: 8px 12px 4px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: #cbd5e1;
+      border: none;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+    }
+
+    .nav-item:hover {
+      background: #1e293b;
+      color: #fff;
+    }
+
+    .nav-item.active {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Área Principal de Trabajo */
+    .main-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    /* Barra de Herramientas (Toolbar) estilo Software */
+    .toolbar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-desktop {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 13px;
+      outline: none;
+      min-width: 240px;
+    }
+
+    .input-desktop:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Panel de Datos con Scroll Interno */
+    .data-panel {
+      flex: 1;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: auto;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: #f1f5f9;
+      color: #334155;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 2px solid var(--border);
+      font-weight: 700;
+    }
+
+    tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    /* Barra de Estado Inferior (Status Bar de Escritorio) */
+    .status-bar {
+      height: 26px;
+      background: #1e293b;
+      color: #94a3b8;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      margin-right: 6px;
+    }
+
+    /* Adaptación Automática para Android / Pantalla Pequeña */
+    @media (max-width: 768px) {
+      .workspace {
+        flex-direction: column-reverse;
+      }
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-around;
+        padding: 6px;
+        border-right: none;
+        border-top: 1px solid #334155;
+      }
+      .nav-section-title {
+        display: none;
+      }
+      .nav-item {
+        flex-direction: column;
+        gap: 4px;
+        padding: 6px;
+        font-size: 11px;
+        align-items: center;
+        justify-content: center;
+      }
+      .input-desktop {
+        min-width: 150px;
+        flex: 1;
+      }
+      .status-bar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra Superior -->
+    <header class="title-bar">
+      <div class="brand">
+        <span class="badge">SISTEMA v1.0</span>
+        <span>Consola Operativa</span>
+      </div>
+      <div class="title-actions">
+        <button id="btnInstall" class="btn-top" style="display:none;">Instalar Programa</button>
+        <button class="btn-top" onclick="location.reload()">Actualizar</button>
+      </div>
+    </header>
+
+    <!-- Espacio de Trabajo -->
+    <div class="workspace">
+      <!-- Menú Lateral en PC / Barra Inferior en Android -->
+      <nav class="sidebar">
+        <div class="nav-section-title">Módulos</div>
+        <button class="nav-item active" onclick="cambiarModulo('inicio', this)">Panel Principal</button>
+        <button class="nav-item" onclick="cambiarModulo('registros', this)">Registros / Ventas</button>
+        <button class="nav-item" onclick="cambiarModulo('inventario', this)">Inventario</button>
+        <button class="nav-item" onclick="cambiarModulo('reportes', this)">Reportes</button>
+      </nav>
+
+      <!-- Vista Activa -->
+      <main class="main-view">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <strong id="moduleTitle" style="font-size: 15px;">Panel Principal</strong>
+            <input type="text" class="input-desktop" placeholder="Buscar o escanear código (F2)..." id="searchInput" />
+          </div>
+          <div>
+            <button class="btn-primary" onclick="alert('Acción rápida ejecutada')">+ Nuevo Registro (F1)</button>
+          </div>
+        </div>
+
+        <div class="data-panel">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Descripción</th>
+                <th>Categoría</th>
+                <th>Estado</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr>
+                <td>#001</td>
+                <td>Registro de ejemplo en interfaz tipo escritorio</td>
+                <td>General</td>
+                <td>Activo</td>
+                <td>Q 150.00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+
+    <!-- Barra de Estado Inferior (PC) -->
+    <footer class="status-bar">
+      <div><span class="status-dot"></span>Sistema listo • Modo Aplicación</div>
+      <div id="clockDisplay"></div>
+    </footer>
+  </div>
+
+  <script>
+    // 1. Registrar Service Worker para PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(console.error);
+    }
+
+    // 2. Botón de instalación directa en PC y Android
+    let deferredPrompt;
+    const btnInstall = document.getElementById('btnInstall');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btnInstall.style.display = 'inline-block';
+    });
+
+    btnInstall.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      btnInstall.style.display = 'none';
+    });
+
+    // 3. Cambio de módulos tipo software
+    function cambiarModulo(nombre, boton) {
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      boton.classList.add('active');
+      document.getElementById('moduleTitle').textContent = boton.textContent;
+    }
+
+    // 4. Atajos de teclado de escritorio (F1, F2)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'F1') {
+        e.preventDefault();
+        alert('Atajo F1: Crear nuevo registro');
+      } else if (e.key === 'F2') {
+        e.preventDefault();
+        document.getElementById('searchInput').focus();
+      }
+    });
+
+    // 5. Reloj en barra de estado
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('clockDisplay').textContent = now.toLocaleString('es-GT');
+    }, 1000);
+  </script>
+</body>
+</html>
