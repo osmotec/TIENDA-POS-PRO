@@ -1208,7 +1208,26 @@
               </div>
             </div>
 
-            <div class="settings-card" style="grid-column: 1 / -1;">
+            <div class="settings-card">
+              <h3>Importar Inventario desde Excel</h3>
+              <div class="form-field">
+                <label for="cfgModoImportExcel">Si el código / SKU ya existe:</label>
+                <select id="cfgModoImportExcel">
+                  <option value="actualizar">Actualizar datos y reemplazar stock</option>
+                  <option value="sumar">Actualizar datos y sumar stock</option>
+                </select>
+              </div>
+              <div class="action-group" style="flex-wrap:wrap;">
+                <button type="button" class="btn-secondary" onclick="descargarPlantillaInventarioExcel()">Descargar Plantilla (.xls)</button>
+                <label class="btn-excel" style="cursor:pointer;">
+                  <span>📥 Importar Excel (.csv / .xls)</span>
+                  <input type="file" id="importarInventarioExcelFile" accept=".csv,.xls,.xlsx,text/csv,application/vnd.ms-excel" style="display:none;" onchange="importarInventarioDesdeExcel(event)" />
+                </label>
+              </div>
+              <span class="photo-hint">Columnas admitidas: Código / SKU, Producto, Categoría, Proveedor, Unidad, Stock, Costo, Venta, Incluye IVA.</span>
+            </div>
+
+            <div class="settings-card">
               <h3>Respaldo y Datos Locales</h3>
               <div class="action-group" style="flex-wrap:wrap;">
                 <button type="button" class="btn-secondary" onclick="exportarRespaldoJSON()">Exportar Respaldo (.json)</button>
@@ -1506,7 +1525,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tienda_pos_pro_state_v7';
+    const STORAGE_KEY = 'tienda_pos_pro_state_v8';
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(console.error);
@@ -1572,7 +1591,7 @@
 
     function cargarEstado() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v6');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v7');
         if (raw) {
           const data = JSON.parse(raw);
           productos = Array.isArray(data.productos) ? data.productos : PRODUCTOS_INICIALES.map(p => ({ ...p }));
@@ -1740,6 +1759,260 @@
       a.download = `inventario-tienda-pos-pro-${fechaArchivo}.xls`;
       a.click();
       URL.revokeObjectURL(url);
+    }
+
+    function descargarPlantillaInventarioExcel() {
+      const filasEjemplo = `
+        <tr>
+          <td>SKU-2001</td>
+          <td>Ejemplo Producto 1</td>
+          <td>General</td>
+          <td>Distribuidora Central</td>
+          <td>Pieza</td>
+          <td>10</td>
+          <td>20.00</td>
+          <td>35.00</td>
+          <td>Sí</td>
+        </tr>
+        <tr>
+          <td>SKU-2002</td>
+          <td>Ejemplo Producto 2</td>
+          <td>Abarrotes</td>
+          <td>Abarrotera Mayorista</td>
+          <td>Libra</td>
+          <td>25</td>
+          <td>4.00</td>
+          <td>7.00</td>
+          <td>Sí</td>
+        </tr>
+      `;
+      const htmlPlantilla = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8" /></head>
+        <body>
+          <table>
+            <thead>
+              <tr>
+                <th>Código / SKU</th>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Proveedor</th>
+                <th>Unidad</th>
+                <th>Stock</th>
+                <th>Costo</th>
+                <th>Venta</th>
+                <th>Incluye IVA</th>
+              </tr>
+            </thead>
+            <tbody>${filasEjemplo}</tbody>
+          </table>
+        </body>
+        </html>
+      `;
+      const blob = new Blob(['\uFEFF' + htmlPlantilla], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'plantilla-inventario-tienda-pos-pro.xls';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function limpiarNumeroExcel(val) {
+      if (typeof val === 'number') return isNaN(val) ? 0 : val;
+      const limpio = String(val ?? '')
+        .replace(/[^\d.,-]/g, '')
+        .replace(/,/g, '.');
+      const num = parseFloat(limpio);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function parsearLineaCSV(linea, sep) {
+      const res = [];
+      let actual = '';
+      let entreComillas = false;
+      for (let i = 0; i < linea.length; i++) {
+        const ch = linea[i];
+        if (ch === '"') {
+          if (entreComillas && linea[i + 1] === '"') {
+            actual += '"';
+            i++;
+          } else {
+            entreComillas = !entreComillas;
+          }
+        } else if (ch === sep && !entreComillas) {
+          res.push(actual.trim());
+          actual = '';
+        } else {
+          actual += ch;
+        }
+      }
+      res.push(actual.trim());
+      return res;
+    }
+
+    function extraerFilasDesdeTexto(texto) {
+      const limpio = texto.replace(/^\uFEFF/, '').trim();
+      if (!limpio) return [];
+
+      if (/<table[\s\S]*<\/table>/i.test(limpio) || /<tr[\s\S]*<\/tr>/i.test(limpio)) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(limpio, 'text/html');
+        const trs = Array.from(doc.querySelectorAll('tr'));
+        return trs
+          .map(tr => Array.from(tr.querySelectorAll('th,td')).map(td => td.textContent.trim()))
+          .filter(fila => fila.some(celda => celda !== ''));
+      }
+
+      const lineas = limpio.split(/\r?\n/).filter(l => l.trim() !== '');
+      if (lineas.length === 0) return [];
+      const primera = lineas[0];
+      const sep = primera.includes('\t') ? '\t' : (primera.includes(';') ? ';' : ',');
+      return lineas.map(l => parsearLineaCSV(l, sep));
+    }
+
+    function normalizarEncabezado(h) {
+      return String(h || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    function mapearFilasAProductos(filas) {
+      if (!filas || filas.length < 2) return [];
+
+      const headersNorm = filas[0].map(normalizarEncabezado);
+      const findCol = (aliases, fallback) => {
+        for (const alias of aliases) {
+          const idx = headersNorm.findIndex(h => h.includes(alias));
+          if (idx !== -1) return idx;
+        }
+        return fallback;
+      };
+
+      const colCodigo = findCol(['codigo', 'sku', 'barcode', 'cod'], 0);
+      const colNombre = findCol(['producto', 'nombre', 'articulo', 'descripcion'], 1);
+      const colCategoria = findCol(['categoria', 'depto', 'departamento'], 2);
+      const colProveedor = findCol(['proveedor', 'prov', 'distribuidor'], 3);
+      const colUnidad = findCol(['unidad', 'medida', 'presentacion'], 4);
+      const colStock = findCol(['stock', 'existencia', 'cantidad', 'cant'], 5);
+      const colCosto = findCol(['costo', 'compra'], 6);
+      const colPrecio = findCol(['venta', 'precio', 'pvp'], 7);
+      const colIva = findCol(['iva', 'impuesto'], 8);
+
+      const categoriasValidas = ['Tecnología', 'Abarrotes', 'Farmacia', 'Papelería', 'Hogar', 'General'];
+      const unidadesValidas = ['Pieza', 'Caja', 'Litro', 'Libra', 'Paquete', 'Granel'];
+
+      const items = [];
+      for (let i = 1; i < filas.length; i++) {
+        const f = filas[i];
+        const codigo = String(f[colCodigo] || '').trim();
+        const nombre = String(f[colNombre] || '').trim();
+        if (!codigo && !nombre) continue;
+        if (!codigo || !nombre) continue;
+
+        const catRaw = String(f[colCategoria] || '').trim();
+        const catMatch = categoriasValidas.find(c => c.toLowerCase() === catRaw.toLowerCase());
+        const categoria = catMatch || catRaw || 'General';
+
+        const proveedor = String(f[colProveedor] || '').trim() || 'Distribuidora Central';
+
+        const uniRaw = String(f[colUnidad] || '').trim();
+        const uniMatch = unidadesValidas.find(u => u.toLowerCase() === uniRaw.toLowerCase());
+        const unidad = uniMatch || uniRaw || 'Pieza';
+
+        const stock = Math.max(0, limpiarNumeroExcel(f[colStock]));
+        const costo = Math.max(0, limpiarNumeroExcel(f[colCosto]));
+        const precio = Math.max(0, limpiarNumeroExcel(f[colPrecio]));
+
+        const ivaRaw = String(f[colIva] || 'si').toLowerCase().trim();
+        const incluyeIva = !['no', 'false', '0', 'siniva', 'noiva'].includes(ivaRaw);
+
+        items.push({
+          codigo,
+          nombre,
+          categoria,
+          proveedor,
+          unidad,
+          stock,
+          costo,
+          precio,
+          incluyeIva,
+          imagen: ''
+        });
+      }
+      return items;
+    }
+
+    function importarInventarioDesdeExcel(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const modo = document.getElementById('cfgModoImportExcel').value || 'actualizar';
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const filas = extraerFilasDesdeTexto(String(e.target.result || ''));
+          const importados = mapearFilasAProductos(filas);
+
+          if (importados.length === 0) {
+            alert('No se encontraron productos válidos. Verifica que el archivo tenga encabezados y filas con Código/SKU y Producto.');
+            event.target.value = '';
+            return;
+          }
+
+          let creados = 0;
+          let actualizados = 0;
+
+          importados.forEach(item => {
+            if (!proveedores.some(pr => pr.nombre.toLowerCase() === item.proveedor.toLowerCase())) {
+              proveedores.push({
+                id: `prov-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                nombre: item.proveedor,
+                contacto: '',
+                telefono: '',
+                notas: ''
+              });
+            }
+
+            const idxExistente = productos.findIndex(p => p.codigo.toLowerCase() === item.codigo.toLowerCase());
+            if (idxExistente !== -1) {
+              const actual = productos[idxExistente];
+              const nuevoStock = modo === 'sumar'
+                ? (Number(actual.stock) || 0) + item.stock
+                : item.stock;
+              productos[idxExistente] = {
+                ...actual,
+                codigo: item.codigo,
+                nombre: item.nombre,
+                categoria: item.categoria,
+                proveedor: item.proveedor,
+                unidad: item.unidad,
+                costo: item.costo,
+                precio: item.precio,
+                stock: nuevoStock,
+                incluyeIva: item.incluyeIva
+              };
+              actualizados++;
+            } else {
+              productos.push(item);
+              creados++;
+            }
+          });
+
+          guardarEstado();
+          actualizarVistas();
+          alert(`Importación completada: ${creados} productos nuevos y ${actualizados} actualizados.`);
+        } catch (err) {
+          console.error(err);
+          alert('No se pudo leer el archivo. Si es un .xlsx binario, guárdalo como CSV UTF-8 o usa la plantilla .xls.');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file, 'UTF-8');
     }
 
     function sincronizarCatalogos() {
