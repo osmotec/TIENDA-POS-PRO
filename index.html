@@ -18,6 +18,7 @@
       --primary-hover: #1d4ed8;
       --success: #16a34a;
       --success-hover: #15803d;
+      --warning: #d97706;
       --danger: #dc2626;
       --text-main: #0f172a;
       --text-muted: #64748b;
@@ -204,19 +205,25 @@
       align-items: center;
       gap: 8px;
       flex: 1;
+      flex-wrap: wrap;
     }
 
-    .input-desktop {
+    .input-desktop, .select-desktop {
       padding: 8px 11px;
       border: 1px solid var(--border);
       border-radius: 4px;
-      font-size: 13.5px;
+      font-size: 13px;
       outline: none;
-      width: 100%;
-      max-width: 340px;
+      background: #fff;
+      color: var(--text-main);
     }
 
-    .input-desktop:focus {
+    .input-desktop {
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .input-desktop:focus, .select-desktop:focus {
       border-color: var(--primary);
       box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
     }
@@ -234,6 +241,21 @@
 
     .btn-primary:hover {
       background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
     }
 
     /* Layout Dividido para Caja POS */
@@ -274,7 +296,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
     thead th {
@@ -286,16 +308,96 @@
       padding: 9px 10px;
       border-bottom: 1px solid var(--border);
       font-weight: 700;
+      white-space: nowrap;
     }
 
     tbody td {
       padding: 8px 10px;
       border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
     }
 
-    tbody tr:hover {
+    #catalogoBody tr:hover {
       background: #eff6ff;
       cursor: pointer;
+    }
+
+    .cat-pill {
+      display: inline-block;
+      background: #e2e8f0;
+      color: #1e293b;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .iva-tag {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .margin-pill {
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .margin-pos {
+      color: var(--success);
+    }
+
+    .margin-low {
+      color: var(--warning);
+    }
+
+    .margin-neg {
+      color: var(--danger);
+    }
+
+    .stock-low {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .stock-ok {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      flex-wrap: nowrap;
+    }
+
+    .btn-mini {
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-stock {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #bae6fd;
+    }
+
+    .btn-edit {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .btn-del {
+      background: #fee2e2;
+      color: var(--danger);
+      border-color: #fecaca;
     }
 
     /* Panel de Cobro POS */
@@ -333,17 +435,6 @@
       background: var(--success-hover);
     }
 
-    .btn-del {
-      background: #fee2e2;
-      color: var(--danger);
-      border: 1px solid #fecaca;
-      padding: 3px 7px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
     /* Tarjetas Resumen Reportes */
     .kpi-row {
       display: grid;
@@ -355,7 +446,7 @@
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 14px;
+      padding: 12px 14px;
     }
 
     .kpi-label {
@@ -365,10 +456,118 @@
     }
 
     .kpi-value {
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 800;
       margin-top: 4px;
       color: #0f172a;
+    }
+
+    /* Modal de Producto */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 100%;
+      max-width: 480px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .form-field input, .form-field select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 13px;
+      outline: none;
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    .form-field input:focus, .form-field select:focus {
+      border-color: var(--primary);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .margin-preview {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: #334155;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-footer {
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
     }
 
     /* Barra de Estado Inferior (PC) */
@@ -418,7 +617,7 @@
         grid-template-columns: 1fr;
         grid-template-rows: 1fr 1fr;
       }
-      .kpi-row {
+      .kpi-row, .form-grid-2 {
         grid-template-columns: 1fr;
       }
       .status-bar {
@@ -458,7 +657,7 @@
           <div class="toolbar">
             <div class="toolbar-left">
               <strong>Caja Rápida</strong>
-              <input type="text" class="input-desktop" id="barcodeInput" placeholder="Escanear código o buscar producto (F2)..." oninput="filtrarCatalogo()" onkeydown="enterEscaner(event)" />
+              <input type="text" class="input-desktop" id="barcodeInput" placeholder="Escanear código, SKU o buscar producto (F2)..." oninput="filtrarCatalogo()" onkeydown="enterEscaner(event)" />
             </div>
             <button class="btn-primary" onclick="limpiarCarrito()">Vaciar Ticket</button>
           </div>
@@ -474,8 +673,9 @@
                 <table>
                   <thead>
                     <tr>
-                      <th>Código</th>
+                      <th>Código / SKU</th>
                       <th>Producto</th>
+                      <th>Unidad</th>
                       <th>Stock</th>
                       <th>Precio</th>
                     </tr>
@@ -519,19 +719,61 @@
         <section id="mod-inventario" class="module-screen">
           <div class="toolbar">
             <div class="toolbar-left">
-              <strong>Control de Inventario</strong>
+              <strong>Inventario</strong>
+              <input type="text" class="input-desktop" id="invSearchInput" placeholder="Buscar nombre, marca, código o SKU..." oninput="actualizarVistas()" />
+              <select class="select-desktop" id="invCategoriaFilter" onchange="actualizarVistas()">
+                <option value="">Todas las categorías</option>
+                <option value="Tecnología">Tecnología</option>
+                <option value="Abarrotes">Abarrotes</option>
+                <option value="Farmacia">Farmacia</option>
+                <option value="Papelería">Papelería</option>
+                <option value="Hogar">Hogar</option>
+                <option value="General">General</option>
+              </select>
+              <label class="checkbox-row">
+                <input type="checkbox" id="soloBajoStock" onchange="actualizarVistas()" />
+                Bajo stock (≤ 5)
+              </label>
             </div>
-            <button class="btn-primary" onclick="agregarProductoDemo()">+ Agregar Producto</button>
+            <div class="action-group">
+              <button class="btn-secondary" onclick="restaurarDemo()">Restaurar Demo</button>
+              <button class="btn-primary" onclick="abrirModalProducto()">+ Nuevo Producto</button>
+            </div>
           </div>
+
+          <div class="kpi-row">
+            <div class="kpi-card">
+              <div class="kpi-label">Valor Costo en Inventario</div>
+              <div class="kpi-value" id="kpiInvValorCosto">Q 0.00</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Valor Venta en Inventario</div>
+              <div class="kpi-value" id="kpiInvValorVenta">Q 0.00</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Bajo Stock (≤ 5) / Total Ítems</div>
+              <div class="kpi-value" id="kpiInvBajoStock">0 / 0</div>
+            </div>
+          </div>
+
           <div class="panel-box" style="flex:1;">
+            <div class="panel-header">
+              <span>Catálogo de Inventario</span>
+              <span id="countInventario">0 productos</span>
+            </div>
             <div class="scroll-area">
               <table>
                 <thead>
                   <tr>
-                    <th>Código</th>
-                    <th>Nombre del Producto</th>
-                    <th>Existencia</th>
-                    <th>Precio Venta</th>
+                    <th>Código / SKU</th>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Unidad</th>
+                    <th>Costo</th>
+                    <th>Venta</th>
+                    <th>Margen</th>
+                    <th>Stock</th>
+                    <th>Acciones</th>
                   </tr>
                 </thead>
                 <tbody id="inventarioBody"></tbody>
@@ -570,13 +812,94 @@
     </footer>
   </div>
 
+  <!-- Modal Crear / Editar Producto -->
+  <div id="modalProducto" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="modalProductoTitulo">Nuevo Producto</span>
+        <button class="btn-top" onclick="cerrarModalProducto()">✕</button>
+      </div>
+      <form id="formProducto" onsubmit="guardarProducto(event)">
+        <div class="modal-body">
+          <input type="hidden" id="prodEditCodigoOriginal" />
+
+          <div class="form-field">
+            <label for="prodNombre">Nombre del producto (marca, modelo o presentación)</label>
+            <input type="text" id="prodNombre" required placeholder="Ej. Mouse Logitech M170 Inalámbrico" />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="prodCodigo">Código de barras o SKU</label>
+              <input type="text" id="prodCodigo" required placeholder="Ej. SKU-1005 o 7501..." />
+            </div>
+            <div class="form-field">
+              <label for="prodStock">Existencia inicial / actual</label>
+              <input type="number" id="prodStock" min="0" step="0.01" required value="1" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="prodCategoria">Categoría o departamento</label>
+              <select id="prodCategoria" required>
+                <option value="Tecnología">Tecnología</option>
+                <option value="Abarrotes">Abarrotes</option>
+                <option value="Farmacia">Farmacia</option>
+                <option value="Papelería">Papelería</option>
+                <option value="Hogar">Hogar</option>
+                <option value="General">General</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="prodUnidad">Unidad / forma de venta</label>
+              <select id="prodUnidad" required>
+                <option value="Pieza">Pieza</option>
+                <option value="Caja">Caja</option>
+                <option value="Litro">Litro</option>
+                <option value="Libra">Libra</option>
+                <option value="Paquete">Paquete</option>
+                <option value="Granel">Granel</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="prodCosto">Precio de costo (Q)</label>
+              <input type="number" id="prodCosto" min="0" step="0.01" required value="0.00" oninput="actualizarVistaMargenModal()" />
+            </div>
+            <div class="form-field">
+              <label for="prodPrecio">Precio de venta (Q)</label>
+              <input type="number" id="prodPrecio" min="0" step="0.01" required placeholder="0.00" oninput="actualizarVistaMargenModal()" />
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="prodIncluyeIva" checked />
+            El precio de venta ya incluye impuestos (IVA)
+          </label>
+
+          <div class="margin-preview">
+            <span>Utilidad estimada: <strong id="previewGanancia">Q 0.00</strong></span>
+            <span>Margen: <strong id="previewMargen">0.0%</strong></span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="cerrarModalProducto()">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar Producto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
-    // Service Worker
+    const STORAGE_KEY = 'tienda_pos_pro_state_v2';
+
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(console.error);
     }
 
-    // Botón Instalar PWA
     let deferredPrompt;
     const btnInstall = document.getElementById('btnInstall');
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -593,16 +916,55 @@
       btnInstall.style.display = 'none';
     });
 
-    // Datos iniciales de demostración
-    let productos = [
-      { codigo: '1001', nombre: 'Mouse Inalámbrico Óptico', stock: 15, precio: 85.00 },
-      { codigo: '1002', nombre: 'Teclado USB Español', stock: 10, precio: 110.00 },
-      { codigo: '1003', nombre: 'Cable HDMI 2 Metros', stock: 25, precio: 45.00 },
-      { codigo: '1004', nombre: 'Memoria USB 64GB', stock: 18, precio: 75.00 }
+    const PRODUCTOS_DEMO = [
+      { codigo: 'TEC-1001', nombre: 'Mouse Inalámbrico Óptico Logitech M170', categoria: 'Tecnología', unidad: 'Pieza', costo: 48.00, precio: 85.00, stock: 15, incluyeIva: true },
+      { codigo: 'TEC-1002', nombre: 'Teclado USB Español Genius KB-110', categoria: 'Tecnología', unidad: 'Pieza', costo: 65.00, precio: 110.00, stock: 10, incluyeIva: true },
+      { codigo: 'TEC-1003', nombre: 'Cable HDMI 2.0 Mallado 2 Metros', categoria: 'Tecnología', unidad: 'Pieza', costo: 22.00, precio: 45.00, stock: 25, incluyeIva: true },
+      { codigo: 'ABR-2001', nombre: 'Azúcar Blanca Refinada Bolsa', categoria: 'Abarrotes', unidad: 'Libra', costo: 3.50, precio: 5.50, stock: 4, incluyeIva: true }
     ];
+
+    let productos = [];
     let carrito = [];
     let ventasHoy = 0;
     let ingresosHoy = 0;
+
+    function cargarEstado() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const data = JSON.parse(raw);
+          productos = Array.isArray(data.productos) ? data.productos : PRODUCTOS_DEMO.map(p => ({ ...p }));
+          ventasHoy = Number(data.ventasHoy) || 0;
+          ingresosHoy = Number(data.ingresosHoy) || 0;
+          return;
+        }
+      } catch (err) {
+        console.error('Error leyendo estado:', err);
+      }
+      productos = PRODUCTOS_DEMO.map(p => ({ ...p }));
+    }
+
+    function guardarEstado() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          productos,
+          ventasHoy,
+          ingresosHoy
+        }));
+      } catch (err) {
+        console.error('Error guardando estado:', err);
+      }
+    }
+
+    function restaurarDemo() {
+      if (!confirm('¿Restaurar los productos de demostración y reiniciar el contador del día?')) return;
+      productos = PRODUCTOS_DEMO.map(p => ({ ...p }));
+      carrito = [];
+      ventasHoy = 0;
+      ingresosHoy = 0;
+      guardarEstado();
+      actualizarVistas();
+    }
 
     function cambiarModulo(mod, btn) {
       document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
@@ -612,31 +974,99 @@
       actualizarVistas();
     }
 
+    function calcularMargenPct(costo, precio) {
+      const c = Number(costo) || 0;
+      const p = Number(precio) || 0;
+      if (p <= 0) return 0;
+      return ((p - c) / p) * 100;
+    }
+
+    function claseMargen(pct) {
+      if (pct < 0) return 'margin-neg';
+      if (pct < 15) return 'margin-low';
+      return 'margin-pos';
+    }
+
+    function formatStock(stock, unidad) {
+      const n = Number(stock) || 0;
+      const qtyStr = unidad === 'Granel' || unidad === 'Libra' || unidad === 'Litro' ? n.toFixed(2).replace(/\.00$/, '') : String(n);
+      return `${qtyStr} ${unidad || 'Pieza'}`;
+    }
+
     function actualizarVistas() {
-      const filtro = document.getElementById('barcodeInput').value.toLowerCase();
-      const filtrados = productos.filter(p =>
-        p.codigo.toLowerCase().includes(filtro) || p.nombre.toLowerCase().includes(filtro)
+      // 1. Catálogo en Caja
+      const filtroCaja = document.getElementById('barcodeInput').value.trim().toLowerCase();
+      const filtradosCaja = productos.filter(p =>
+        p.codigo.toLowerCase().includes(filtroCaja) ||
+        p.nombre.toLowerCase().includes(filtroCaja) ||
+        (p.categoria || '').toLowerCase().includes(filtroCaja)
       );
 
-      document.getElementById('countCatalogo').textContent = `${filtrados.length} ítems`;
-      document.getElementById('catalogoBody').innerHTML = filtrados.map(p => `
+      document.getElementById('countCatalogo').textContent = `${filtradosCaja.length} ítems`;
+      document.getElementById('catalogoBody').innerHTML = filtradosCaja.map(p => `
         <tr onclick="agregarAlCarrito('${p.codigo}')">
           <td><strong>${p.codigo}</strong></td>
           <td>${p.nombre}</td>
-          <td>${p.stock}</td>
-          <td>Q ${p.precio.toFixed(2)}</td>
+          <td>${p.unidad || 'Pieza'}</td>
+          <td class="${Number(p.stock) <= 5 ? 'stock-low' : 'stock-ok'}">${formatStock(p.stock, p.unidad)}</td>
+          <td><strong>Q ${Number(p.precio).toFixed(2)}</strong></td>
         </tr>
       `).join('');
 
-      document.getElementById('inventarioBody').innerHTML = productos.map(p => `
-        <tr>
-          <td><strong>${p.codigo}</strong></td>
-          <td>${p.nombre}</td>
-          <td>${p.stock} uds.</td>
-          <td>Q ${p.precio.toFixed(2)}</td>
-        </tr>
-      `).join('');
+      // 2. Inventario
+      const filtroInv = document.getElementById('invSearchInput').value.trim().toLowerCase();
+      const catFiltro = document.getElementById('invCategoriaFilter').value;
+      const soloBajo = document.getElementById('soloBajoStock').checked;
 
+      const filtradosInv = productos.filter(p => {
+        const coincideTexto =
+          p.codigo.toLowerCase().includes(filtroInv) ||
+          p.nombre.toLowerCase().includes(filtroInv) ||
+          (p.categoria || '').toLowerCase().includes(filtroInv);
+        const coincideCat = !catFiltro || (p.categoria || 'General') === catFiltro;
+        const cumpleStock = soloBajo ? Number(p.stock) <= 5 : true;
+        return coincideTexto && coincideCat && cumpleStock;
+      });
+
+      document.getElementById('countInventario').textContent = `${filtradosInv.length} de ${productos.length} productos`;
+      document.getElementById('inventarioBody').innerHTML = filtradosInv.map(p => {
+        const margen = calcularMargenPct(p.costo, p.precio);
+        const ivaTexto = p.incluyeIva !== false ? 'IVA incl.' : 'Sin IVA';
+        return `
+          <tr>
+            <td><strong>${p.codigo}</strong></td>
+            <td>${p.nombre}</td>
+            <td><span class="cat-pill">${p.categoria || 'General'}</span></td>
+            <td>${p.unidad || 'Pieza'}</td>
+            <td>Q ${Number(p.costo || 0).toFixed(2)}</td>
+            <td>
+              <strong>Q ${Number(p.precio).toFixed(2)}</strong>
+              <span class="iva-tag">${ivaTexto}</span>
+            </td>
+            <td class="margin-pill ${claseMargen(margen)}">${margen.toFixed(1)}%</td>
+            <td class="${Number(p.stock) <= 5 ? 'stock-low' : 'stock-ok'}">${formatStock(p.stock, p.unidad)}</td>
+            <td>
+              <div class="action-group">
+                <button class="btn-mini btn-stock" onclick="ajustarStock('${p.codigo}', 1)" title="Sumar 1">+1</button>
+                <button class="btn-mini btn-stock" onclick="ajustarStock('${p.codigo}', -1)" title="Restar 1">-1</button>
+                <button class="btn-mini btn-edit" onclick="abrirModalProducto('${p.codigo}')">Editar</button>
+                <button class="btn-mini btn-del" onclick="eliminarProducto('${p.codigo}')">Borrar</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // KPIs de Inventario
+      const valorCostoTotal = productos.reduce((acc, p) => acc + ((Number(p.stock) || 0) * (Number(p.costo) || 0)), 0);
+      const valorVentaTotal = productos.reduce((acc, p) => acc + ((Number(p.stock) || 0) * (Number(p.precio) || 0)), 0);
+      const bajoStockCount = productos.filter(p => (Number(p.stock) || 0) <= 5).length;
+
+      document.getElementById('kpiInvValorCosto').textContent = `Q ${valorCostoTotal.toFixed(2)}`;
+      document.getElementById('kpiInvValorVenta').textContent = `Q ${valorVentaTotal.toFixed(2)}`;
+      document.getElementById('kpiInvBajoStock').textContent = `${bajoStockCount} / ${productos.length}`;
+
+      // 3. Ticket
       let total = 0;
       let cantTotal = 0;
       document.getElementById('ticketBody').innerHTML = carrito.map((item, idx) => {
@@ -648,7 +1078,7 @@
             <td>${item.nombre}</td>
             <td>${item.cantidad}</td>
             <td>Q ${sub.toFixed(2)}</td>
-            <td><button class="btn-del" onclick="quitarDelCarrito(${idx})">X</button></td>
+            <td><button class="btn-mini btn-del" onclick="quitarDelCarrito(${idx})">X</button></td>
           </tr>
         `;
       }).join('');
@@ -666,8 +1096,8 @@
 
     function enterEscaner(e) {
       if (e.key === 'Enter') {
-        const code = e.target.value.trim();
-        const encontrado = productos.find(p => p.codigo === code);
+        const code = e.target.value.trim().toLowerCase();
+        const encontrado = productos.find(p => p.codigo.toLowerCase() === code);
         if (encontrado) {
           agregarAlCarrito(encontrado.codigo);
           e.target.value = '';
@@ -678,12 +1108,16 @@
 
     function agregarAlCarrito(codigo) {
       const prod = productos.find(p => p.codigo === codigo);
-      if (!prod || prod.stock <= 0) return;
+      if (!prod || Number(prod.stock) <= 0) return alert('Producto sin existencia disponible.');
       const existente = carrito.find(c => c.codigo === codigo);
       if (existente) {
-        if (existente.cantidad < prod.stock) existente.cantidad++;
+        if (existente.cantidad < Number(prod.stock)) {
+          existente.cantidad++;
+        } else {
+          return alert('Ya alcanzaste la existencia máxima disponible de este producto.');
+        }
       } else {
-        carrito.push({ codigo: prod.codigo, nombre: prod.nombre, precio: prod.precio, cantidad: 1 });
+        carrito.push({ codigo: prod.codigo, nombre: prod.nombre, precio: Number(prod.precio), cantidad: 1 });
       }
       actualizarVistas();
     }
@@ -704,36 +1138,165 @@
       carrito.forEach(item => {
         total += item.precio * item.cantidad;
         const p = productos.find(x => x.codigo === item.codigo);
-        if (p) p.stock -= item.cantidad;
+        if (p) p.stock = Math.max(0, Number(p.stock) - item.cantidad);
       });
       ventasHoy++;
       ingresosHoy += total;
       carrito = [];
+      guardarEstado();
       actualizarVistas();
       alert(`Venta cobrada con éxito: Q ${total.toFixed(2)}`);
     }
 
-    function agregarProductoDemo() {
-      const nombre = prompt('Nombre del producto:');
-      if (!nombre) return;
-      const precio = parseFloat(prompt('Precio de venta (Q):') || '0');
-      const stock = parseInt(prompt('Cantidad inicial:') || '1', 10);
-      const codigo = String(1001 + productos.length);
-      productos.push({ codigo, nombre, stock, precio });
+    // Funciones de Inventario
+    function actualizarVistaMargenModal() {
+      const costo = parseFloat(document.getElementById('prodCosto').value) || 0;
+      const precio = parseFloat(document.getElementById('prodPrecio').value) || 0;
+      const ganancia = precio - costo;
+      const margen = calcularMargenPct(costo, precio);
+
+      document.getElementById('previewGanancia').textContent = `Q ${ganancia.toFixed(2)}`;
+      const margenEl = document.getElementById('previewMargen');
+      margenEl.textContent = `${margen.toFixed(1)}%`;
+      margenEl.className = claseMargen(margen);
+    }
+
+    function abrirModalProducto(codigoExistente = null) {
+      const modal = document.getElementById('modalProducto');
+      const titulo = document.getElementById('modalProductoTitulo');
+      const origInput = document.getElementById('prodEditCodigoOriginal');
+      const codInput = document.getElementById('prodCodigo');
+      const nomInput = document.getElementById('prodNombre');
+      const catInput = document.getElementById('prodCategoria');
+      const uniInput = document.getElementById('prodUnidad');
+      const cosInput = document.getElementById('prodCosto');
+      const preInput = document.getElementById('prodPrecio');
+      const stoInput = document.getElementById('prodStock');
+      const ivaInput = document.getElementById('prodIncluyeIva');
+
+      if (codigoExistente) {
+        const prod = productos.find(p => p.codigo === codigoExistente);
+        if (!prod) return;
+        titulo.textContent = 'Editar Producto';
+        origInput.value = prod.codigo;
+        codInput.value = prod.codigo;
+        nomInput.value = prod.nombre;
+        catInput.value = prod.categoria || 'General';
+        uniInput.value = prod.unidad || 'Pieza';
+        cosInput.value = Number(prod.costo || 0).toFixed(2);
+        preInput.value = Number(prod.precio).toFixed(2);
+        stoInput.value = Number(prod.stock);
+        ivaInput.checked = prod.incluyeIva !== false;
+      } else {
+        titulo.textContent = 'Nuevo Producto';
+        origInput.value = '';
+        codInput.value = generarSiguienteCodigo();
+        nomInput.value = '';
+        catInput.value = 'Tecnología';
+        uniInput.value = 'Pieza';
+        cosInput.value = '0.00';
+        preInput.value = '';
+        stoInput.value = '1';
+        ivaInput.checked = true;
+      }
+
+      actualizarVistaMargenModal();
+      modal.classList.add('open');
+      setTimeout(() => nomInput.focus(), 50);
+    }
+
+    function cerrarModalProducto() {
+      document.getElementById('modalProducto').classList.remove('open');
+    }
+
+    function generarSiguienteCodigo() {
+      let maxNum = 1000;
+      productos.forEach(p => {
+        const match = String(p.codigo).match(/(\d+)$/);
+        if (match) {
+          const n = parseInt(match[1], 10);
+          if (!isNaN(n) && n > maxNum) maxNum = n;
+        }
+      });
+      return `SKU-${maxNum + 1}`;
+    }
+
+    function guardarProducto(e) {
+      e.preventDefault();
+      const origCodigo = document.getElementById('prodEditCodigoOriginal').value.trim();
+      const codigo = document.getElementById('prodCodigo').value.trim();
+      const nombre = document.getElementById('prodNombre').value.trim();
+      const categoria = document.getElementById('prodCategoria').value;
+      const unidad = document.getElementById('prodUnidad').value;
+      const costo = parseFloat(document.getElementById('prodCosto').value) || 0;
+      const precio = parseFloat(document.getElementById('prodPrecio').value);
+      const stock = parseFloat(document.getElementById('prodStock').value);
+      const incluyeIva = document.getElementById('prodIncluyeIva').checked;
+
+      if (!codigo || !nombre || isNaN(precio) || precio < 0 || isNaN(stock) || stock < 0) {
+        return alert('Verifica que todos los campos tengan datos válidos.');
+      }
+
+      const duplicado = productos.find(p => p.codigo.toLowerCase() === codigo.toLowerCase() && p.codigo !== origCodigo);
+      if (duplicado) {
+        return alert(`Ya existe otro producto con el código/SKU "${codigo}".`);
+      }
+
+      const nuevoObj = { codigo, nombre, categoria, unidad, costo, precio, stock, incluyeIva };
+
+      if (origCodigo) {
+        const idx = productos.findIndex(p => p.codigo === origCodigo);
+        if (idx !== -1) {
+          productos[idx] = nuevoObj;
+          carrito.forEach(c => {
+            if (c.codigo === origCodigo) {
+              c.codigo = codigo;
+              c.nombre = nombre;
+              c.precio = precio;
+            }
+          });
+        }
+      } else {
+        productos.push(nuevoObj);
+      }
+
+      guardarEstado();
+      cerrarModalProducto();
+      actualizarVistas();
+    }
+
+    function ajustarStock(codigo, delta) {
+      const prod = productos.find(p => p.codigo === codigo);
+      if (!prod) return;
+      const nuevoStock = Number(prod.stock) + delta;
+      if (nuevoStock < 0) return;
+      prod.stock = nuevoStock;
+      guardarEstado();
+      actualizarVistas();
+    }
+
+    function eliminarProducto(codigo) {
+      const prod = productos.find(p => p.codigo === codigo);
+      if (!prod) return;
+      if (!confirm(`¿Eliminar "${prod.nombre}" (${prod.codigo}) del inventario?`)) return;
+      productos = productos.filter(p => p.codigo !== codigo);
+      carrito = carrito.filter(c => c.codigo !== codigo);
+      guardarEstado();
       actualizarVistas();
     }
 
     // Atajos de teclado de escritorio
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'F2') {
+      if (e.key === 'Escape') {
+        cerrarModalProducto();
+        document.getElementById('barcodeInput').value = '';
+        actualizarVistas();
+      } else if (e.key === 'F2') {
         e.preventDefault();
         document.getElementById('barcodeInput').focus();
       } else if (e.key === 'F9') {
         e.preventDefault();
         procesarVenta();
-      } else if (e.key === 'Escape') {
-        document.getElementById('barcodeInput').value = '';
-        actualizarVistas();
       }
     });
 
@@ -741,415 +1304,8 @@
       document.getElementById('clockDisplay').textContent = new Date().toLocaleString('es-GT');
     }, 1000);
 
+    cargarEstado();
     actualizarVistas();
-  </script>
-</body>
-</html> #2563eb;
-      --primary-hover: #1d4ed8;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --border: #cbd5e1;
-      --sidebar-width: 230px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      /* Evita selección accidental de interfaz como en programas nativos */
-      user-select: none;
-    }
-
-    input, textarea, select, td {
-      user-select: text; /* Permite seleccionar texto solo en campos y tablas */
-    }
-
-    html, body {
-      height: 100%;
-      width: 100%;
-      overflow: hidden; /* Clave para que NO parezca página web con scroll */
-      background-color: var(--bg-app);
-      color: var(--text-main);
-    }
-
-    /* Contenedor Principal tipo Ventana de Software */
-    .app-shell {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      width: 100vw;
-    }
-
-    /* Barra Superior estilo Programa de Escritorio */
-    .title-bar {
-      height: 44px;
-      background: var(--bg-topbar);
-      color: #f8fafc;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 16px;
-      border-bottom: 1px solid #334155;
-      app-region: drag; /* Permite arrastrar ventana en modo escritorio */
-    }
-
-    .title-bar .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 600;
-      font-size: 14px;
-      letter-spacing: 0.3px;
-    }
-
-    .title-bar .badge {
-      background: var(--primary);
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .title-actions {
-      display: flex;
-      gap: 8px;
-      app-region: no-drag;
-    }
-
-    .btn-top {
-      background: #334155;
-      color: #fff;
-      border: 1px solid #475569;
-      padding: 5px 12px;
-      border-radius: 4px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .btn-top:hover {
-      background: #475569;
-    }
-
-    /* Cuerpo Central (Sidebar + Área de Trabajo) */
-    .workspace {
-      display: flex;
-      flex: 1;
-      overflow: hidden;
-    }
-
-    /* Menú Lateral Izquierdo */
-    .sidebar {
-      width: var(--sidebar-width);
-      background: var(--bg-sidebar);
-      color: #cbd5e1;
-      display: flex;
-      flex-direction: column;
-      padding: 12px 8px;
-      gap: 4px;
-      border-right: 1px solid #1e293b;
-    }
-
-    .nav-section-title {
-      font-size: 11px;
-      text-transform: uppercase;
-      color: #64748b;
-      padding: 8px 12px 4px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 500;
-      color: #cbd5e1;
-      border: none;
-      background: transparent;
-      text-align: left;
-      width: 100%;
-    }
-
-    .nav-item:hover {
-      background: #1e293b;
-      color: #fff;
-    }
-
-    .nav-item.active {
-      background: var(--primary);
-      color: #fff;
-      font-weight: 600;
-    }
-
-    /* Área Principal de Trabajo */
-    .main-view {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      padding: 14px;
-      gap: 12px;
-      overflow: hidden;
-    }
-
-    /* Barra de Herramientas (Toolbar) estilo Software */
-    .toolbar {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-    }
-
-    .toolbar-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .input-desktop {
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      font-size: 13px;
-      outline: none;
-      min-width: 240px;
-    }
-
-    .input-desktop:focus {
-      border-color: var(--primary);
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: white;
-      border: none;
-      padding: 7px 14px;
-      border-radius: 4px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    /* Panel de Datos con Scroll Interno */
-    .data-panel {
-      flex: 1;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: auto;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-
-    thead th {
-      position: sticky;
-      top: 0;
-      background: #f1f5f9;
-      color: #334155;
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 2px solid var(--border);
-      font-weight: 700;
-    }
-
-    tbody td {
-      padding: 9px 12px;
-      border-bottom: 1px solid #e2e8f0;
-    }
-
-    tbody tr:hover {
-      background: #f8fafc;
-    }
-
-    /* Barra de Estado Inferior (Status Bar de Escritorio) */
-    .status-bar {
-      height: 26px;
-      background: #1e293b;
-      color: #94a3b8;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 14px;
-    }
-
-    .status-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #22c55e;
-      margin-right: 6px;
-    }
-
-    /* Adaptación Automática para Android / Pantalla Pequeña */
-    @media (max-width: 768px) {
-      .workspace {
-        flex-direction: column-reverse;
-      }
-      .sidebar {
-        width: 100%;
-        flex-direction: row;
-        justify-content: space-around;
-        padding: 6px;
-        border-right: none;
-        border-top: 1px solid #334155;
-      }
-      .nav-section-title {
-        display: none;
-      }
-      .nav-item {
-        flex-direction: column;
-        gap: 4px;
-        padding: 6px;
-        font-size: 11px;
-        align-items: center;
-        justify-content: center;
-      }
-      .input-desktop {
-        min-width: 150px;
-        flex: 1;
-      }
-      .status-bar {
-        display: none;
-      }
-    }
-  </style>
-</head>
-<body>
-  <div class="app-shell">
-    <!-- Barra Superior -->
-    <header class="title-bar">
-      <div class="brand">
-        <span class="badge">SISTEMA v1.0</span>
-        <span>Consola Operativa</span>
-      </div>
-      <div class="title-actions">
-        <button id="btnInstall" class="btn-top" style="display:none;">Instalar Programa</button>
-        <button class="btn-top" onclick="location.reload()">Actualizar</button>
-      </div>
-    </header>
-
-    <!-- Espacio de Trabajo -->
-    <div class="workspace">
-      <!-- Menú Lateral en PC / Barra Inferior en Android -->
-      <nav class="sidebar">
-        <div class="nav-section-title">Módulos</div>
-        <button class="nav-item active" onclick="cambiarModulo('inicio', this)">Panel Principal</button>
-        <button class="nav-item" onclick="cambiarModulo('registros', this)">Registros / Ventas</button>
-        <button class="nav-item" onclick="cambiarModulo('inventario', this)">Inventario</button>
-        <button class="nav-item" onclick="cambiarModulo('reportes', this)">Reportes</button>
-      </nav>
-
-      <!-- Vista Activa -->
-      <main class="main-view">
-        <div class="toolbar">
-          <div class="toolbar-left">
-            <strong id="moduleTitle" style="font-size: 15px;">Panel Principal</strong>
-            <input type="text" class="input-desktop" placeholder="Buscar o escanear código (F2)..." id="searchInput" />
-          </div>
-          <div>
-            <button class="btn-primary" onclick="alert('Acción rápida ejecutada')">+ Nuevo Registro (F1)</button>
-          </div>
-        </div>
-
-        <div class="data-panel">
-          <table>
-            <thead>
-              <tr>
-                <th>Código</th>
-                <th>Descripción</th>
-                <th>Categoría</th>
-                <th>Estado</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody id="tableBody">
-              <tr>
-                <td>#001</td>
-                <td>Registro de ejemplo en interfaz tipo escritorio</td>
-                <td>General</td>
-                <td>Activo</td>
-                <td>Q 150.00</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </main>
-    </div>
-
-    <!-- Barra de Estado Inferior (PC) -->
-    <footer class="status-bar">
-      <div><span class="status-dot"></span>Sistema listo • Modo Aplicación</div>
-      <div id="clockDisplay"></div>
-    </footer>
-  </div>
-
-  <script>
-    // 1. Registrar Service Worker para PWA
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(console.error);
-    }
-
-    // 2. Botón de instalación directa en PC y Android
-    let deferredPrompt;
-    const btnInstall = document.getElementById('btnInstall');
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      btnInstall.style.display = 'inline-block';
-    });
-
-    btnInstall.addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      btnInstall.style.display = 'none';
-    });
-
-    // 3. Cambio de módulos tipo software
-    function cambiarModulo(nombre, boton) {
-      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-      boton.classList.add('active');
-      document.getElementById('moduleTitle').textContent = boton.textContent;
-    }
-
-    // 4. Atajos de teclado de escritorio (F1, F2)
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'F1') {
-        e.preventDefault();
-        alert('Atajo F1: Crear nuevo registro');
-      } else if (e.key === 'F2') {
-        e.preventDefault();
-        document.getElementById('searchInput').focus();
-      }
-    });
-
-    // 5. Reloj en barra de estado
-    setInterval(() => {
-      const now = new Date();
-      document.getElementById('clockDisplay').textContent = now.toLocaleString('es-GT');
-    }, 1000);
   </script>
 </body>
 </html>
