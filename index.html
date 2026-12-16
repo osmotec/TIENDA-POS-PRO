@@ -398,6 +398,74 @@
       text-align: center;
     }
 
+    .hover-preview-card {
+      position: fixed;
+      z-index: 120;
+      width: 270px;
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      border-radius: 10px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.28);
+      padding: 10px;
+      pointer-events: none;
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .hover-preview-card.visible {
+      display: flex;
+    }
+
+    .hover-preview-img-wrap {
+      width: 100%;
+      height: 195px;
+      border-radius: 7px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .hover-preview-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .hover-preview-no-img {
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      padding: 12px;
+    }
+
+    .hover-preview-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .hover-preview-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 6px;
+    }
+
+    .hover-preview-price {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
     .cat-pill {
       display: inline-block;
       background: #e2e8f0;
@@ -1335,6 +1403,20 @@
     </footer>
   </div>
 
+  <!-- VISTA PREVIA EN GRANDE AL PASAR EL PUNTERO SOBRE UN PRODUCTO -->
+  <div id="productHoverPreview" class="hover-preview-card" aria-hidden="true">
+    <div class="hover-preview-img-wrap">
+      <img id="hoverPreviewImg" alt="Vista previa" style="display:none;" />
+      <div id="hoverPreviewNoImg" class="hover-preview-no-img">Sin fotografía registrada</div>
+    </div>
+    <div id="hoverPreviewTitle" class="hover-preview-title">Producto</div>
+    <div id="hoverPreviewSub" style="font-size:11.5px; color:#64748b;">SKU • Categoría</div>
+    <div class="hover-preview-meta">
+      <span id="hoverPreviewStock">Stock: 0</span>
+      <span id="hoverPreviewPrice" class="hover-preview-price">Q 0.00</span>
+    </div>
+  </div>
+
   <!-- MODAL INICIO DE SESIÓN -->
   <div id="modalLogin" class="modal-backdrop open">
     <div class="modal-card login-card">
@@ -1658,7 +1740,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tienda_pos_pro_state_v11';
+    const STORAGE_KEY = 'tienda_pos_pro_state_v12';
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(console.error);
@@ -1724,6 +1806,64 @@
     let ventasHoy = 0;
     let ingresosHoy = 0;
 
+    /* VISTA PREVIA FLOTANTE EN GRANDE AL PASAR EL PUNTERO */
+    function mostrarVistaPreviaProducto(event, codigo) {
+      const prod = productos.find(p => p.codigo === codigo);
+      if (!prod) return;
+      const card = document.getElementById('productHoverPreview');
+      const img = document.getElementById('hoverPreviewImg');
+      const noImg = document.getElementById('hoverPreviewNoImg');
+      const title = document.getElementById('hoverPreviewTitle');
+      const sub = document.getElementById('hoverPreviewSub');
+      const stockEl = document.getElementById('hoverPreviewStock');
+      const priceEl = document.getElementById('hoverPreviewPrice');
+
+      if (prod.imagen) {
+        img.src = prod.imagen;
+        img.style.display = 'block';
+        noImg.style.display = 'none';
+      } else {
+        img.src = '';
+        img.style.display = 'none';
+        noImg.style.display = 'block';
+      }
+
+      title.textContent = prod.nombre;
+      sub.textContent = `${prod.codigo} • ${prod.categoria || 'General'}${prod.proveedor ? ' • ' + prod.proveedor : ''}`;
+      stockEl.textContent = `Stock: ${formatStock(prod.stock, prod.unidad)}`;
+      stockEl.className = Number(prod.stock) <= getUmbralStock() ? 'stock-low' : 'stock-ok';
+      priceEl.textContent = fmtMoneda(prod.precio);
+
+      card.classList.add('visible');
+      moverVistaPreviaProducto(event);
+    }
+
+    function moverVistaPreviaProducto(event) {
+      const card = document.getElementById('productHoverPreview');
+      if (!card.classList.contains('visible')) return;
+      const offset = 18;
+      const cardW = card.offsetWidth || 270;
+      const cardH = card.offsetHeight || 300;
+
+      let left = event.clientX + offset;
+      let top = event.clientY + offset;
+
+      if (left + cardW > window.innerWidth - 10) {
+        left = Math.max(10, event.clientX - cardW - offset);
+      }
+      if (top + cardH > window.innerHeight - 10) {
+        top = Math.max(10, window.innerHeight - cardH - 10);
+      }
+
+      card.style.left = left + 'px';
+      card.style.top = top + 'px';
+    }
+
+    function ocultarVistaPreviaProducto() {
+      const card = document.getElementById('productHoverPreview');
+      if (card) card.classList.remove('visible');
+    }
+
     function normalizarRol(rol) {
       const r = String(rol || '').trim().toLowerCase();
       if (r === 'administrador' || r === 'admin') return 'Administrador';
@@ -1741,7 +1881,7 @@
 
     function cargarEstado() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v10');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v11');
         if (raw) {
           const data = JSON.parse(raw);
           productos = Array.isArray(data.productos) ? data.productos : PRODUCTOS_INICIALES.map(p => ({ ...p }));
@@ -1792,6 +1932,7 @@
     }
 
     function abrirModalLogin() {
+      ocultarVistaPreviaProducto();
       document.getElementById('loginErrorBox').classList.remove('show');
       const op = getOperadorActual();
       if (op) {
@@ -2350,6 +2491,7 @@
     }
 
     function cambiarModulo(mod, btn) {
+      ocultarVistaPreviaProducto();
       const modulosAdmin = ['inventario', 'proveedores', 'reportes', 'usuarios', 'ajustes'];
       if (modulosAdmin.includes(mod) && !esAdministrador()) {
         return alert('Acceso restringido: este módulo no está disponible en modo Ventas.');
@@ -2392,6 +2534,7 @@
     }
 
     function actualizarVistas() {
+      ocultarVistaPreviaProducto();
       sincronizarCatalogos();
       const umbral = getUmbralStock();
 
@@ -2404,16 +2547,22 @@
       );
 
       document.getElementById('countCatalogo').textContent = `${filtradosCaja.length} ítems`;
-      document.getElementById('catalogoBody').innerHTML = filtradosCaja.map(p => `
-        <tr onclick="agregarAlCarrito('${p.codigo}')">
-          <td>${renderMiniatura(p.imagen, p.nombre)}</td>
-          <td><strong>${p.codigo}</strong></td>
-          <td>${p.nombre}</td>
-          <td>${p.unidad || 'Pieza'}</td>
-          <td class="${Number(p.stock) <= umbral ? 'stock-low' : 'stock-ok'}">${formatStock(p.stock, p.unidad)}</td>
-          <td><strong>${fmtMoneda(p.precio)}</strong></td>
-        </tr>
-      `).join('');
+      document.getElementById('catalogoBody').innerHTML = filtradosCaja.map(p => {
+        const codEsc = p.codigo.replace(/'/g, "\\'");
+        return `
+          <tr onclick="agregarAlCarrito('${codEsc}')"
+              onmouseenter="mostrarVistaPreviaProducto(event, '${codEsc}')"
+              onmousemove="moverVistaPreviaProducto(event)"
+              onmouseleave="ocultarVistaPreviaProducto()">
+            <td>${renderMiniatura(p.imagen, p.nombre)}</td>
+            <td><strong>${p.codigo}</strong></td>
+            <td>${p.nombre}</td>
+            <td>${p.unidad || 'Pieza'}</td>
+            <td class="${Number(p.stock) <= umbral ? 'stock-low' : 'stock-ok'}">${formatStock(p.stock, p.unidad)}</td>
+            <td><strong>${fmtMoneda(p.precio)}</strong></td>
+          </tr>
+        `;
+      }).join('');
 
       const filtradosInv = obtenerProductosInventarioFiltrados();
 
@@ -2422,8 +2571,11 @@
         const margen = calcularMargenPct(p.costo, p.precio);
         const ivaTexto = p.incluyeIva !== false ? 'IVA incl.' : 'Sin IVA';
         const provNombre = p.proveedor && p.proveedor.trim() ? p.proveedor.trim() : 'Sin proveedor';
+        const codEsc = p.codigo.replace(/'/g, "\\'");
         return `
-          <tr>
+          <tr onmouseenter="mostrarVistaPreviaProducto(event, '${codEsc}')"
+              onmousemove="moverVistaPreviaProducto(event)"
+              onmouseleave="ocultarVistaPreviaProducto()">
             <td>${renderMiniatura(p.imagen, p.nombre)}</td>
             <td><strong>${p.codigo}</strong></td>
             <td>${p.nombre}</td>
@@ -2439,10 +2591,10 @@
             <td class="${Number(p.stock) <= umbral ? 'stock-low' : 'stock-ok'}">${formatStock(p.stock, p.unidad)}</td>
             <td>
               <div class="action-group">
-                <button class="btn-mini btn-stock" onclick="ajustarStock('${p.codigo}', 1)" title="Sumar 1">+1</button>
-                <button class="btn-mini btn-stock" onclick="ajustarStock('${p.codigo}', -1)" title="Restar 1">-1</button>
-                <button class="btn-mini btn-edit" onclick="abrirModalProducto('${p.codigo}')">Editar</button>
-                <button class="btn-mini btn-del" onclick="eliminarProducto('${p.codigo}')">Borrar</button>
+                <button class="btn-mini btn-stock" onclick="ajustarStock('${codEsc}', 1)" title="Sumar 1">+1</button>
+                <button class="btn-mini btn-stock" onclick="ajustarStock('${codEsc}', -1)" title="Restar 1">-1</button>
+                <button class="btn-mini btn-edit" onclick="abrirModalProducto('${codEsc}')">Editar</button>
+                <button class="btn-mini btn-del" onclick="eliminarProducto('${codEsc}')">Borrar</button>
               </div>
             </td>
           </tr>
@@ -2616,6 +2768,7 @@
     }
 
     function agregarAlCarrito(codigo) {
+      ocultarVistaPreviaProducto();
       const prod = productos.find(p => p.codigo === codigo);
       if (!prod || Number(prod.stock) <= 0) return alert('Producto sin existencia disponible.');
       const existente = carrito.find(c => c.codigo === codigo);
@@ -3210,6 +3363,7 @@
     }
 
     function abrirModalProducto(codigoExistente = null) {
+      ocultarVistaPreviaProducto();
       if (!esAdministrador()) return alert('Solo el Administrador puede crear o editar productos.');
       sincronizarCatalogos();
       const modal = document.getElementById('modalProducto');
@@ -3357,6 +3511,7 @@
     }
 
     function eliminarProducto(codigo) {
+      ocultarVistaPreviaProducto();
       if (!esAdministrador()) return alert('Solo el Administrador puede eliminar productos.');
       const prod = productos.find(p => p.codigo === codigo);
       if (!prod) return;
@@ -3369,6 +3524,7 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        ocultarVistaPreviaProducto();
         cerrarModalProducto();
         cerrarModalCliente();
         cerrarModalProveedor();
