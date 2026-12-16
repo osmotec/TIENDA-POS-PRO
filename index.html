@@ -123,8 +123,9 @@
       display: flex;
       flex-direction: column;
       padding: 12px 8px;
-      gap: 5px;
+      gap: 4px;
       border-right: 1px solid #1e293b;
+      overflow-y: auto;
     }
 
     .nav-section-title {
@@ -140,10 +141,10 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 500;
       color: #cbd5e1;
       border: none;
@@ -423,12 +424,20 @@
       font-weight: 700;
       cursor: pointer;
       border: 1px solid transparent;
+      text-decoration: none;
+      display: inline-block;
     }
 
     .btn-stock {
       background: #e0f2fe;
       color: #0369a1;
       border-color: #bae6fd;
+    }
+
+    .btn-wa-mini {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #bbf7d0;
     }
 
     .btn-edit {
@@ -441,6 +450,25 @@
       background: #fee2e2;
       color: var(--danger);
       border-color: #fecaca;
+    }
+
+    .checkout-client-bar {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .checkout-client-bar select {
+      flex: 1;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 12.5px;
+      background: #fff;
     }
 
     .checkout-footer {
@@ -684,7 +712,8 @@
       .sidebar {
         width: 100%;
         flex-direction: row;
-        justify-content: space-around;
+        justify-content: space-between;
+        overflow-x: auto;
         padding: 6px;
         border-right: none;
         border-top: 1px solid #334155;
@@ -695,8 +724,11 @@
       .nav-item {
         justify-content: center;
         text-align: center;
-        padding: 8px 6px;
-        font-size: 12px;
+        padding: 8px 8px;
+        font-size: 11.5px;
+        white-space: nowrap;
+        width: auto;
+        flex: 1;
       }
       .pos-grid {
         grid-template-columns: 1fr;
@@ -729,6 +761,8 @@
         <div class="nav-section-title">Operación</div>
         <button class="nav-item active" onclick="cambiarModulo('caja', this)">Caja / Ventas</button>
         <button class="nav-item" onclick="cambiarModulo('inventario', this)">Inventario</button>
+        <button class="nav-item" onclick="cambiarModulo('clientes', this)">Clientes</button>
+        <button class="nav-item" onclick="cambiarModulo('proveedores', this)">Proveedores</button>
         <button class="nav-item" onclick="cambiarModulo('reportes', this)">Corte y Reportes</button>
       </nav>
 
@@ -770,6 +804,12 @@
               <div class="panel-header">
                 <span>Ticket de Venta Actual</span>
                 <span id="countTicket">0 artículos</span>
+              </div>
+              <div class="checkout-client-bar">
+                <strong>Cliente:</strong>
+                <select id="ticketClienteSelect">
+                  <option value="">Consumidor Final (CF)</option>
+                </select>
               </div>
               <div class="scroll-area">
                 <table>
@@ -869,7 +909,103 @@
           </div>
         </section>
 
-        <!-- MÓDULO 3: REPORTES -->
+        <!-- MÓDULO 3: CLIENTES -->
+        <section id="mod-clientes" class="module-screen">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <strong>Clientes</strong>
+              <input type="text" class="input-desktop" id="cliSearchInput" placeholder="Buscar cliente por nombre, teléfono o NIT..." oninput="actualizarVistas()" />
+            </div>
+            <button class="btn-primary" onclick="abrirModalCliente()">+ Nuevo Cliente</button>
+          </div>
+
+          <div class="kpi-row">
+            <div class="kpi-card">
+              <div class="kpi-label">Clientes Registrados</div>
+              <div class="kpi-value" id="kpiCliTotal">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Con WhatsApp / Teléfono</div>
+              <div class="kpi-value" id="kpiCliConTel">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Compras Acumuladas (Hoy)</div>
+              <div class="kpi-value" id="kpiCliComprasHoy">Q 0.00</div>
+            </div>
+          </div>
+
+          <div class="panel-box" style="flex:1;">
+            <div class="panel-header">
+              <span>Directorio de Clientes</span>
+              <span id="countClientes">0 clientes</span>
+            </div>
+            <div class="scroll-area">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cliente</th>
+                    <th>Teléfono / WhatsApp</th>
+                    <th>NIT / DPI</th>
+                    <th>Dirección / Notas</th>
+                    <th>Compras</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="clientesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MÓDULO 4: PROVEEDORES -->
+        <section id="mod-proveedores" class="module-screen">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <strong>Proveedores</strong>
+              <input type="text" class="input-desktop" id="provSearchInput" placeholder="Buscar proveedor, contacto o teléfono..." oninput="actualizarVistas()" />
+            </div>
+            <button class="btn-primary" onclick="abrirModalProveedor()">+ Nuevo Proveedor</button>
+          </div>
+
+          <div class="kpi-row">
+            <div class="kpi-card">
+              <div class="kpi-label">Proveedores Registrados</div>
+              <div class="kpi-value" id="kpiProvTotal">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Con WhatsApp Directo</div>
+              <div class="kpi-value" id="kpiProvConWa">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Productos Asignados</div>
+              <div class="kpi-value" id="kpiProvProductos">0</div>
+            </div>
+          </div>
+
+          <div class="panel-box" style="flex:1;">
+            <div class="panel-header">
+              <span>Directorio de Proveedores</span>
+              <span id="countProveedores">0 proveedores</span>
+            </div>
+            <div class="scroll-area">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Proveedor</th>
+                    <th>Contacto</th>
+                    <th>Teléfono / WhatsApp</th>
+                    <th>Productos</th>
+                    <th>Notas</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="proveedoresBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- MÓDULO 5: REPORTES -->
         <section id="mod-reportes" class="module-screen">
           <div class="toolbar">
             <strong>Resumen de Caja del Día</strong>
@@ -970,9 +1106,11 @@
           <div class="form-field">
             <label for="prodProveedor">Proveedor</label>
             <div class="input-with-btn">
-              <input type="text" id="prodProveedor" list="listaProveedores" placeholder="Elige o escribe el proveedor..." />
+              <select id="prodProveedorSelect" onchange="alCambiarSelectProveedor()">
+                <option value="">-- Seleccionar proveedor --</option>
+              </select>
+              <input type="text" id="prodProveedor" list="listaProveedores" placeholder="O escribe proveedor..." />
               <datalist id="listaProveedores"></datalist>
-              <button type="button" class="btn-secondary" onclick="agregarProveedorRapido()" title="Registrar nuevo proveedor">+ Nuevo</button>
             </div>
           </div>
 
@@ -1005,6 +1143,80 @@
     </div>
   </div>
 
+  <!-- MODAL CREAR / EDITAR CLIENTE -->
+  <div id="modalCliente" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="modalClienteTitulo">Nuevo Cliente</span>
+        <button class="btn-top" onclick="cerrarModalCliente()">✕</button>
+      </div>
+      <form id="formCliente" onsubmit="guardarCliente(event)">
+        <div class="modal-body">
+          <input type="hidden" id="cliEditId" />
+          <div class="form-field">
+            <label for="cliNombre">Nombre completo o negocio</label>
+            <input type="text" id="cliNombre" required placeholder="Ej. María López" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="cliTelefono">Teléfono / WhatsApp</label>
+              <input type="text" id="cliTelefono" placeholder="Ej. 3565 0881" />
+            </div>
+            <div class="form-field">
+              <label for="cliNit">NIT / DPI</label>
+              <input type="text" id="cliNit" placeholder="Ej. CF o 1234567-8" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="cliDireccion">Dirección / Notas</label>
+            <textarea id="cliDireccion" rows="2" placeholder="Dirección de entrega o preferencia de compra..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="cerrarModalCliente()">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar Cliente</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CREAR / EDITAR PROVEEDOR -->
+  <div id="modalProveedor" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="modalProveedorTitulo">Nuevo Proveedor</span>
+        <button class="btn-top" onclick="cerrarModalProveedor()">✕</button>
+      </div>
+      <form id="formProveedor" onsubmit="guardarProveedor(event)">
+        <div class="modal-body">
+          <input type="hidden" id="provEditId" />
+          <div class="form-field">
+            <label for="provNombre">Nombre del proveedor / distribuidora</label>
+            <input type="text" id="provNombre" required placeholder="Ej. Distribuidora Central" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="provContacto">Contacto / Asesor</label>
+              <input type="text" id="provContacto" placeholder="Ej. Carlos Méndez" />
+            </div>
+            <div class="form-field">
+              <label for="provTelefono">Teléfono / WhatsApp</label>
+              <input type="text" id="provTelefono" placeholder="Ej. 50245011153" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="provNotas">Notas / Días de visita</label>
+            <textarea id="provNotas" rows="2" placeholder="Ej. Entrega martes y viernes, crédito 15 días..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" onclick="cerrarModalProveedor()">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar Proveedor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL ENVIAR AGOTADOS POR WHATSAPP -->
   <div id="modalWhatsApp" class="modal-backdrop">
     <div class="modal-card">
@@ -1016,7 +1228,7 @@
         <div class="form-grid-2">
           <div class="form-field">
             <label for="waFiltroProveedor">Filtrar por proveedor</label>
-            <select id="waFiltroProveedor" onchange="generarMensajeWhatsApp()">
+            <select id="waFiltroProveedor" onchange="autocompletarTelefonoProveedorWA(); generarMensajeWhatsApp();">
               <option value="">Todos los proveedores</option>
             </select>
           </div>
@@ -1048,7 +1260,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tienda_pos_pro_state_v4';
+    const STORAGE_KEY = 'tienda_pos_pro_state_v5';
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(console.error);
@@ -1070,12 +1282,14 @@
       btnInstall.style.display = 'none';
     });
 
-    const PROVEEDORES_BASE = [
-      'Distribuidora Central',
-      'Importadora Tech GT',
-      'Abarrotera Mayorista',
-      'Droguería Nacional',
-      'Proveedor General'
+    const PROVEEDORES_INICIALES = [
+      { id: 'prov-1', nombre: 'Distribuidora Central', contacto: 'Ventas Mostrador', telefono: '', notas: 'Entrega general' },
+      { id: 'prov-2', nombre: 'Importadora Tech GT', contacto: 'Soporte Mayorista', telefono: '', notas: 'Accesorios y cómputo' },
+      { id: 'prov-3', nombre: 'Abarrotera Mayorista', contacto: 'Ruta Izabal', telefono: '', notas: 'Abarrotes y consumo' }
+    ];
+
+    const CLIENTES_INICIALES = [
+      { id: 'cli-1', nombre: 'Consumidor General', telefono: '', nit: 'CF', direccion: 'Mostrador', comprasHoy: 0 }
     ];
 
     const PRODUCTOS_INICIALES = [
@@ -1087,28 +1301,39 @@
 
     let productos = [];
     let proveedores = [];
+    let clientes = [];
     let carrito = [];
     let ventasHoy = 0;
     let ingresosHoy = 0;
 
     function cargarEstado() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v3');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v4');
         if (raw) {
           const data = JSON.parse(raw);
           productos = Array.isArray(data.productos) ? data.productos : PRODUCTOS_INICIALES.map(p => ({ ...p }));
-          proveedores = Array.isArray(data.proveedores) ? data.proveedores : [...PROVEEDORES_BASE];
+          if (Array.isArray(data.proveedores) && data.proveedores.length > 0) {
+            proveedores = data.proveedores.map((item, i) =>
+              typeof item === 'string'
+                ? { id: `prov-${i + 1}`, nombre: item, contacto: '', telefono: '', notas: '' }
+                : { id: item.id || `prov-${i + 1}`, nombre: item.nombre || '', contacto: item.contacto || '', telefono: item.telefono || '', notas: item.notas || '' }
+            );
+          } else {
+            proveedores = PROVEEDORES_INICIALES.map(p => ({ ...p }));
+          }
+          clientes = Array.isArray(data.clientes) && data.clientes.length > 0 ? data.clientes : CLIENTES_INICIALES.map(c => ({ ...c }));
           ventasHoy = Number(data.ventasHoy) || 0;
           ingresosHoy = Number(data.ingresosHoy) || 0;
-          sincronizarProveedores();
+          sincronizarCatalogos();
           return;
         }
       } catch (err) {
         console.error('Error leyendo estado:', err);
       }
       productos = PRODUCTOS_INICIALES.map(p => ({ ...p }));
-      proveedores = [...PROVEEDORES_BASE];
-      sincronizarProveedores();
+      proveedores = PROVEEDORES_INICIALES.map(p => ({ ...p }));
+      clientes = CLIENTES_INICIALES.map(c => ({ ...c }));
+      sincronizarCatalogos();
     }
 
     function guardarEstado() {
@@ -1116,6 +1341,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           productos,
           proveedores,
+          clientes,
           ventasHoy,
           ingresosHoy
         }));
@@ -1124,25 +1350,41 @@
       }
     }
 
-    function sincronizarProveedores() {
-      const setProv = new Set([...PROVEEDORES_BASE, ...proveedores]);
+    function sincronizarCatalogos() {
+      const nombresConocidos = new Set(proveedores.map(p => p.nombre.trim()).filter(Boolean));
       productos.forEach(p => {
-        if (p.proveedor && p.proveedor.trim()) {
-          setProv.add(p.proveedor.trim());
+        const nom = (p.proveedor || '').trim();
+        if (nom && !nombresConocidos.has(nom)) {
+          nombresConocidos.add(nom);
+          proveedores.push({
+            id: `prov-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            nombre: nom,
+            contacto: '',
+            telefono: '',
+            notas: ''
+          });
         }
       });
-      proveedores = Array.from(setProv).sort((a, b) => a.localeCompare(b));
+
+      const ordenados = [...proveedores].sort((a, b) => a.nombre.localeCompare(b.nombre));
 
       const datalist = document.getElementById('listaProveedores');
       if (datalist) {
-        datalist.innerHTML = proveedores.map(pr => `<option value="${pr}"></option>`).join('');
+        datalist.innerHTML = ordenados.map(pr => `<option value="${pr.nombre}"></option>`).join('');
+      }
+
+      const selModalProv = document.getElementById('prodProveedorSelect');
+      if (selModalProv) {
+        const valActual = document.getElementById('prodProveedor') ? document.getElementById('prodProveedor').value : '';
+        selModalProv.innerHTML = '<option value="">-- Elegir proveedor guardado --</option>' +
+          ordenados.map(pr => `<option value="${pr.nombre}" ${pr.nombre === valActual ? 'selected' : ''}>${pr.nombre}</option>`).join('');
       }
 
       const invFilter = document.getElementById('invProveedorFilter');
       if (invFilter) {
         const selActual = invFilter.value;
         invFilter.innerHTML = '<option value="">Todos los proveedores</option>' +
-          proveedores.map(pr => `<option value="${pr}">${pr}</option>`).join('');
+          ordenados.map(pr => `<option value="${pr.nombre}">${pr.nombre}</option>`).join('');
         invFilter.value = selActual;
       }
 
@@ -1150,21 +1392,25 @@
       if (waFilter) {
         const waActual = waFilter.value;
         waFilter.innerHTML = '<option value="">Todos los proveedores</option>' +
-          proveedores.map(pr => `<option value="${pr}">${pr}</option>`).join('');
+          ordenados.map(pr => `<option value="${pr.nombre}">${pr.nombre}</option>`).join('');
         waFilter.value = waActual;
+      }
+
+      const ticketCli = document.getElementById('ticketClienteSelect');
+      if (ticketCli) {
+        const cliActual = ticketCli.value;
+        ticketCli.innerHTML = '<option value="">Consumidor Final (CF)</option>' +
+          clientes.map(c => `<option value="${c.id}">${c.nombre}${c.nit && c.nit !== 'CF' ? ` (${c.nit})` : ''}</option>`).join('');
+        ticketCli.value = cliActual;
       }
     }
 
-    function agregarProveedorRapido() {
-      const nuevo = prompt('Nombre del nuevo proveedor:');
-      if (!nuevo || !nuevo.trim()) return;
-      const limpio = nuevo.trim();
-      if (!proveedores.includes(limpio)) {
-        proveedores.push(limpio);
+    function alCambiarSelectProveedor() {
+      const sel = document.getElementById('prodProveedorSelect');
+      const inp = document.getElementById('prodProveedor');
+      if (sel.value) {
+        inp.value = sel.value;
       }
-      sincronizarProveedores();
-      document.getElementById('prodProveedor').value = limpio;
-      guardarEstado();
     }
 
     function cambiarModulo(mod, btn) {
@@ -1201,7 +1447,14 @@
       return `<div class="prod-thumb-placeholder">Sin foto</div>`;
     }
 
+    function limpiarTelefonoWA(tel) {
+      return String(tel || '').replace(/\D/g, '');
+    }
+
     function actualizarVistas() {
+      sincronizarCatalogos();
+
+      // 1. Catálogo Caja
       const filtroCaja = document.getElementById('barcodeInput').value.trim().toLowerCase();
       const filtradosCaja = productos.filter(p =>
         p.codigo.toLowerCase().includes(filtroCaja) ||
@@ -1222,6 +1475,7 @@
         </tr>
       `).join('');
 
+      // 2. Inventario
       const filtroInv = document.getElementById('invSearchInput').value.trim().toLowerCase();
       const catFiltro = document.getElementById('invCategoriaFilter').value;
       const provFiltro = document.getElementById('invProveedorFilter').value;
@@ -1280,6 +1534,86 @@
       document.getElementById('kpiInvBajoStock').textContent = `${bajoStockCount} / ${productos.length}`;
       document.getElementById('countAgotadosBtn').textContent = bajoStockCount;
 
+      // 3. Clientes
+      const filtroCli = document.getElementById('cliSearchInput').value.trim().toLowerCase();
+      const filtradosCli = clientes.filter(c =>
+        (c.nombre || '').toLowerCase().includes(filtroCli) ||
+        (c.telefono || '').toLowerCase().includes(filtroCli) ||
+        (c.nit || '').toLowerCase().includes(filtroCli) ||
+        (c.direccion || '').toLowerCase().includes(filtroCli)
+      );
+
+      document.getElementById('countClientes').textContent = `${filtradosCli.length} de ${clientes.length} clientes`;
+      document.getElementById('clientesBody').innerHTML = filtradosCli.map(c => {
+        const telDigitos = limpiarTelefonoWA(c.telefono);
+        const waBtn = telDigitos
+          ? `<a class="btn-mini btn-wa-mini" href="https://wa.me/${telDigitos}" target="_blank" rel="noopener">WA</a>`
+          : '';
+        return `
+          <tr>
+            <td><strong>${c.nombre}</strong></td>
+            <td>${c.telefono || '—'}</td>
+            <td>${c.nit || 'CF'}</td>
+            <td>${c.direccion || '—'}</td>
+            <td><strong>Q ${Number(c.comprasHoy || 0).toFixed(2)}</strong></td>
+            <td>
+              <div class="action-group">
+                ${waBtn}
+                <button class="btn-mini btn-edit" onclick="abrirModalCliente('${c.id}')">Editar</button>
+                ${c.id !== 'cli-1' ? `<button class="btn-mini btn-del" onclick="eliminarCliente('${c.id}')">Borrar</button>` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const cliConTel = clientes.filter(c => limpiarTelefonoWA(c.telefono).length > 0).length;
+      const comprasCliHoy = clientes.reduce((acc, c) => acc + (Number(c.comprasHoy) || 0), 0);
+      document.getElementById('kpiCliTotal').textContent = clientes.length;
+      document.getElementById('kpiCliConTel').textContent = cliConTel;
+      document.getElementById('kpiCliComprasHoy').textContent = `Q ${comprasCliHoy.toFixed(2)}`;
+
+      // 4. Proveedores
+      const filtroProv = document.getElementById('provSearchInput').value.trim().toLowerCase();
+      const filtradosProv = proveedores.filter(pr =>
+        (pr.nombre || '').toLowerCase().includes(filtroProv) ||
+        (pr.contacto || '').toLowerCase().includes(filtroProv) ||
+        (pr.telefono || '').toLowerCase().includes(filtroProv) ||
+        (pr.notas || '').toLowerCase().includes(filtroProv)
+      );
+
+      document.getElementById('countProveedores').textContent = `${filtradosProv.length} de ${proveedores.length} proveedores`;
+      document.getElementById('proveedoresBody').innerHTML = filtradosProv.map(pr => {
+        const cantProd = productos.filter(p => (p.proveedor || '').trim() === pr.nombre.trim()).length;
+        const telDigitos = limpiarTelefonoWA(pr.telefono);
+        const waBtn = telDigitos
+          ? `<button class="btn-mini btn-wa-mini" onclick="abrirWhatsAppParaProveedor('${pr.nombre.replace(/'/g, "\\'")}', '${telDigitos}')">Pedido WA</button>`
+          : '';
+        return `
+          <tr>
+            <td><strong>${pr.nombre}</strong></td>
+            <td>${pr.contacto || '—'}</td>
+            <td>${pr.telefono || '—'}</td>
+            <td><span class="cat-pill">${cantProd} ítems</span></td>
+            <td>${pr.notas || '—'}</td>
+            <td>
+              <div class="action-group">
+                ${waBtn}
+                <button class="btn-mini btn-edit" onclick="abrirModalProveedor('${pr.id}')">Editar</button>
+                <button class="btn-mini btn-del" onclick="eliminarProveedor('${pr.id}')">Borrar</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const provConWa = proveedores.filter(pr => limpiarTelefonoWA(pr.telefono).length > 0).length;
+      const prodAsignados = productos.filter(p => (p.proveedor || '').trim().length > 0).length;
+      document.getElementById('kpiProvTotal').textContent = proveedores.length;
+      document.getElementById('kpiProvConWa').textContent = provConWa;
+      document.getElementById('kpiProvProductos').textContent = prodAsignados;
+
+      // 5. Ticket
       let total = 0;
       let cantTotal = 0;
       document.getElementById('ticketBody').innerHTML = carrito.map((item, idx) => {
@@ -1353,6 +1687,13 @@
         const p = productos.find(x => x.codigo === item.codigo);
         if (p) p.stock = Math.max(0, Number(p.stock) - item.cantidad);
       });
+
+      const cliId = document.getElementById('ticketClienteSelect').value;
+      if (cliId) {
+        const cli = clientes.find(c => c.id === cliId);
+        if (cli) cli.comprasHoy = (Number(cli.comprasHoy) || 0) + total;
+      }
+
       ventasHoy++;
       ingresosHoy += total;
       carrito = [];
@@ -1361,13 +1702,181 @@
       alert(`Venta cobrada con éxito: Q ${total.toFixed(2)}`);
     }
 
+    // Clientes CRUD
+    function abrirModalCliente(id = null) {
+      document.getElementById('cliEditId').value = '';
+      document.getElementById('cliNombre').value = '';
+      document.getElementById('cliTelefono').value = '';
+      document.getElementById('cliNit').value = 'CF';
+      document.getElementById('cliDireccion').value = '';
+      document.getElementById('modalClienteTitulo').textContent = 'Nuevo Cliente';
+
+      if (id) {
+        const cli = clientes.find(c => c.id === id);
+        if (!cli) return;
+        document.getElementById('modalClienteTitulo').textContent = 'Editar Cliente';
+        document.getElementById('cliEditId').value = cli.id;
+        document.getElementById('cliNombre').value = cli.nombre || '';
+        document.getElementById('cliTelefono').value = cli.telefono || '';
+        document.getElementById('cliNit').value = cli.nit || 'CF';
+        document.getElementById('cliDireccion').value = cli.direccion || '';
+      }
+
+      document.getElementById('modalCliente').classList.add('open');
+      setTimeout(() => document.getElementById('cliNombre').focus(), 50);
+    }
+
+    function cerrarModalCliente() {
+      document.getElementById('modalCliente').classList.remove('open');
+    }
+
+    function guardarCliente(e) {
+      e.preventDefault();
+      const idEdit = document.getElementById('cliEditId').value;
+      const nombre = document.getElementById('cliNombre').value.trim();
+      const telefono = document.getElementById('cliTelefono').value.trim();
+      const nit = document.getElementById('cliNit').value.trim() || 'CF';
+      const direccion = document.getElementById('cliDireccion').value.trim();
+      if (!nombre) return alert('Ingresa el nombre del cliente.');
+
+      if (idEdit) {
+        const idx = clientes.findIndex(c => c.id === idEdit);
+        if (idx !== -1) {
+          clientes[idx] = { ...clientes[idx], nombre, telefono, nit, direccion };
+        }
+      } else {
+        clientes.push({
+          id: `cli-${Date.now()}`,
+          nombre,
+          telefono,
+          nit,
+          direccion,
+          comprasHoy: 0
+        });
+      }
+
+      guardarEstado();
+      cerrarModalCliente();
+      actualizarVistas();
+    }
+
+    function eliminarCliente(id) {
+      if (id === 'cli-1') return;
+      const cli = clientes.find(c => c.id === id);
+      if (!cli) return;
+      if (!confirm(`¿Eliminar al cliente "${cli.nombre}"?`)) return;
+      clientes = clientes.filter(c => c.id !== id);
+      if (document.getElementById('ticketClienteSelect').value === id) {
+        document.getElementById('ticketClienteSelect').value = '';
+      }
+      guardarEstado();
+      actualizarVistas();
+    }
+
+    // Proveedores CRUD
+    function abrirModalProveedor(id = null) {
+      document.getElementById('provEditId').value = '';
+      document.getElementById('provNombre').value = '';
+      document.getElementById('provContacto').value = '';
+      document.getElementById('provTelefono').value = '';
+      document.getElementById('provNotas').value = '';
+      document.getElementById('modalProveedorTitulo').textContent = 'Nuevo Proveedor';
+
+      if (id) {
+        const pr = proveedores.find(p => p.id === id);
+        if (!pr) return;
+        document.getElementById('modalProveedorTitulo').textContent = 'Editar Proveedor';
+        document.getElementById('provEditId').value = pr.id;
+        document.getElementById('provNombre').value = pr.nombre || '';
+        document.getElementById('provContacto').value = pr.contacto || '';
+        document.getElementById('provTelefono').value = pr.telefono || '';
+        document.getElementById('provNotas').value = pr.notas || '';
+      }
+
+      document.getElementById('modalProveedor').classList.add('open');
+      setTimeout(() => document.getElementById('provNombre').focus(), 50);
+    }
+
+    function cerrarModalProveedor() {
+      document.getElementById('modalProveedor').classList.remove('open');
+    }
+
+    function guardarProveedor(e) {
+      e.preventDefault();
+      const idEdit = document.getElementById('provEditId').value;
+      const nombre = document.getElementById('provNombre').value.trim();
+      const contacto = document.getElementById('provContacto').value.trim();
+      const telefono = document.getElementById('provTelefono').value.trim();
+      const notas = document.getElementById('provNotas').value.trim();
+      if (!nombre) return alert('Ingresa el nombre del proveedor.');
+
+      if (idEdit) {
+        const idx = proveedores.findIndex(p => p.id === idEdit);
+        if (idx !== -1) {
+          const nombreAnterior = proveedores[idx].nombre;
+          proveedores[idx] = { ...proveedores[idx], nombre, contacto, telefono, notas };
+          productos.forEach(prod => {
+            if ((prod.proveedor || '').trim() === nombreAnterior) {
+              prod.proveedor = nombre;
+            }
+          });
+        }
+      } else {
+        const existe = proveedores.find(p => p.nombre.toLowerCase() === nombre.toLowerCase());
+        if (existe) {
+          existe.contacto = contacto || existe.contacto;
+          existe.telefono = telefono || existe.telefono;
+          existe.notas = notas || existe.notas;
+        } else {
+          proveedores.push({
+            id: `prov-${Date.now()}`,
+            nombre,
+            contacto,
+            telefono,
+            notas
+          });
+        }
+      }
+
+      guardarEstado();
+      cerrarModalProveedor();
+      actualizarVistas();
+    }
+
+    function eliminarProveedor(id) {
+      const pr = proveedores.find(p => p.id === id);
+      if (!pr) return;
+      if (!confirm(`¿Eliminar al proveedor "${pr.nombre}"?`)) return;
+      proveedores = proveedores.filter(p => p.id !== id);
+      guardarEstado();
+      actualizarVistas();
+    }
+
     // WhatsApp Agotados
     function abrirModalWhatsAppAgotados() {
-      sincronizarProveedores();
+      sincronizarCatalogos();
       const provFiltroActual = document.getElementById('invProveedorFilter').value;
       document.getElementById('waFiltroProveedor').value = provFiltroActual || '';
+      autocompletarTelefonoProveedorWA();
       generarMensajeWhatsApp();
       document.getElementById('modalWhatsApp').classList.add('open');
+    }
+
+    function abrirWhatsAppParaProveedor(nombreProv, telDigitos) {
+      sincronizarCatalogos();
+      document.getElementById('waFiltroProveedor').value = nombreProv;
+      document.getElementById('waTelefono').value = telDigitos || '';
+      generarMensajeWhatsApp();
+      document.getElementById('modalWhatsApp').classList.add('open');
+    }
+
+    function autocompletarTelefonoProveedorWA() {
+      const provSel = document.getElementById('waFiltroProveedor').value;
+      if (!provSel) return;
+      const found = proveedores.find(p => p.nombre.trim() === provSel.trim());
+      if (found && found.telefono) {
+        document.getElementById('waTelefono').value = limpiarTelefonoWA(found.telefono);
+      }
     }
 
     function cerrarModalWhatsApp() {
@@ -1428,7 +1937,7 @@
     function enviarWhatsAppAhora() {
       const texto = document.getElementById('waMensajePreview').value.trim();
       if (!texto) return alert('No hay mensaje para enviar.');
-      const telRaw = document.getElementById('waTelefono').value.replace(/\D/g, '');
+      const telRaw = limpiarTelefonoWA(document.getElementById('waTelefono').value);
       const encoded = encodeURIComponent(texto);
       const url = telRaw
         ? `https://wa.me/${telRaw}?text=${encoded}`
@@ -1545,7 +2054,7 @@
     }
 
     function abrirModalProducto(codigoExistente = null) {
-      sincronizarProveedores();
+      sincronizarCatalogos();
       const modal = document.getElementById('modalProducto');
       const titulo = document.getElementById('modalProductoTitulo');
       const origInput = document.getElementById('prodEditCodigoOriginal');
@@ -1554,6 +2063,7 @@
       const catInput = document.getElementById('prodCategoria');
       const uniInput = document.getElementById('prodUnidad');
       const provInput = document.getElementById('prodProveedor');
+      const provSel = document.getElementById('prodProveedorSelect');
       const cosInput = document.getElementById('prodCosto');
       const preInput = document.getElementById('prodPrecio');
       const stoInput = document.getElementById('prodStock');
@@ -1572,6 +2082,7 @@
         catInput.value = prod.categoria || 'General';
         uniInput.value = prod.unidad || 'Pieza';
         provInput.value = prod.proveedor || '';
+        provSel.value = prod.proveedor || '';
         cosInput.value = Number(prod.costo || 0).toFixed(2);
         preInput.value = Number(prod.precio).toFixed(2);
         stoInput.value = Number(prod.stock);
@@ -1589,6 +2100,7 @@
         catInput.value = 'Tecnología';
         uniInput.value = 'Pieza';
         provInput.value = '';
+        provSel.value = '';
         cosInput.value = '0.00';
         preInput.value = '';
         stoInput.value = '1';
@@ -1626,7 +2138,7 @@
       const nombre = document.getElementById('prodNombre').value.trim();
       const categoria = document.getElementById('prodCategoria').value;
       const unidad = document.getElementById('prodUnidad').value;
-      const proveedor = document.getElementById('prodProveedor').value.trim() || 'Proveedor General';
+      const proveedor = (document.getElementById('prodProveedor').value || document.getElementById('prodProveedorSelect').value || '').trim() || 'Distribuidora Central';
       const costo = parseFloat(document.getElementById('prodCosto').value) || 0;
       const precio = parseFloat(document.getElementById('prodPrecio').value);
       const stock = parseFloat(document.getElementById('prodStock').value);
@@ -1642,8 +2154,14 @@
         return alert(`Ya existe otro producto con el código/SKU "${codigo}".`);
       }
 
-      if (!proveedores.includes(proveedor)) {
-        proveedores.push(proveedor);
+      if (!proveedores.some(p => p.nombre.toLowerCase() === proveedor.toLowerCase())) {
+        proveedores.push({
+          id: `prov-${Date.now()}`,
+          nombre: proveedor,
+          contacto: '',
+          telefono: '',
+          notas: ''
+        });
       }
 
       const nuevoObj = { codigo, nombre, categoria, proveedor, unidad, costo, precio, stock, incluyeIva, imagen };
@@ -1664,7 +2182,6 @@
         productos.push(nuevoObj);
       }
 
-      sincronizarProveedores();
       guardarEstado();
       cerrarModalProducto();
       actualizarVistas();
@@ -1693,6 +2210,8 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         cerrarModalProducto();
+        cerrarModalCliente();
+        cerrarModalProveedor();
         cerrarModalWhatsApp();
         document.getElementById('barcodeInput').value = '';
         actualizarVistas();
