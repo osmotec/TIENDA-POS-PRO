@@ -233,9 +233,6 @@
     .margin-preview { display: flex; justify-content: space-between; background: #f8fafc; padding: 7px 10px; border-radius: 4px; border: 1px solid var(--border-light); font-size: 12.5px; }
     .login-error { display: none; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 7px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; }
     .login-error.show { display: block; }
-    .login-role-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .role-pill-box { background: #f8fafc; border: 1px solid var(--border-light); border-radius: 5px; padding: 7px; font-size: 11px; color: var(--text-muted); }
-    .role-pill-box strong { display: block; color: var(--bg-dark); font-size: 12px; margin-bottom: 2px; }
 
     /* RESPONSIVE MÓVIL */
     @media (max-width: 900px) {
@@ -742,17 +739,6 @@
         <div class="modal-body">
           <div id="loginErrorBox" class="login-error">Usuario o clave incorrectos, o cuenta inactiva.</div>
 
-          <div class="login-role-pills">
-            <div class="role-pill-box">
-              <strong>Administrador</strong>
-              Control total, usuarios, claves, inventario y ajustes.
-            </div>
-            <div class="role-pill-box">
-              <strong>Ventas</strong>
-              Registra ventas con su usuario y clave asignados.
-            </div>
-          </div>
-
           <div class="form-field">
             <label for="loginRolDeseado">Tipo de acceso</label>
             <select id="loginRolDeseado" onchange="sugerirUsuarioPorRol()">
@@ -763,15 +749,13 @@
 
           <div class="form-field">
             <label for="loginUsuario">Nombre de usuario</label>
-            <input type="text" id="loginUsuario" required autocomplete="username" placeholder="Ej. admin o ventas1" />
+            <input type="text" id="loginUsuario" required autocomplete="username" placeholder="Usuario" />
           </div>
 
           <div class="form-field">
             <label for="loginClave">Clave / PIN</label>
-            <input type="password" id="loginClave" required autocomplete="current-password" placeholder="Ingresa tu clave asignada" />
+            <input type="password" id="loginClave" required autocomplete="current-password" placeholder="Clave" />
           </div>
-
-          <span class="photo-hint">Admin por defecto: <strong>admin</strong> / clave <strong>1234</strong>. Usuarios de Ventas son asignados desde <strong>Usuarios</strong>.</span>
         </div>
         <div class="modal-footer">
           <button type="submit" class="btn-primary" style="width:100%;">Ingresar al Sistema</button>
