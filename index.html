@@ -303,10 +303,11 @@
       border-bottom: 1px solid var(--border);
       font-weight: 700;
       white-space: nowrap;
+      z-index: 2;
     }
 
     tbody td {
-      padding: 8px 10px;
+      padding: 7px 10px;
       border-bottom: 1px solid #e2e8f0;
       vertical-align: middle;
     }
@@ -314,6 +315,32 @@
     #catalogoBody tr:hover {
       background: #eff6ff;
       cursor: pointer;
+    }
+
+    /* Miniaturas de producto */
+    .prod-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      display: block;
+    }
+
+    .prod-thumb-placeholder {
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      border: 1px dashed #cbd5e1;
+      background: #f8fafc;
+      color: #94a3b8;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
     }
 
     .cat-pill {
@@ -446,6 +473,7 @@
       color: #0f172a;
     }
 
+    /* Modal de Producto */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -466,7 +494,7 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       overflow: hidden;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
     }
@@ -487,8 +515,46 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 75vh;
+      max-height: 78vh;
       overflow-y: auto;
+    }
+
+    .photo-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 6px;
+      padding: 10px;
+    }
+
+    .photo-preview {
+      width: 72px;
+      height: 72px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .photo-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .photo-buttons {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .photo-hint {
+      font-size: 11px;
+      color: var(--text-muted);
     }
 
     .form-field {
@@ -629,6 +695,7 @@
       </nav>
 
       <main class="main-view">
+        <!-- MÓDULO 1: CAJA -->
         <section id="mod-caja" class="module-screen active">
           <div class="toolbar">
             <div class="toolbar-left">
@@ -648,6 +715,7 @@
                 <table>
                   <thead>
                     <tr>
+                      <th>Foto</th>
                       <th>Código / SKU</th>
                       <th>Producto</th>
                       <th>Unidad</th>
@@ -689,6 +757,7 @@
           </div>
         </section>
 
+        <!-- MÓDULO 2: INVENTARIO -->
         <section id="mod-inventario" class="module-screen">
           <div class="toolbar">
             <div class="toolbar-left">
@@ -738,6 +807,7 @@
               <table>
                 <thead>
                   <tr>
+                    <th>Foto</th>
                     <th>Código / SKU</th>
                     <th>Producto</th>
                     <th>Categoría</th>
@@ -755,6 +825,7 @@
           </div>
         </section>
 
+        <!-- MÓDULO 3: REPORTES -->
         <section id="mod-reportes" class="module-screen">
           <div class="toolbar">
             <strong>Resumen de Caja del Día</strong>
@@ -783,6 +854,7 @@
     </footer>
   </div>
 
+  <!-- MODAL CREAR / EDITAR PRODUCTO -->
   <div id="modalProducto" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
@@ -792,6 +864,24 @@
       <form id="formProducto" onsubmit="guardarProducto(event)">
         <div class="modal-body">
           <input type="hidden" id="prodEditCodigoOriginal" />
+          <input type="hidden" id="prodImagenData" />
+
+          <!-- Sección Foto del Producto -->
+          <div class="photo-box">
+            <img id="prodImagenPreview" class="photo-preview" alt="Vista previa" style="display:none;" />
+            <div id="prodImagenVacia" class="prod-thumb-placeholder" style="width:72px;height:72px;font-size:11px;">Sin foto</div>
+            <div class="photo-controls">
+              <div class="photo-buttons">
+                <label class="btn-primary" style="cursor:pointer; display:inline-block;">
+                  Tomar / Elegir Foto
+                  <input type="file" id="prodFotoFile" accept="image/*" capture="environment" style="display:none;" onchange="procesarArchivoFoto(event)" />
+                </label>
+                <button type="button" class="btn-secondary" onclick="quitarFotoProducto()">Quitar</button>
+              </div>
+              <input type="text" id="prodFotoUrl" placeholder="O pega URL / ruta (ej. fotos/SKU-1001.webp)" oninput="aplicarUrlFoto(this.value)" style="padding:6px 8px; border:1px solid var(--border); border-radius:4px; font-size:12px;" />
+              <span class="photo-hint">En PC también puedes pegar una imagen con <strong>Ctrl + V</strong> aquí.</span>
+            </div>
+          </div>
 
           <div class="form-field">
             <label for="prodNombre">Nombre del producto (marca, modelo o presentación)</label>
@@ -864,7 +954,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tienda_pos_pro_state_v2';
+    const STORAGE_KEY = 'tienda_pos_pro_state_v3';
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(console.error);
@@ -887,10 +977,10 @@
     });
 
     const PRODUCTOS_DEMO = [
-      { codigo: 'TEC-1001', nombre: 'Mouse Inalámbrico Óptico Logitech M170', categoria: 'Tecnología', unidad: 'Pieza', costo: 48.00, precio: 85.00, stock: 15, incluyeIva: true },
-      { codigo: 'TEC-1002', nombre: 'Teclado USB Español Genius KB-110', categoria: 'Tecnología', unidad: 'Pieza', costo: 65.00, precio: 110.00, stock: 10, incluyeIva: true },
-      { codigo: 'TEC-1003', nombre: 'Cable HDMI 2.0 Mallado 2 Metros', categoria: 'Tecnología', unidad: 'Pieza', costo: 22.00, precio: 45.00, stock: 25, incluyeIva: true },
-      { codigo: 'ABR-2001', nombre: 'Azúcar Blanca Refinada Bolsa', categoria: 'Abarrotes', unidad: 'Libra', costo: 3.50, precio: 5.50, stock: 4, incluyeIva: true }
+      { codigo: 'TEC-1001', nombre: 'Mouse Inalámbrico Óptico Logitech M170', categoria: 'Tecnología', unidad: 'Pieza', costo: 48.00, precio: 85.00, stock: 15, incluyeIva: true, imagen: '' },
+      { codigo: 'TEC-1002', nombre: 'Teclado USB Español Genius KB-110', categoria: 'Tecnología', unidad: 'Pieza', costo: 65.00, precio: 110.00, stock: 10, incluyeIva: true, imagen: '' },
+      { codigo: 'TEC-1003', nombre: 'Cable HDMI 2.0 Mallado 2 Metros', categoria: 'Tecnología', unidad: 'Pieza', costo: 22.00, precio: 45.00, stock: 25, incluyeIva: true, imagen: '' },
+      { codigo: 'ABR-2001', nombre: 'Azúcar Blanca Refinada Bolsa', categoria: 'Abarrotes', unidad: 'Libra', costo: 3.50, precio: 5.50, stock: 4, incluyeIva: true, imagen: '' }
     ];
 
     let productos = [];
@@ -900,7 +990,7 @@
 
     function cargarEstado() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v2');
         if (raw) {
           const data = JSON.parse(raw);
           productos = Array.isArray(data.productos) ? data.productos : PRODUCTOS_DEMO.map(p => ({ ...p }));
@@ -922,7 +1012,7 @@
           ingresosHoy
         }));
       } catch (err) {
-        console.error('Error guardando estado:', err);
+        alert('No se pudo guardar: el almacenamiento local está lleno. Usa fotos más ligeras o enlaces.');
       }
     }
 
@@ -963,6 +1053,13 @@
       return `${qtyStr} ${unidad || 'Pieza'}`;
     }
 
+    function renderMiniatura(imagen, nombre) {
+      if (imagen) {
+        return `<img src="${imagen}" alt="${nombre}" class="prod-thumb" onerror="this.style.display='none'" />`;
+      }
+      return `<div class="prod-thumb-placeholder">Sin foto</div>`;
+    }
+
     function actualizarVistas() {
       const filtroCaja = document.getElementById('barcodeInput').value.trim().toLowerCase();
       const filtradosCaja = productos.filter(p =>
@@ -974,6 +1071,7 @@
       document.getElementById('countCatalogo').textContent = `${filtradosCaja.length} ítems`;
       document.getElementById('catalogoBody').innerHTML = filtradosCaja.map(p => `
         <tr onclick="agregarAlCarrito('${p.codigo}')">
+          <td>${renderMiniatura(p.imagen, p.nombre)}</td>
           <td><strong>${p.codigo}</strong></td>
           <td>${p.nombre}</td>
           <td>${p.unidad || 'Pieza'}</td>
@@ -1002,6 +1100,7 @@
         const ivaTexto = p.incluyeIva !== false ? 'IVA incl.' : 'Sin IVA';
         return `
           <tr>
+            <td>${renderMiniatura(p.imagen, p.nombre)}</td>
             <td><strong>${p.codigo}</strong></td>
             <td>${p.nombre}</td>
             <td><span class="cat-pill">${p.categoria || 'General'}</span></td>
@@ -1114,6 +1213,103 @@
       alert(`Venta cobrada con éxito: Q ${total.toFixed(2)}`);
     }
 
+    // Manejo de foto con compresión automática en Canvas
+    function mostrarPreviewFoto(src) {
+      const prev = document.getElementById('prodImagenPreview');
+      const vacia = document.getElementById('prodImagenVacia');
+      if (src) {
+        prev.src = src;
+        prev.style.display = 'block';
+        vacia.style.display = 'none';
+      } else {
+        prev.src = '';
+        prev.style.display = 'none';
+        vacia.style.display = 'flex';
+      }
+    }
+
+    function comprimirImagenBlob(fileOrBlob, maxDim = 320, calidad = 0.75) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            let dataUrl = canvas.toDataURL('image/webp', calidad);
+            if (!dataUrl.startsWith('data:image/webp')) {
+              dataUrl = canvas.toDataURL('image/jpeg', calidad);
+            }
+            resolve(dataUrl);
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(fileOrBlob);
+      });
+    }
+
+    async function procesarArchivoFoto(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const comprimida = await comprimirImagenBlob(file);
+        document.getElementById('prodImagenData').value = comprimida;
+        document.getElementById('prodFotoUrl').value = '';
+        mostrarPreviewFoto(comprimida);
+      } catch (err) {
+        alert('No se pudo procesar la imagen seleccionada.');
+      }
+    }
+
+    function aplicarUrlFoto(url) {
+      const limpia = url.trim();
+      document.getElementById('prodImagenData').value = limpia;
+      mostrarPreviewFoto(limpia);
+    }
+
+    function quitarFotoProducto() {
+      document.getElementById('prodImagenData').value = '';
+      document.getElementById('prodFotoUrl').value = '';
+      document.getElementById('prodFotoFile').value = '';
+      mostrarPreviewFoto('');
+    }
+
+    // Pegar imagen con Ctrl + V dentro del modal
+    document.addEventListener('paste', async (e) => {
+      const modalAbierto = document.getElementById('modalProducto').classList.contains('open');
+      if (!modalAbierto || !e.clipboardData) return;
+      const items = e.clipboardData.items;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          e.preventDefault();
+          const blob = item.getAsFile();
+          if (blob) {
+            const comprimida = await comprimirImagenBlob(blob);
+            document.getElementById('prodImagenData').value = comprimida;
+            document.getElementById('prodFotoUrl').value = '';
+            mostrarPreviewFoto(comprimida);
+          }
+          break;
+        }
+      }
+    });
+
     function actualizarVistaMargenModal() {
       const costo = parseFloat(document.getElementById('prodCosto').value) || 0;
       const precio = parseFloat(document.getElementById('prodPrecio').value) || 0;
@@ -1138,6 +1334,9 @@
       const preInput = document.getElementById('prodPrecio');
       const stoInput = document.getElementById('prodStock');
       const ivaInput = document.getElementById('prodIncluyeIva');
+      const imgDataInput = document.getElementById('prodImagenData');
+      const imgUrlInput = document.getElementById('prodFotoUrl');
+      document.getElementById('prodFotoFile').value = '';
 
       if (codigoExistente) {
         const prod = productos.find(p => p.codigo === codigoExistente);
@@ -1152,6 +1351,11 @@
         preInput.value = Number(prod.precio).toFixed(2);
         stoInput.value = Number(prod.stock);
         ivaInput.checked = prod.incluyeIva !== false;
+
+        const imgActual = prod.imagen || '';
+        imgDataInput.value = imgActual;
+        imgUrlInput.value = imgActual.startsWith('data:') ? '' : imgActual;
+        mostrarPreviewFoto(imgActual);
       } else {
         titulo.textContent = 'Nuevo Producto';
         origInput.value = '';
@@ -1163,6 +1367,9 @@
         preInput.value = '';
         stoInput.value = '1';
         ivaInput.checked = true;
+        imgDataInput.value = '';
+        imgUrlInput.value = '';
+        mostrarPreviewFoto('');
       }
 
       actualizarVistaMargenModal();
@@ -1197,6 +1404,7 @@
       const precio = parseFloat(document.getElementById('prodPrecio').value);
       const stock = parseFloat(document.getElementById('prodStock').value);
       const incluyeIva = document.getElementById('prodIncluyeIva').checked;
+      const imagen = document.getElementById('prodImagenData').value.trim();
 
       if (!codigo || !nombre || isNaN(precio) || precio < 0 || isNaN(stock) || stock < 0) {
         return alert('Verifica que todos los campos tengan datos válidos.');
@@ -1207,7 +1415,7 @@
         return alert(`Ya existe otro producto con el código/SKU "${codigo}".`);
       }
 
-      const nuevoObj = { codigo, nombre, categoria, unidad, costo, precio, stock, incluyeIva };
+      const nuevoObj = { codigo, nombre, categoria, unidad, costo, precio, stock, incluyeIva, imagen };
 
       if (origCodigo) {
         const idx = productos.findIndex(p => p.codigo === origCodigo);
