@@ -176,6 +176,10 @@
       font-weight: 600;
     }
 
+    .nav-item.locked {
+      opacity: 0.45;
+    }
+
     .main-view {
       flex: 1;
       display: flex;
@@ -521,6 +525,17 @@
       background: #fff;
     }
 
+    .checkout-seller-bar {
+      background: #eff6ff;
+      border-bottom: 1px solid #bfdbfe;
+      padding: 6px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #1e3a8a;
+    }
+
     .checkout-footer {
       background: #f8fafc;
       border-top: 1px solid var(--border);
@@ -610,7 +625,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.65);
       align-items: center;
       justify-content: center;
       z-index: 50;
@@ -621,6 +636,10 @@
       display: flex;
     }
 
+    #modalLogin.open {
+      z-index: 90;
+    }
+
     .modal-card {
       background: #fff;
       border: 1px solid var(--border);
@@ -629,6 +648,47 @@
       max-width: 500px;
       overflow: hidden;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .login-card {
+      max-width: 400px;
+    }
+
+    .login-error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      border-radius: 5px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .login-error.show {
+      display: block;
+    }
+
+    .login-role-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .role-pill-box {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      color: #334155;
+    }
+
+    .role-pill-box strong {
+      display: block;
+      font-size: 12.5px;
+      color: #0f172a;
+      margin-bottom: 2px;
     }
 
     .modal-header {
@@ -826,8 +886,9 @@
         <span id="headerBrandTitle">TIENDA POS PRO</span>
       </div>
       <div class="title-actions">
-        <span class="operator-tag">Operador: <strong id="headerOperadorNombre">Administrador</strong></span>
+        <span class="operator-tag">Sesión: <strong id="headerOperadorNombre">Sin iniciar</strong></span>
         <button id="btnInstall" class="btn-top btn-install" style="display:none;">Instalar App</button>
+        <button class="btn-top" onclick="abrirModalLogin()">Cambiar Usuario</button>
         <button class="btn-top" onclick="location.reload()">Refrescar</button>
       </div>
     </header>
@@ -835,14 +896,14 @@
     <div class="workspace">
       <nav class="sidebar">
         <div class="nav-section-title">Operación</div>
-        <button class="nav-item active" onclick="cambiarModulo('caja', this)">Caja / Ventas</button>
-        <button class="nav-item" onclick="cambiarModulo('inventario', this)">Inventario</button>
-        <button class="nav-item" onclick="cambiarModulo('clientes', this)">Clientes</button>
-        <button class="nav-item" onclick="cambiarModulo('proveedores', this)">Proveedores</button>
-        <button class="nav-item" onclick="cambiarModulo('reportes', this)">Corte y Reportes</button>
+        <button class="nav-item active" data-mod="caja" onclick="cambiarModulo('caja', this)">Caja / Ventas</button>
+        <button class="nav-item" data-mod="inventario" onclick="cambiarModulo('inventario', this)">Inventario</button>
+        <button class="nav-item" data-mod="clientes" onclick="cambiarModulo('clientes', this)">Clientes</button>
+        <button class="nav-item" data-mod="proveedores" onclick="cambiarModulo('proveedores', this)">Proveedores</button>
+        <button class="nav-item" data-mod="reportes" onclick="cambiarModulo('reportes', this)">Corte y Reportes</button>
         <div class="nav-section-title">Sistema</div>
-        <button class="nav-item" onclick="cambiarModulo('usuarios', this)">Usuarios</button>
-        <button class="nav-item" onclick="cambiarModulo('ajustes', this)">Ajustes</button>
+        <button class="nav-item" data-mod="usuarios" onclick="cambiarModulo('usuarios', this)">Usuarios</button>
+        <button class="nav-item" data-mod="ajustes" onclick="cambiarModulo('ajustes', this)">Ajustes</button>
       </nav>
 
       <main class="main-view">
@@ -883,6 +944,10 @@
               <div class="panel-header">
                 <span>Ticket de Venta Actual</span>
                 <span id="countTicket">0 artículos</span>
+              </div>
+              <div class="checkout-seller-bar">
+                <span>Vendedor registrado: <strong id="ticketVendedorLabel">—</strong></span>
+                <span id="ticketRolBadge" class="prov-pill">Ventas</span>
               </div>
               <div class="checkout-client-bar">
                 <strong>Cliente:</strong>
@@ -1090,7 +1155,7 @@
         <!-- MÓDULO 5: REPORTES -->
         <section id="mod-reportes" class="module-screen">
           <div class="toolbar">
-            <strong>Resumen de Caja del Día</strong>
+            <strong>Resumen de Caja y Registro de Ventas</strong>
           </div>
           <div class="kpi-row">
             <div class="kpi-card">
@@ -1106,13 +1171,34 @@
               <div class="kpi-value" id="kpiProductos">0</div>
             </div>
           </div>
+          <div class="panel-box" style="flex:1;">
+            <div class="panel-header">
+              <span>Historial de Ventas por Usuario</span>
+              <span id="countHistorialVentas">0 registros</span>
+            </div>
+            <div class="scroll-area">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Hora</th>
+                    <th>Usuario / Vendedor</th>
+                    <th>Rol</th>
+                    <th>Cliente</th>
+                    <th>Artículos</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="historialVentasBody"></tbody>
+              </table>
+            </div>
+          </div>
         </section>
 
         <!-- MÓDULO 6: USUARIOS -->
         <section id="mod-usuarios" class="module-screen">
           <div class="toolbar">
             <div class="toolbar-left">
-              <strong>Usuarios y Roles</strong>
+              <strong>Usuarios, Claves y Roles (Administrador)</strong>
               <select class="select-desktop" id="operadorActivoSelect" onchange="cambiarOperadorActivo(this.value)">
                 <option value="">Operador activo...</option>
               </select>
@@ -1130,8 +1216,8 @@
               <div class="kpi-value" id="kpiUsrActivos">0</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Administradores</div>
-              <div class="kpi-value" id="kpiUsrAdmins">0</div>
+              <div class="kpi-label">Administradores / Ventas</div>
+              <div class="kpi-value" id="kpiUsrAdmins">0 / 0</div>
             </div>
           </div>
 
@@ -1147,7 +1233,7 @@
                     <th>Nombre</th>
                     <th>Usuario</th>
                     <th>Rol</th>
-                    <th>PIN</th>
+                    <th>Clave</th>
                     <th>Estado</th>
                     <th>Acciones</th>
                   </tr>
@@ -1247,6 +1333,54 @@
       <div><span class="status-dot"></span><span id="statusBarBrand">TIENDA POS PRO</span> • Listo para operar (F2: Buscar | F9: Cobrar)</div>
       <div id="clockDisplay"></div>
     </footer>
+  </div>
+
+  <!-- MODAL INICIO DE SESIÓN -->
+  <div id="modalLogin" class="modal-backdrop open">
+    <div class="modal-card login-card">
+      <div class="modal-header">
+        <span>Iniciar Sesión — TIENDA POS PRO</span>
+      </div>
+      <form id="formLogin" onsubmit="iniciarSesion(event)">
+        <div class="modal-body">
+          <div id="loginErrorBox" class="login-error">Usuario o clave incorrectos, o cuenta inactiva.</div>
+
+          <div class="login-role-pills">
+            <div class="role-pill-box">
+              <strong>Administrador</strong>
+              Control total, usuarios, claves, inventario y ajustes.
+            </div>
+            <div class="role-pill-box">
+              <strong>Ventas</strong>
+              Registra ventas con su usuario y consulta reportes.
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="loginRolDeseado">Tipo de acceso</label>
+            <select id="loginRolDeseado" onchange="sugerirUsuarioPorRol()">
+              <option value="Administrador">Administrador</option>
+              <option value="Ventas">Ventas</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="loginUsuario">Nombre de usuario</label>
+            <input type="text" id="loginUsuario" required autocomplete="username" placeholder="Ej. admin o ventas1" />
+          </div>
+
+          <div class="form-field">
+            <label for="loginClave">Clave / PIN</label>
+            <input type="password" id="loginClave" required autocomplete="current-password" placeholder="Ingresa tu clave asignada" />
+          </div>
+
+          <span class="photo-hint">Admin por defecto: <strong>admin</strong> / clave <strong>1234</strong>. Usuarios de Ventas son asignados desde <strong>Usuarios</strong>.</span>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn-primary" style="width:100%;">Ingresar al Sistema</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- MODAL CREAR / EDITAR PRODUCTO -->
@@ -1448,22 +1582,21 @@
           </div>
           <div class="form-grid-2">
             <div class="form-field">
-              <label for="usrUsuario">Usuario de acceso</label>
-              <input type="text" id="usrUsuario" required placeholder="Ej. aperez" />
+              <label for="usrUsuario">Nombre de usuario</label>
+              <input type="text" id="usrUsuario" required placeholder="Ej. ventas1" />
             </div>
             <div class="form-field">
-              <label for="usrRol">Rol</label>
+              <label for="usrRol">Rol / Función</label>
               <select id="usrRol">
+                <option value="Ventas">Ventas</option>
                 <option value="Administrador">Administrador</option>
-                <option value="Cajero">Cajero</option>
-                <option value="Bodega">Bodega</option>
               </select>
             </div>
           </div>
           <div class="form-grid-2">
             <div class="form-field">
-              <label for="usrPin">PIN (4 dígitos)</label>
-              <input type="text" id="usrPin" maxlength="6" placeholder="Ej. 1234" />
+              <label for="usrPin">Clave asignada</label>
+              <input type="text" id="usrPin" required placeholder="Ej. 2026" />
             </div>
             <div class="form-field">
               <label for="usrEstado">Estado</label>
@@ -1525,7 +1658,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tienda_pos_pro_state_v8';
+    const STORAGE_KEY = 'tienda_pos_pro_state_v9';
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(console.error);
@@ -1559,7 +1692,7 @@
 
     const USUARIOS_INICIALES = [
       { id: 'usr-1', nombre: 'Administrador General', usuario: 'admin', rol: 'Administrador', pin: '1234', estado: 'Activo' },
-      { id: 'usr-2', nombre: 'Caja Principal', usuario: 'caja1', rol: 'Cajero', pin: '0000', estado: 'Activo' }
+      { id: 'usr-2', nombre: 'Mostrador Ventas', usuario: 'ventas1', rol: 'Ventas', pin: '2026', estado: 'Activo' }
     ];
 
     const PROVEEDORES_INICIALES = [
@@ -1584,20 +1717,40 @@
     let clientes = [];
     let usuarios = [];
     let operadorActivoId = 'usr-1';
+    let sesionIniciada = false;
     let ajustes = { ...AJUSTES_INICIALES };
     let carrito = [];
+    let historialVentas = [];
     let ventasHoy = 0;
     let ingresosHoy = 0;
 
+    function normalizarRol(rol) {
+      const r = String(rol || '').trim().toLowerCase();
+      if (r === 'administrador' || r === 'admin') return 'Administrador';
+      return 'Ventas';
+    }
+
+    function esAdministrador() {
+      const op = getOperadorActual();
+      return Boolean(op && normalizarRol(op.rol) === 'Administrador');
+    }
+
+    function getOperadorActual() {
+      return usuarios.find(u => u.id === operadorActivoId && u.estado === 'Activo') || null;
+    }
+
     function cargarEstado() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v7');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v8');
         if (raw) {
           const data = JSON.parse(raw);
           productos = Array.isArray(data.productos) ? data.productos : PRODUCTOS_INICIALES.map(p => ({ ...p }));
           proveedores = Array.isArray(data.proveedores) && data.proveedores.length > 0 ? data.proveedores : PROVEEDORES_INICIALES.map(p => ({ ...p }));
           clientes = Array.isArray(data.clientes) && data.clientes.length > 0 ? data.clientes : CLIENTES_INICIALES.map(c => ({ ...c }));
-          usuarios = Array.isArray(data.usuarios) && data.usuarios.length > 0 ? data.usuarios : USUARIOS_INICIALES.map(u => ({ ...u }));
+          usuarios = Array.isArray(data.usuarios) && data.usuarios.length > 0
+            ? data.usuarios.map(u => ({ ...u, rol: normalizarRol(u.rol) }))
+            : USUARIOS_INICIALES.map(u => ({ ...u }));
+          historialVentas = Array.isArray(data.historialVentas) ? data.historialVentas : [];
           operadorActivoId = data.operadorActivoId || usuarios[0].id;
           ajustes = { ...AJUSTES_INICIALES, ...(data.ajustes || {}) };
           ventasHoy = Number(data.ventasHoy) || 0;
@@ -1613,6 +1766,7 @@
       proveedores = PROVEEDORES_INICIALES.map(p => ({ ...p }));
       clientes = CLIENTES_INICIALES.map(c => ({ ...c }));
       usuarios = USUARIOS_INICIALES.map(u => ({ ...u }));
+      historialVentas = [];
       operadorActivoId = usuarios[0].id;
       ajustes = { ...AJUSTES_INICIALES };
       sincronizarCatalogos();
@@ -1626,6 +1780,7 @@
           proveedores,
           clientes,
           usuarios,
+          historialVentas,
           operadorActivoId,
           ajustes,
           ventasHoy,
@@ -1633,6 +1788,92 @@
         }));
       } catch (err) {
         alert('No se pudo guardar: el almacenamiento local está lleno. Usa fotos más ligeras o enlaces.');
+      }
+    }
+
+    function abrirModalLogin() {
+      document.getElementById('loginErrorBox').classList.remove('show');
+      const op = getOperadorActual();
+      if (op) {
+        document.getElementById('loginRolDeseado').value = normalizarRol(op.rol);
+        document.getElementById('loginUsuario').value = op.usuario || '';
+      } else {
+        document.getElementById('loginRolDeseado').value = 'Administrador';
+        document.getElementById('loginUsuario').value = '';
+      }
+      document.getElementById('loginClave').value = '';
+      document.getElementById('modalLogin').classList.add('open');
+      setTimeout(() => document.getElementById('loginUsuario').focus(), 50);
+    }
+
+    function sugerirUsuarioPorRol() {
+      const rol = document.getElementById('loginRolDeseado').value;
+      const match = usuarios.find(u => u.estado === 'Activo' && normalizarRol(u.rol) === rol);
+      if (match) {
+        document.getElementById('loginUsuario').value = match.usuario;
+      }
+      document.getElementById('loginClave').value = '';
+      document.getElementById('loginErrorBox').classList.remove('show');
+    }
+
+    function iniciarSesion(e) {
+      e.preventDefault();
+      const rolDeseado = document.getElementById('loginRolDeseado').value;
+      const usrInput = document.getElementById('loginUsuario').value.trim().toLowerCase();
+      const claveInput = document.getElementById('loginClave').value.trim();
+
+      const encontrado = usuarios.find(u =>
+        u.estado === 'Activo' &&
+        String(u.usuario || '').trim().toLowerCase() === usrInput &&
+        String(u.pin || '').trim() === claveInput
+      );
+
+      if (!encontrado) {
+        const errBox = document.getElementById('loginErrorBox');
+        errBox.textContent = 'Usuario o clave incorrectos, o usuario inactivo.';
+        errBox.classList.add('show');
+        return;
+      }
+
+      if (normalizarRol(encontrado.rol) !== rolDeseado) {
+        const errBox = document.getElementById('loginErrorBox');
+        errBox.textContent = `Este usuario tiene rol "${normalizarRol(encontrado.rol)}", selecciona ese tipo de acceso.`;
+        errBox.classList.add('show');
+        return;
+      }
+
+      operadorActivoId = encontrado.id;
+      sesionIniciada = true;
+      document.getElementById('loginErrorBox').classList.remove('show');
+      document.getElementById('modalLogin').classList.remove('open');
+
+      if (!esAdministrador()) {
+        const btnCaja = document.querySelector('.nav-item[data-mod="caja"]');
+        cambiarModulo('caja', btnCaja);
+      }
+      guardarEstado();
+      actualizarVistas();
+    }
+
+    function aplicarPermisosRol() {
+      const admin = esAdministrador();
+      const btnUsuarios = document.querySelector('.nav-item[data-mod="usuarios"]');
+      const btnAjustes = document.querySelector('.nav-item[data-mod="ajustes"]');
+
+      if (btnUsuarios) btnUsuarios.classList.toggle('locked', !admin);
+      if (btnAjustes) btnAjustes.classList.toggle('locked', !admin);
+
+      if (!admin) {
+        const secUsr = document.getElementById('mod-usuarios');
+        const secAj = document.getElementById('mod-ajustes');
+        if ((secUsr && secUsr.classList.contains('active')) || (secAj && secAj.classList.contains('active'))) {
+          secUsr.classList.remove('active');
+          secAj.classList.remove('active');
+          document.getElementById('mod-caja').classList.add('active');
+          document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+          const btnCaja = document.querySelector('.nav-item[data-mod="caja"]');
+          if (btnCaja) btnCaja.classList.add('active');
+        }
       }
     }
 
@@ -1911,7 +2152,6 @@
         const f = filas[i];
         const codigo = String(f[colCodigo] || '').trim();
         const nombre = String(f[colNombre] || '').trim();
-        if (!codigo && !nombre) continue;
         if (!codigo || !nombre) continue;
 
         const catRaw = String(f[colCategoria] || '').trim();
@@ -1948,6 +2188,7 @@
     }
 
     function importarInventarioDesdeExcel(event) {
+      if (!esAdministrador()) return alert('Solo el Administrador puede importar inventario.');
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       const modo = document.getElementById('cfgModoImportExcel').value || 'actualizar';
@@ -2073,26 +2314,36 @@
       if (opSel) {
         opSel.innerHTML = usuarios
           .filter(u => u.estado === 'Activo')
-          .map(u => `<option value="${u.id}" ${u.id === operadorActivoId ? 'selected' : ''}>${u.nombre} (${u.rol})</option>`)
+          .map(u => `<option value="${u.id}" ${u.id === operadorActivoId ? 'selected' : ''}>${u.nombre} (${u.usuario} • ${normalizarRol(u.rol)})</option>`)
           .join('');
       }
 
-      const opActual = usuarios.find(u => u.id === operadorActivoId) || usuarios[0];
+      const opActual = getOperadorActual();
       if (opActual) {
-        document.getElementById('headerOperadorNombre').textContent = `${opActual.nombre} • ${opActual.rol}`;
+        const rolNorm = normalizarRol(opActual.rol);
+        document.getElementById('headerOperadorNombre').textContent = `${opActual.nombre} (@${opActual.usuario}) • ${rolNorm}`;
+        document.getElementById('ticketVendedorLabel').textContent = `${opActual.nombre} (@${opActual.usuario})`;
+        document.getElementById('ticketRolBadge').textContent = rolNorm;
+      } else {
+        document.getElementById('headerOperadorNombre').textContent = 'Sin iniciar';
+        document.getElementById('ticketVendedorLabel').textContent = 'Sin sesión';
       }
 
       const brandName = (ajustes.nombreNegocio || 'TIENDA POS PRO').trim() || 'TIENDA POS PRO';
       document.title = brandName;
       document.getElementById('headerBrandTitle').textContent = brandName;
       document.getElementById('statusBarBrand').textContent = brandName;
+      aplicarPermisosRol();
     }
 
     function cambiarOperadorActivo(id) {
       if (!id) return;
-      operadorActivoId = id;
+      const usr = usuarios.find(u => u.id === id && u.estado === 'Activo');
+      if (!usr) return;
+      operadorActivoId = usr.id;
       guardarEstado();
       sincronizarCatalogos();
+      actualizarVistas();
     }
 
     function alCambiarSelectProveedor() {
@@ -2104,8 +2355,11 @@
     }
 
     function cambiarModulo(mod, btn) {
+      if ((mod === 'usuarios' || mod === 'ajustes') && !esAdministrador()) {
+        return alert('Acceso restringido: solo el rol Administrador puede abrir Usuarios o Ajustes.');
+      }
       document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
       document.querySelectorAll('.module-screen').forEach(s => s.classList.remove('active'));
       document.getElementById('mod-' + mod).classList.add('active');
       actualizarVistas();
@@ -2287,14 +2541,15 @@
 
       document.getElementById('countUsuarios').textContent = `${usuarios.length} usuarios`;
       document.getElementById('usuariosBody').innerHTML = usuarios.map(u => {
+        const rolNorm = normalizarRol(u.rol);
         const estadoBadge = u.estado === 'Activo'
           ? '<span class="status-active">Activo</span>'
           : '<span class="status-inactive">Inactivo</span>';
         return `
           <tr>
             <td><strong>${u.nombre}</strong></td>
-            <td>${u.usuario}</td>
-            <td><span class="prov-pill">${u.rol}</span></td>
+            <td>@${u.usuario}</td>
+            <td><span class="prov-pill">${rolNorm}</span></td>
             <td>${u.pin ? '••••' : '—'}</td>
             <td>${estadoBadge}</td>
             <td>
@@ -2307,9 +2562,11 @@
         `;
       }).join('');
 
+      const totalAdmins = usuarios.filter(u => normalizarRol(u.rol) === 'Administrador').length;
+      const totalVentasRole = usuarios.filter(u => normalizarRol(u.rol) === 'Ventas').length;
       document.getElementById('kpiUsrTotal').textContent = usuarios.length;
       document.getElementById('kpiUsrActivos').textContent = usuarios.filter(u => u.estado === 'Activo').length;
-      document.getElementById('kpiUsrAdmins').textContent = usuarios.filter(u => u.rol === 'Administrador').length;
+      document.getElementById('kpiUsrAdmins').textContent = `${totalAdmins} / ${totalVentasRole}`;
 
       let total = 0;
       let cantTotal = 0;
@@ -2332,6 +2589,18 @@
       document.getElementById('kpiVentasCount').textContent = ventasHoy;
       document.getElementById('kpiTotalIngresos').textContent = fmtMoneda(ingresosHoy);
       document.getElementById('kpiProductos').textContent = productos.length;
+
+      document.getElementById('countHistorialVentas').textContent = `${historialVentas.length} registros`;
+      document.getElementById('historialVentasBody').innerHTML = historialVentas.slice().reverse().map(v => `
+        <tr>
+          <td>${v.hora}</td>
+          <td><strong>${v.vendedorNombre}</strong> (@${v.vendedorUsuario})</td>
+          <td><span class="prov-pill">${v.vendedorRol}</span></td>
+          <td>${v.clienteNombre}</td>
+          <td>${v.articulos}</td>
+          <td><strong>${fmtMoneda(v.total)}</strong></td>
+        </tr>
+      `).join('');
     }
 
     function filtrarCatalogo() {
@@ -2377,33 +2646,58 @@
     }
 
     function procesarVenta() {
+      const op = getOperadorActual();
+      if (!op || !sesionIniciada) {
+        abrirModalLogin();
+        return alert('Inicia sesión con tu usuario y clave para registrar la venta.');
+      }
       if (carrito.length === 0) return alert('Agrega productos al ticket antes de cobrar.');
+
       let total = 0;
+      let articulosCount = 0;
       carrito.forEach(item => {
         total += item.precio * item.cantidad;
+        articulosCount += Number(item.cantidad) || 0;
         const p = productos.find(x => x.codigo === item.codigo);
         if (p) p.stock = Math.max(0, Number(p.stock) - item.cantidad);
       });
 
       const cliId = document.getElementById('ticketClienteSelect').value;
+      let clienteNombre = 'Consumidor Final (CF)';
       if (cliId) {
         const cli = clientes.find(c => c.id === cliId);
-        if (cli) cli.comprasHoy = (Number(cli.comprasHoy) || 0) + total;
+        if (cli) {
+          clienteNombre = cli.nombre;
+          cli.comprasHoy = (Number(cli.comprasHoy) || 0) + total;
+        }
       }
+
+      const rolNorm = normalizarRol(op.rol);
+      historialVentas.push({
+        id: `vta-${Date.now()}`,
+        hora: new Date().toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' }),
+        vendedorNombre: op.nombre,
+        vendedorUsuario: op.usuario,
+        vendedorRol: rolNorm,
+        clienteNombre,
+        articulos: articulosCount,
+        total
+      });
 
       ventasHoy++;
       ingresosHoy += total;
       carrito = [];
       guardarEstado();
       actualizarVistas();
-      alert(`Venta cobrada con éxito: ${fmtMoneda(total)}`);
+      alert(`Venta cobrada (${fmtMoneda(total)}) — Registrada por ${op.nombre} (@${op.usuario} • ${rolNorm}).`);
     }
 
     function abrirModalUsuario(id = null) {
+      if (!esAdministrador()) return alert('Solo el Administrador puede crear o editar usuarios.');
       document.getElementById('usrEditId').value = '';
       document.getElementById('usrNombre').value = '';
       document.getElementById('usrUsuario').value = '';
-      document.getElementById('usrRol').value = 'Cajero';
+      document.getElementById('usrRol').value = 'Ventas';
       document.getElementById('usrPin').value = '';
       document.getElementById('usrEstado').value = 'Activo';
       document.getElementById('modalUsuarioTitulo').textContent = 'Nuevo Usuario';
@@ -2415,7 +2709,7 @@
         document.getElementById('usrEditId').value = usr.id;
         document.getElementById('usrNombre').value = usr.nombre || '';
         document.getElementById('usrUsuario').value = usr.usuario || '';
-        document.getElementById('usrRol').value = usr.rol || 'Cajero';
+        document.getElementById('usrRol').value = normalizarRol(usr.rol);
         document.getElementById('usrPin').value = usr.pin || '';
         document.getElementById('usrEstado').value = usr.estado || 'Activo';
       }
@@ -2430,14 +2724,18 @@
 
     function guardarUsuario(e) {
       e.preventDefault();
+      if (!esAdministrador()) return alert('Solo el Administrador puede guardar usuarios.');
       const idEdit = document.getElementById('usrEditId').value;
       const nombre = document.getElementById('usrNombre').value.trim();
       const usuario = document.getElementById('usrUsuario').value.trim();
-      const rol = document.getElementById('usrRol').value;
+      const rol = normalizarRol(document.getElementById('usrRol').value);
       const pin = document.getElementById('usrPin').value.trim();
       const estado = document.getElementById('usrEstado').value;
 
-      if (!nombre || !usuario) return alert('Completa nombre y usuario.');
+      if (!nombre || !usuario || !pin) return alert('Completa nombre, nombre de usuario y clave.');
+
+      const duplicado = usuarios.find(u => u.usuario.toLowerCase() === usuario.toLowerCase() && u.id !== idEdit);
+      if (duplicado) return alert(`Ya existe un usuario con el nombre "${usuario}".`);
 
       if (idEdit) {
         const idx = usuarios.findIndex(u => u.id === idEdit);
@@ -2466,10 +2764,11 @@
     }
 
     function eliminarUsuario(id) {
+      if (!esAdministrador()) return alert('Solo el Administrador puede eliminar usuarios.');
       if (usuarios.length <= 1) return alert('Debe existir al menos un usuario.');
       const usr = usuarios.find(u => u.id === id);
       if (!usr) return;
-      if (!confirm(`¿Eliminar al usuario "${usr.nombre}"?`)) return;
+      if (!confirm(`¿Eliminar al usuario "${usr.nombre}" (@${usr.usuario})?`)) return;
       usuarios = usuarios.filter(u => u.id !== id);
       if (operadorActivoId === id) {
         operadorActivoId = usuarios[0].id;
@@ -2489,6 +2788,7 @@
     }
 
     function guardarAjustesDesdeForm() {
+      if (!esAdministrador()) return alert('Solo el Administrador puede modificar los ajustes.');
       ajustes = {
         nombreNegocio: document.getElementById('cfgNombreNegocio').value.trim() || 'TIENDA POS PRO',
         telefono: document.getElementById('cfgTelefono').value.trim(),
@@ -2504,11 +2804,13 @@
     }
 
     function exportarRespaldoJSON() {
+      if (!esAdministrador()) return alert('Solo el Administrador puede exportar respaldos.');
       const payload = {
         productos,
         proveedores,
         clientes,
         usuarios,
+        historialVentas,
         operadorActivoId,
         ajustes,
         ventasHoy,
@@ -2525,6 +2827,7 @@
     }
 
     function importarRespaldoJSON(event) {
+      if (!esAdministrador()) return alert('Solo el Administrador puede importar respaldos.');
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -2535,7 +2838,10 @@
           productos = data.productos;
           if (Array.isArray(data.proveedores)) proveedores = data.proveedores;
           if (Array.isArray(data.clientes)) clientes = data.clientes;
-          if (Array.isArray(data.usuarios) && data.usuarios.length > 0) usuarios = data.usuarios;
+          if (Array.isArray(data.usuarios) && data.usuarios.length > 0) {
+            usuarios = data.usuarios.map(u => ({ ...u, rol: normalizarRol(u.rol) }));
+          }
+          if (Array.isArray(data.historialVentas)) historialVentas = data.historialVentas;
           if (data.operadorActivoId) operadorActivoId = data.operadorActivoId;
           if (data.ajustes) ajustes = { ...AJUSTES_INICIALES, ...data.ajustes };
           ventasHoy = Number(data.ventasHoy) || 0;
@@ -3080,6 +3386,7 @@
 
     cargarEstado();
     actualizarVistas();
+    setTimeout(() => document.getElementById('loginUsuario').focus(), 60);
   </script>
 </body>
 </html>
