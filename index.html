@@ -373,6 +373,41 @@
       cursor: pointer;
     }
 
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .btn-qty {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-qty:hover {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+    }
+
+    .qty-val {
+      min-width: 22px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
     .prod-thumb {
       width: 38px;
       height: 38px;
@@ -2725,9 +2760,15 @@
         return `
           <tr>
             <td>${item.nombre}</td>
-            <td>${item.cantidad}</td>
+            <td>
+              <div class="qty-controls">
+                <button type="button" class="btn-qty" onclick="cambiarCantidadCarrito(${idx}, -1)" title="Disminuir cantidad">−</button>
+                <span class="qty-val">${item.cantidad}</span>
+                <button type="button" class="btn-qty" onclick="cambiarCantidadCarrito(${idx}, 1)" title="Aumentar cantidad">+</button>
+              </div>
+            </td>
             <td>${fmtMoneda(sub)}</td>
-            <td><button class="btn-mini btn-del" onclick="quitarDelCarrito(${idx})">X</button></td>
+            <td><button type="button" class="btn-mini btn-del" onclick="quitarDelCarrito(${idx})" title="Quitar">X</button></td>
           </tr>
         `;
       }).join('');
@@ -2780,6 +2821,28 @@
         }
       } else {
         carrito.push({ codigo: prod.codigo, nombre: prod.nombre, precio: Number(prod.precio), cantidad: 1 });
+      }
+      actualizarVistas();
+    }
+
+    function cambiarCantidadCarrito(idx, delta) {
+      const item = carrito[idx];
+      if (!item) return;
+
+      if (delta > 0) {
+        const prod = productos.find(p => p.codigo === item.codigo);
+        const maxStock = prod ? Number(prod.stock) : item.cantidad + delta;
+        if (item.cantidad + delta > maxStock) {
+          return alert('Ya alcanzaste la existencia máxima disponible de este producto.');
+        }
+        item.cantidad += delta;
+      } else if (delta < 0) {
+        const nuevaCant = item.cantidad + delta;
+        if (nuevaCant <= 0) {
+          carrito.splice(idx, 1);
+        } else {
+          item.cantidad = nuevaCant;
+        }
       }
       actualizarVistas();
     }
