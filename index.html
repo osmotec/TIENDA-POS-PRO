@@ -3836,7 +3836,7 @@
       const imagen = document.getElementById('prodImagenData').value.trim();
       if (!codigo || !nombre || isNaN(precio) || precio < 0 || isNaN(stock) || stock < 0) return alert('Datos inválidos.');
       if (productos.find(p => p.codigo.toLowerCase() === codigo.toLowerCase() && p.codigo !== origCodigo)) return alert('Código/SKU duplicado.');
-      if (!proveedores.some(p => p.nombre.toLowerCase() === proveedor.toLowerCase())) proveedores.push({ id: `prov-${Date.now()}`, nombre, contacto: '', telefono: '', notas: '' });
+      if (!proveedores.some(p => p.nombre.toLowerCase() === proveedor.toLowerCase())) proveedores.push({ id: `prov-${Date.now()}`, nombre: proveedor, contacto: '', telefono: '', notas: '' });
       const nuevoObj = { codigo, nombre, categoria, proveedor, lote, fechaVencimiento, unidad, costo, precio, stock, incluyeIva, imagen };
       if (origCodigo) {
         const idx = productos.findIndex(p => p.codigo === origCodigo);
