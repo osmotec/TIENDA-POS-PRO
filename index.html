@@ -201,10 +201,10 @@
       position: fixed;
       right: 20px;
       bottom: 38px;
-      width: 390px;
+      width: 400px;
       max-width: calc(100vw - 24px);
-      height: 500px;
-      max-height: calc(100vh - 96px);
+      height: 560px;
+      max-height: calc(100vh - 88px);
       background: var(--bg-panel);
       border: 1px solid var(--primary);
       border-radius: 10px;
@@ -237,7 +237,7 @@
     .ticket-win-btn:hover { background: rgba(255,255,255,0.2); }
     .ticket-collapsible-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 
-    /* CHECKOUT */
+    /* CHECKOUT Y VUELTOS */
     .checkout-seller-bar, .checkout-client-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 6px 10px; border-bottom: 1px solid var(--border-light); font-size: 12px; background: #fff; flex-shrink: 0;
@@ -246,11 +246,35 @@
     .qty-controls { display: inline-flex; align-items: center; gap: 4px; }
     .btn-qty { width: 22px; height: 22px; border: 1px solid var(--border); background: #f8fafc; border-radius: 4px; cursor: pointer; font-weight: 700; }
     .qty-val { min-width: 18px; text-align: center; font-weight: 700; }
-    .checkout-footer { padding: 10px; border-top: 1px solid var(--border); background: #f8fafc; flex-shrink: 0; }
-    .total-row { display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 800; margin-bottom: 8px; color: var(--bg-dark); }
+    .checkout-footer { padding: 9px 10px; border-top: 1px solid var(--border); background: #f8fafc; flex-shrink: 0; display: flex; flex-direction: column; gap: 7px; }
+    .total-row { display: flex; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 800; color: var(--bg-dark); }
+    .cash-box {
+      background: #fff; border: 1px solid var(--border-light); border-radius: 6px; padding: 7px 8px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .cash-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+    .cash-pill-btn {
+      padding: 4px 7px; border-radius: 5px; border: 1px solid var(--border);
+      background: #f8fafc; color: var(--text-main); font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .cash-pill-btn:hover { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
+    .cash-pill-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .cash-input-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+    .cash-input-row input {
+      width: 128px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 4px;
+      font-size: 13px; font-weight: 700; text-align: right; color: var(--bg-dark);
+    }
+    .cash-input-row input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15); }
+    .cambio-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 8px; border-radius: 6px; font-size: 14px; font-weight: 800;
+      background: #f1f5f9; color: var(--text-main);
+    }
+    .cambio-row.ok { background: #dcfce7; color: #15803d; }
+    .cambio-row.faltante { background: #fee2e2; color: #b91c1c; }
     .btn-cobrar {
-      width: 100%; padding: 11px; background: var(--success); color: #fff; border: none;
-      border-radius: 5px; font-size: 15px; font-weight: 700; cursor: pointer;
+      width: 100%; padding: 10px; background: var(--success); color: #fff; border: none;
+      border-radius: 5px; font-size: 14.5px; font-weight: 700; cursor: pointer;
     }
     .btn-cobrar:hover { background: var(--success-hover); }
 
@@ -1208,6 +1232,27 @@
           <span>TOTAL:</span>
           <span id="totalVenta">Q 0.00</span>
         </div>
+
+        <div class="cash-box">
+          <div class="cash-pills" role="group" aria-label="Billetes rápidos">
+            <button type="button" id="btnCashExacto" class="cash-pill-btn active" onclick="seleccionarBilleteTicket('exacto')">Exacto</button>
+            <button type="button" class="cash-pill-btn" data-billete="5" onclick="seleccionarBilleteTicket(5)">Q5</button>
+            <button type="button" class="cash-pill-btn" data-billete="10" onclick="seleccionarBilleteTicket(10)">Q10</button>
+            <button type="button" class="cash-pill-btn" data-billete="20" onclick="seleccionarBilleteTicket(20)">Q20</button>
+            <button type="button" class="cash-pill-btn" data-billete="50" onclick="seleccionarBilleteTicket(50)">Q50</button>
+            <button type="button" class="cash-pill-btn" data-billete="100" onclick="seleccionarBilleteTicket(100)">Q100</button>
+            <button type="button" class="cash-pill-btn" data-billete="200" onclick="seleccionarBilleteTicket(200)">Q200</button>
+          </div>
+          <div class="cash-input-row">
+            <label for="ticketEfectivoInput"><strong>Efectivo recibido:</strong></label>
+            <input type="number" id="ticketEfectivoInput" min="0" step="0.01" placeholder="0.00" oninput="onEfectivoManualInput()" />
+          </div>
+          <div id="ticketCambioRow" class="cambio-row ok">
+            <span id="ticketCambioLabel">CAMBIO / VUELTO:</span>
+            <span id="ticketCambioValor">Q 0.00</span>
+          </div>
+        </div>
+
         <button class="btn-cobrar" onclick="procesarVenta()">Cobrar Venta (F9)</button>
       </div>
     </div>
@@ -1629,7 +1674,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tienda_pos_pro_state_v13';
+    const STORAGE_KEY = 'tienda_pos_pro_state_v14';
     const TICKET_POS_KEY = 'tienda_pos_pro_ticket_pos_v1';
     const ITEMS_POR_PAGINA = 60;
 
@@ -1698,6 +1743,84 @@
     let ingresosHoy = 0;
     let paginaCaja = 1;
     let paginaInv = 1;
+
+    /* ESTADO DE EFECTIVO Y VUELTOS EN TICKET */
+    let modoPagoExacto = true;
+    let billeteSeleccionado = null;
+    let efectivoRecibidoManual = 0;
+
+    function calcularTotalCarrito() {
+      return carrito.reduce((acc, item) => acc + (Number(item.precio) || 0) * (Number(item.cantidad) || 0), 0);
+    }
+
+    function obtenerEfectivoCalculado(total = calcularTotalCarrito()) {
+      if (carrito.length === 0) return 0;
+      if (modoPagoExacto) return total;
+      return Math.max(0, Number(efectivoRecibidoManual) || 0);
+    }
+
+    function resaltarBilleteActivo() {
+      const btnExacto = document.getElementById('btnCashExacto');
+      if (btnExacto) btnExacto.classList.toggle('active', modoPagoExacto);
+      document.querySelectorAll('.cash-pill-btn[data-billete]').forEach(btn => {
+        const val = Number(btn.dataset.billete);
+        btn.classList.toggle('active', !modoPagoExacto && billeteSeleccionado === val);
+      });
+    }
+
+    function seleccionarBilleteTicket(valor) {
+      const total = calcularTotalCarrito();
+      if (valor === 'exacto') {
+        modoPagoExacto = true;
+        billeteSeleccionado = null;
+        efectivoRecibidoManual = total;
+      } else {
+        modoPagoExacto = false;
+        billeteSeleccionado = Number(valor);
+        efectivoRecibidoManual = billeteSeleccionado;
+      }
+      resaltarBilleteActivo();
+      actualizarCalculoVuelto(total);
+    }
+
+    function onEfectivoManualInput() {
+      const inp = document.getElementById('ticketEfectivoInput');
+      const val = parseFloat(inp.value);
+      modoPagoExacto = false;
+      billeteSeleccionado = null;
+      efectivoRecibidoManual = isNaN(val) || val < 0 ? 0 : val;
+      resaltarBilleteActivo();
+      actualizarCalculoVuelto(calcularTotalCarrito());
+    }
+
+    function actualizarCalculoVuelto(total = calcularTotalCarrito()) {
+      const inp = document.getElementById('ticketEfectivoInput');
+      const row = document.getElementById('ticketCambioRow');
+      const lbl = document.getElementById('ticketCambioLabel');
+      const valEl = document.getElementById('ticketCambioValor');
+      if (!inp || !row || !lbl || !valEl) return;
+
+      const efectivo = obtenerEfectivoCalculado(total);
+      if (document.activeElement !== inp) {
+        inp.value = carrito.length === 0 ? '' : efectivo.toFixed(2);
+      }
+
+      const diff = efectivo - total;
+      row.classList.remove('ok', 'faltante');
+      if (carrito.length === 0) {
+        lbl.textContent = 'CAMBIO / VUELTO:';
+        valEl.textContent = fmtMoneda(0);
+        row.classList.add('ok');
+      } else if (diff < -0.009) {
+        lbl.textContent = 'FALTA POR COBRAR:';
+        valEl.textContent = fmtMoneda(Math.abs(diff));
+        row.classList.add('faltante');
+      } else {
+        lbl.textContent = modoPagoExacto ? 'PAGO EXACTO:' : 'CAMBIO / VUELTO:';
+        valEl.textContent = fmtMoneda(Math.max(0, diff));
+        row.classList.add('ok');
+      }
+    }
 
     /* SEGUIMIENTO DEL OJO + LLANTO AL CLIC / TOQUE */
     (function initHaloEyeTracker() {
@@ -1993,7 +2116,7 @@
 
     function cargarEstado() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v12') || localStorage.getItem('tienda_pos_pro_state_v11');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v13') || localStorage.getItem('tienda_pos_pro_state_v12');
         if (raw) {
           const data = JSON.parse(raw);
           productos = Array.isArray(data.productos) ? data.productos : PRODUCTOS_INICIALES.map(p => ({ ...p }));
@@ -2635,6 +2758,8 @@
       document.getElementById('countTicket').textContent = `${cantTotal} artículos`;
       document.getElementById('countTicketBadge').textContent = cantTotal;
       document.getElementById('totalVenta').textContent = fmtMoneda(total);
+      resaltarBilleteActivo();
+      actualizarCalculoVuelto(total);
 
       const fechaRep = asegurarFechaReporte();
       const estadoRep = document.getElementById('reporteEstadoFilter')?.value || 'todas';
@@ -2719,6 +2844,9 @@
     function limpiarCarrito() {
       if (carrito.length === 0) return;
       carrito = [];
+      modoPagoExacto = true;
+      billeteSeleccionado = null;
+      efectivoRecibidoManual = 0;
       actualizarVistas();
     }
 
@@ -2733,9 +2861,23 @@
         const precio = Number(item.precio) || 0;
         total += precio * cant;
         articulosCount += cant;
-        const p = productos.find(x => x.codigo === item.codigo);
-        if (p) p.stock = Math.max(0, Number(p.stock) - cant);
         return { codigo: item.codigo, nombre: item.nombre, precio, cantidad: cant };
+      });
+
+      const efectivoRecibido = obtenerEfectivoCalculado(total);
+      if (!modoPagoExacto && efectivoRecibido + 0.009 < total) {
+        const box = document.getElementById('floatingTicket');
+        if (box) { box.classList.add('open'); box.classList.remove('minimized'); }
+        const inp = document.getElementById('ticketEfectivoInput');
+        if (inp) inp.focus();
+        return alert(`El efectivo recibido (${fmtMoneda(efectivoRecibido)}) es menor al total (${fmtMoneda(total)}).`);
+      }
+
+      const cambio = modoPagoExacto ? 0 : Math.max(0, efectivoRecibido - total);
+
+      itemsSnap.forEach(item => {
+        const p = productos.find(x => x.codigo === item.codigo);
+        if (p) p.stock = Math.max(0, Number(p.stock) - item.cantidad);
       });
 
       const cliId = document.getElementById('ticketClienteSelect').value || '';
@@ -2759,6 +2901,9 @@
         clienteNombre,
         articulos: articulosCount,
         total,
+        efectivoRecibido,
+        cambio,
+        modoPago: modoPagoExacto ? 'Exacto' : (billeteSeleccionado ? `Efectivo Q${billeteSeleccionado}` : 'Efectivo'),
         items: itemsSnap,
         estado: 'Activa',
         motivoAnulacion: ''
@@ -2766,6 +2911,9 @@
 
       historialVentas.push(ventaObj);
       carrito = [];
+      modoPagoExacto = true;
+      billeteSeleccionado = null;
+      efectivoRecibidoManual = 0;
       recalcularTotalesDia(obtenerFechaLocalISO(ahora));
       guardarEstado();
       actualizarVistas();
@@ -2808,6 +2956,11 @@
         ? v.items.map(it => `<div class="ticket-print-row"><span>${it.cantidad}x ${escapeHtml(it.nombre)}</span><span>${fmtMoneda(it.precio * it.cantidad)}</span></div>`).join('')
         : `<div class="ticket-print-row"><span>${v.articulos} artículo(s)</span><span>${fmtMoneda(v.total)}</span></div>`;
 
+      const pagoHtml = typeof v.efectivoRecibido === 'number'
+        ? `<div class="ticket-print-row"><span>Pago (${escapeHtml(v.modoPago || 'Efectivo')})</span><span>${fmtMoneda(v.efectivoRecibido)}</span></div>
+           <div class="ticket-print-row"><span>Cambio / Vuelto</span><strong>${fmtMoneda(v.cambio || 0)}</strong></div>`
+        : '';
+
       const anuladaHtml = v.estado === 'Anulada'
         ? `<div class="ticket-anulada-watermark">ANULADA (${escapeHtml(v.anuladaEn || '')})<br><small>${escapeHtml(v.motivoAnulacion || '')}</small></div>`
         : '';
@@ -2827,6 +2980,7 @@
         <hr style="border:none;border-top:1px dashed #cbd5e1;margin:6px 0;" />
         ${items}
         <div class="ticket-print-total"><span>TOTAL</span><span>${fmtMoneda(v.total)}</span></div>
+        ${pagoHtml}
         ${anuladaHtml}
       `;
       document.getElementById('modalTicketImpresion').classList.add('open');
