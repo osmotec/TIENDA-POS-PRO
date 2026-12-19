@@ -3928,5 +3928,30 @@
     setRolLoginVisual(document.getElementById('loginRolDeseado').value || 'Administrador');
     setTimeout(() => document.getElementById('loginUsuario').focus(), 60);
   </script>
+
+  <!-- Firebase Web SDK (osmopos-pro) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
+    import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-analytics.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBMXyuj_Ms1SBIGsJsCedllccy_SfWYpSQ",
+      authDomain: "osmopos-pro.firebaseapp.com",
+      projectId: "osmopos-pro",
+      storageBucket: "osmopos-pro.firebasestorage.app",
+      messagingSenderId: "694790793145",
+      appId: "1:694790793145:web:4f20c5118cfcd81d033868",
+      measurementId: "G-E0FZ47694Q"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    window.firebaseApp = app;
+
+    isSupported().then((supported) => {
+      if (supported) {
+        window.firebaseAnalytics = getAnalytics(app);
+      }
+    }).catch(() => {});
+  </script>
 </body>
 </html>
