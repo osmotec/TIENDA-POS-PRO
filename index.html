@@ -157,9 +157,13 @@
       background: #f8fafc; color: #94a3b8; font-size: 9px; display: flex; align-items: center; justify-content: center; text-align: center;
     }
 
-    /* BADGES Y ALERTA DE STOCK */
+    /* BADGES, VENCIMIENTO Y ALERTA DE STOCK */
     .stock-ok { color: var(--success); font-weight: 600; }
     .stock-low { color: var(--danger); font-weight: 700; }
+    .vence-meta { display: flex; flex-direction: column; gap: 2px; font-size: 11px; line-height: 1.25; }
+    .vence-ok { color: #334155; font-weight: 600; }
+    .vence-soon { color: #b45309; background: #fef3c7; border: 1px solid #fde68a; padding: 1px 6px; border-radius: 999px; font-weight: 700; display: inline-block; width: fit-content; }
+    .vence-expired { color: #991b1b; background: #fee2e2; border: 1px solid #fecaca; padding: 1px 6px; border-radius: 999px; font-weight: 800; display: inline-block; width: fit-content; }
     @keyframes stockAlertPulse {
       0%, 100% {
         background-color: #fef2f2;
@@ -849,7 +853,7 @@
           <div class="toolbar">
             <div class="toolbar-left">
               <strong>Inventario</strong>
-              <input type="text" class="input-desktop" id="invSearchInput" placeholder="Buscar nombre, código, SKU o proveedor..." oninput="resetPaginacionYActualizar()" />
+              <input type="text" class="input-desktop" id="invSearchInput" placeholder="Buscar nombre, código, SKU, lote o proveedor..." oninput="resetPaginacionYActualizar()" />
               <select class="select-desktop" id="invCategoriaFilter" onchange="resetPaginacionYActualizar()">
                 <option value="">Todas las categorías</option>
               </select>
@@ -899,6 +903,7 @@
                     <th>Producto</th>
                     <th>Categoría</th>
                     <th>Proveedor</th>
+                    <th id="thInvLoteVence">Lote / Vence</th>
                     <th>Unidad</th>
                     <th>Costo</th>
                     <th>Venta</th>
@@ -1236,7 +1241,7 @@
                   <input type="file" id="importarInventarioExcelFile" accept=".csv,.xls,.xlsx,text/csv,application/vnd.ms-excel" style="display:none;" onchange="importarInventarioDesdeExcel(event)" />
                 </label>
               </div>
-              <span class="photo-hint">Columnas admitidas: Código / SKU, Producto, Categoría, Proveedor, Unidad, Stock, Costo, Venta, Incluye IVA.</span>
+              <span class="photo-hint">Columnas admitidas: Código / SKU, Producto, Categoría, Proveedor, Lote, Vencimiento, Unidad, Stock, Costo, Venta, Incluye IVA.</span>
             </div>
 
             <div class="settings-card">
@@ -1480,6 +1485,17 @@
             <div class="form-field">
               <label for="prodUnidad">Unidad / forma de venta</label>
               <select id="prodUnidad" required></select>
+            </div>
+          </div>
+
+          <div id="prodLoteVencimientoGrid" class="form-grid-2">
+            <div class="form-field">
+              <label for="prodLote">Lote</label>
+              <input type="text" id="prodLote" placeholder="Ej. LT-2026-04" />
+            </div>
+            <div class="form-field">
+              <label for="prodVencimiento">Fecha de vencimiento</label>
+              <input type="date" id="prodVencimiento" />
             </div>
           </div>
 
@@ -1732,7 +1748,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tienda_pos_pro_state_v15';
+    const STORAGE_KEY = 'tienda_pos_pro_state_v16';
     const TICKET_POS_KEY = 'tienda_pos_pro_ticket_pos_v1';
     const ITEMS_POR_PAGINA = 60;
 
@@ -1805,10 +1821,46 @@
       return RUBROS_CONFIG[tipo] || RUBROS_CONFIG.tienda;
     }
 
+    function usaLoteYVencimiento(tipo = ajustes.tipoNegocio) {
+      return tipo === 'tienda' || tipo === 'abarroteria';
+    }
+
+    function sincronizarVisibilidadLoteVencimiento() {
+      const activo = usaLoteYVencimiento(ajustes.tipoNegocio);
+      const grid = document.getElementById('prodLoteVencimientoGrid');
+      if (grid) grid.style.display = activo ? '' : 'none';
+      const th = document.getElementById('thInvLoteVence');
+      if (th) th.style.display = activo ? '' : 'none';
+    }
+
+    function renderCeldaLoteVencimiento(prod) {
+      if (!usaLoteYVencimiento(ajustes.tipoNegocio)) return '';
+      const lote = String(prod.lote || '').trim();
+      const venc = String(prod.fechaVencimiento || '').trim();
+      if (!lote && !venc) return `<td><span class="vence-meta" style="color:#94a3b8;">—</span></td>`;
+
+      let badge = '';
+      if (venc) {
+        const hoyIso = obtenerFechaLocalISO();
+        const hoyDate = parseFechaLocal(hoyIso);
+        const vencDate = parseFechaLocal(venc);
+        const diffDias = Math.round((vencDate - hoyDate) / 86400000);
+        if (diffDias < 0) {
+          badge = `<span class="vence-expired">Vencido (${escapeHtml(venc)})</span>`;
+        } else if (diffDias <= 30) {
+          badge = `<span class="vence-soon">Vence ${escapeHtml(venc)} (${diffDias}d)</span>`;
+        } else {
+          badge = `<span class="vence-ok">Vence: ${escapeHtml(venc)}</span>`;
+        }
+      }
+      return `<td><div class="vence-meta">${lote ? `<span><strong>Lote:</strong> ${escapeHtml(lote)}</span>` : ''}${badge}</div></td>`;
+    }
+
     function aplicarAdaptacionRubroUI() {
       const cfg = getRubroConfig(ajustes.tipoNegocio);
       const badge = document.getElementById('headerRubroBadge');
       if (badge) badge.textContent = cfg.label;
+      sincronizarVisibilidadLoteVencimiento();
 
       const invCat = document.getElementById('invCategoriaFilter');
       if (invCat) {
@@ -1841,10 +1893,12 @@
       const box = document.getElementById('cfgRubroPreview');
       if (!sel || !box) return;
       const cfg = getRubroConfig(sel.value);
+      const extraLote = usaLoteYVencimiento(sel.value) ? '<div><strong>Inventario:</strong> Incluye Lote y Fecha de vencimiento</div>' : '';
       box.innerHTML = `
         <div><strong>Categorías:</strong> ${escapeHtml(cfg.categorias.join(', '))}</div>
         <div><strong>Unidades:</strong> ${escapeHtml(cfg.unidades.join(', '))}</div>
         <div><strong>Proveedores base:</strong> ${escapeHtml(cfg.proveedores.join(', '))}</div>
+        ${extraLote}
       `;
     }
 
@@ -1875,10 +1929,10 @@
     ];
 
     const PRODUCTOS_INICIALES = [
-      { codigo: 'TEC-1001', nombre: 'Mouse Inalámbrico Óptico Logitech M170', categoria: 'Tecnología', proveedor: 'Importadora Tech GT', unidad: 'Pieza', costo: 48.00, precio: 85.00, stock: 15, incluyeIva: true, imagen: '' },
-      { codigo: 'TEC-1002', nombre: 'Teclado USB Español Genius KB-110', categoria: 'Tecnología', proveedor: 'Importadora Tech GT', unidad: 'Pieza', costo: 65.00, precio: 110.00, stock: 10, incluyeIva: true, imagen: '' },
-      { codigo: 'TEC-1003', nombre: 'Cable HDMI 2.0 Mallado 2 Metros', categoria: 'Tecnología', proveedor: 'Distribuidora Central', unidad: 'Pieza', costo: 22.00, precio: 45.00, stock: 0, incluyeIva: true, imagen: '' },
-      { codigo: 'ABR-2001', nombre: 'Azúcar Blanca Refinada Bolsa', categoria: 'Abarrotes', proveedor: 'Abarrotera Mayorista', unidad: 'Libra', costo: 3.50, precio: 5.50, stock: 4, incluyeIva: true, imagen: '' }
+      { codigo: 'TEC-1001', nombre: 'Mouse Inalámbrico Óptico Logitech M170', categoria: 'Tecnología', proveedor: 'Importadora Tech GT', lote: '', fechaVencimiento: '', unidad: 'Pieza', costo: 48.00, precio: 85.00, stock: 15, incluyeIva: true, imagen: '' },
+      { codigo: 'TEC-1002', nombre: 'Teclado USB Español Genius KB-110', categoria: 'Tecnología', proveedor: 'Importadora Tech GT', lote: '', fechaVencimiento: '', unidad: 'Pieza', costo: 65.00, precio: 110.00, stock: 10, incluyeIva: true, imagen: '' },
+      { codigo: 'TEC-1003', nombre: 'Cable HDMI 2.0 Mallado 2 Metros', categoria: 'Tecnología', proveedor: 'Distribuidora Central', lote: '', fechaVencimiento: '', unidad: 'Pieza', costo: 22.00, precio: 45.00, stock: 0, incluyeIva: true, imagen: '' },
+      { codigo: 'ABR-2001', nombre: 'Azúcar Blanca Refinada Bolsa', categoria: 'Abarrotes', proveedor: 'Abarrotera Mayorista', lote: 'AZ-2026-01', fechaVencimiento: '2027-06-30', unidad: 'Libra', costo: 3.50, precio: 5.50, stock: 4, incluyeIva: true, imagen: '' }
     ];
 
     let productos = [];
@@ -2377,7 +2431,10 @@
       }
 
       title.textContent = prod.nombre;
-      sub.textContent = `${prod.codigo} • ${prod.categoria || 'General'}${prod.proveedor ? ' • ' + prod.proveedor : ''}`;
+      const loteTxt = (usaLoteYVencimiento() && (prod.lote || prod.fechaVencimiento))
+        ? ` • Lote: ${prod.lote || '—'}${prod.fechaVencimiento ? ` / Vence: ${prod.fechaVencimiento}` : ''}`
+        : '';
+      sub.textContent = `${prod.codigo} • ${prod.categoria || 'General'}${prod.proveedor ? ' • ' + prod.proveedor : ''}${loteTxt}`;
       stockEl.textContent = `Stock: ${formatStock(prod.stock, prod.unidad)}`;
       stockEl.className = Number(prod.stock) <= getUmbralStock() ? 'stock-low' : 'stock-ok';
       priceEl.textContent = fmtMoneda(prod.precio);
@@ -2416,16 +2473,14 @@
       return Boolean(op && normalizarRol(op.rol) === 'Administrador');
     }
 
-    function getOperadorActual() {
-      return usuarios.find(u => u.id === operadorActivoId && u.estado === 'Activo') || null;
-    }
-
     function cargarEstado() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v14') || localStorage.getItem('tienda_pos_pro_state_v13') || localStorage.getItem('tienda_pos_pro_state_v12');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v15') || localStorage.getItem('tienda_pos_pro_state_v14') || localStorage.getItem('tienda_pos_pro_state_v13') || localStorage.getItem('tienda_pos_pro_state_v12');
         if (raw) {
           const data = JSON.parse(raw);
-          productos = Array.isArray(data.productos) ? data.productos : PRODUCTOS_INICIALES.map(p => ({ ...p }));
+          productos = Array.isArray(data.productos)
+            ? data.productos.map(p => ({ ...p, lote: p.lote || '', fechaVencimiento: p.fechaVencimiento || '' }))
+            : PRODUCTOS_INICIALES.map(p => ({ ...p }));
           proveedores = Array.isArray(data.proveedores) && data.proveedores.length > 0 ? data.proveedores : PROVEEDORES_INICIALES.map(p => ({ ...p }));
           clientes = Array.isArray(data.clientes) && data.clientes.length > 0 ? data.clientes : CLIENTES_INICIALES.map(c => ({ ...c }));
           usuarios = Array.isArray(data.usuarios) && data.usuarios.length > 0
@@ -2660,7 +2715,9 @@
           p.codigo.toLowerCase().includes(filtroInv) ||
           p.nombre.toLowerCase().includes(filtroInv) ||
           (p.categoria || '').toLowerCase().includes(filtroInv) ||
-          (p.proveedor || '').toLowerCase().includes(filtroInv);
+          (p.proveedor || '').toLowerCase().includes(filtroInv) ||
+          (p.lote || '').toLowerCase().includes(filtroInv) ||
+          (p.fechaVencimiento || '').toLowerCase().includes(filtroInv);
         const coincideCat = !catFiltro || (p.categoria || 'General') === catFiltro;
         const coincideProv = !provFiltro || (p.proveedor || 'Sin proveedor') === provFiltro;
         const cumpleStock = soloBajo ? Number(p.stock) <= umbral : true;
@@ -2675,12 +2732,15 @@
       const sim = (ajustes.moneda || 'Q').trim();
       const negocio = escapeHtml(ajustes.nombreNegocio || 'TIENDA POS PRO');
       const fechaStr = new Date().toLocaleString('es-GT');
+      const incluirLote = usaLoteYVencimiento();
+      const headersExtra = incluirLote ? '<th>Lote</th><th>Vencimiento</th>' : '';
       const filas = lista.map(p => {
         const costo = Number(p.costo || 0), precio = Number(p.precio || 0), stock = Number(p.stock || 0);
         const margen = calcularMargenPct(costo, precio);
-        return `<tr><td>${escapeHtml(p.codigo)}</td><td>${escapeHtml(p.nombre)}</td><td>${escapeHtml(p.categoria || 'General')}</td><td>${escapeHtml(p.proveedor || 'Sin proveedor')}</td><td>${escapeHtml(p.unidad || 'Pieza')}</td><td>${stock}</td><td>${sim} ${costo.toFixed(2)}</td><td>${sim} ${precio.toFixed(2)}</td><td>${p.incluyeIva !== false ? 'Sí' : 'No'}</td><td>${margen.toFixed(1)}%</td><td>${sim} ${(stock * costo).toFixed(2)}</td><td>${sim} ${(stock * precio).toFixed(2)}</td></tr>`;
+        const celdasExtra = incluirLote ? `<td>${escapeHtml(p.lote || '')}</td><td>${escapeHtml(p.fechaVencimiento || '')}</td>` : '';
+        return `<tr><td>${escapeHtml(p.codigo)}</td><td>${escapeHtml(p.nombre)}</td><td>${escapeHtml(p.categoria || 'General')}</td><td>${escapeHtml(p.proveedor || 'Sin proveedor')}</td>${celdasExtra}<td>${escapeHtml(p.unidad || 'Pieza')}</td><td>${stock}</td><td>${sim} ${costo.toFixed(2)}</td><td>${sim} ${precio.toFixed(2)}</td><td>${p.incluyeIva !== false ? 'Sí' : 'No'}</td><td>${margen.toFixed(1)}%</td><td>${sim} ${(stock * costo).toFixed(2)}</td><td>${sim} ${(stock * precio).toFixed(2)}</td></tr>`;
       }).join('');
-      const htmlExcel = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body><h3>${negocio} — Inventario (${escapeHtml(fechaStr)})</h3><table border="1"><thead><tr><th>Código / SKU</th><th>Producto</th><th>Categoría</th><th>Proveedor</th><th>Unidad</th><th>Stock</th><th>Costo</th><th>Venta</th><th>Incluye IVA</th><th>Margen (%)</th><th>Valor Costo</th><th>Valor Venta</th></tr></thead><tbody>${filas}</tbody></table></body></html>`;
+      const htmlExcel = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body><h3>${negocio} — Inventario (${escapeHtml(fechaStr)})</h3><table border="1"><thead><tr><th>Código / SKU</th><th>Producto</th><th>Categoría</th><th>Proveedor</th>${headersExtra}<th>Unidad</th><th>Stock</th><th>Costo</th><th>Venta</th><th>Incluye IVA</th><th>Margen (%)</th><th>Valor Costo</th><th>Valor Venta</th></tr></thead><tbody>${filas}</tbody></table></body></html>`;
       const blob = new Blob(['\uFEFF' + htmlExcel], { type: 'application/vnd.ms-excel;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2695,7 +2755,10 @@
       const catEjemplo = cfg.categorias[0] || 'General';
       const uniEjemplo = cfg.unidades[0] || 'Pieza';
       const provEjemplo = cfg.proveedores[0] || 'Distribuidora Central';
-      const htmlPlantilla = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body><table><thead><tr><th>Código / SKU</th><th>Producto</th><th>Categoría</th><th>Proveedor</th><th>Unidad</th><th>Stock</th><th>Costo</th><th>Venta</th><th>Incluye IVA</th></tr></thead><tbody><tr><td>SKU-2001</td><td>Ejemplo Producto 1</td><td>${escapeHtml(catEjemplo)}</td><td>${escapeHtml(provEjemplo)}</td><td>${escapeHtml(uniEjemplo)}</td><td>10</td><td>20.00</td><td>35.00</td><td>Sí</td></tr></tbody></table></body></html>`;
+      const incluirLote = usaLoteYVencimiento();
+      const headExtra = incluirLote ? '<th>Lote</th><th>Vencimiento</th>' : '';
+      const rowExtra = incluirLote ? '<td>LT-2026-01</td><td>2027-12-31</td>' : '';
+      const htmlPlantilla = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body><table><thead><tr><th>Código / SKU</th><th>Producto</th><th>Categoría</th><th>Proveedor</th>${headExtra}<th>Unidad</th><th>Stock</th><th>Costo</th><th>Venta</th><th>Incluye IVA</th></tr></thead><tbody><tr><td>SKU-2001</td><td>Ejemplo Producto 1</td><td>${escapeHtml(catEjemplo)}</td><td>${escapeHtml(provEjemplo)}</td>${rowExtra}<td>${escapeHtml(uniEjemplo)}</td><td>10</td><td>20.00</td><td>35.00</td><td>Sí</td></tr></tbody></table></body></html>`;
       const blob = new Blob(['\uFEFF' + htmlPlantilla], { type: 'application/vnd.ms-excel;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2752,15 +2815,20 @@
         }
         return fallback;
       };
+      const tieneLote = headersNorm.some(h => h.includes('lote'));
+      const tieneVenc = headersNorm.some(h => h.includes('venc') || h.includes('caduc') || h.includes('expir'));
       const colCodigo = findCol(['codigo', 'sku', 'barcode', 'cod'], 0);
       const colNombre = findCol(['producto', 'nombre', 'articulo', 'descripcion'], 1);
       const colCategoria = findCol(['categoria', 'depto', 'departamento'], 2);
       const colProveedor = findCol(['proveedor', 'prov', 'distribuidor'], 3);
-      const colUnidad = findCol(['unidad', 'medida', 'presentacion'], 4);
-      const colStock = findCol(['stock', 'existencia', 'cantidad', 'cant'], 5);
-      const colCosto = findCol(['costo', 'compra'], 6);
-      const colPrecio = findCol(['venta', 'precio', 'pvp'], 7);
-      const colIva = findCol(['iva', 'impuesto'], 8);
+      const colLote = tieneLote ? findCol(['lote', 'batch'], -1) : -1;
+      const colVenc = tieneVenc ? findCol(['venc', 'caduc', 'expir'], -1) : -1;
+      const shift = (tieneLote ? 1 : 0) + (tieneVenc ? 1 : 0);
+      const colUnidad = findCol(['unidad', 'medida', 'presentacion'], 4 + shift);
+      const colStock = findCol(['stock', 'existencia', 'cantidad', 'cant'], 5 + shift);
+      const colCosto = findCol(['costo', 'compra'], 6 + shift);
+      const colPrecio = findCol(['venta', 'precio', 'pvp'], 7 + shift);
+      const colIva = findCol(['iva', 'impuesto'], 8 + shift);
       const items = [];
       for (let i = 1; i < filas.length; i++) {
         const f = filas[i];
@@ -2772,6 +2840,8 @@
           codigo, nombre,
           categoria: String(f[colCategoria] || '').trim() || 'General',
           proveedor: String(f[colProveedor] || '').trim() || 'Distribuidora Central',
+          lote: colLote >= 0 ? String(f[colLote] || '').trim() : '',
+          fechaVencimiento: colVenc >= 0 ? String(f[colVenc] || '').trim() : '',
           unidad: String(f[colUnidad] || '').trim() || 'Pieza',
           stock: Math.max(0, limpiarNumeroExcel(f[colStock])),
           costo: Math.max(0, limpiarNumeroExcel(f[colCosto])),
@@ -2805,7 +2875,14 @@
             const idx = productos.findIndex(p => p.codigo.toLowerCase() === item.codigo.toLowerCase());
             if (idx !== -1) {
               const actual = productos[idx];
-              productos[idx] = { ...actual, ...item, imagen: actual.imagen || item.imagen, stock: modo === 'sumar' ? (Number(actual.stock) || 0) + item.stock : item.stock };
+              productos[idx] = {
+                ...actual,
+                ...item,
+                lote: item.lote || actual.lote || '',
+                fechaVencimiento: item.fechaVencimiento || actual.fechaVencimiento || '',
+                imagen: actual.imagen || item.imagen,
+                stock: modo === 'sumar' ? (Number(actual.stock) || 0) + item.stock : item.stock
+              };
               actualizados++;
             } else {
               productos.push(item);
@@ -2996,6 +3073,7 @@
           <td>${escapeHtml(p.nombre)}</td>
           <td><span class="cat-pill">${escapeHtml(p.categoria || 'General')}</span></td>
           <td><span class="prov-pill">${escapeHtml((p.proveedor || '').trim() || 'Sin proveedor')}</span></td>
+          ${renderCeldaLoteVencimiento(p)}
           <td>${escapeHtml(p.unidad || 'Pieza')}</td>
           <td>${fmtMoneda(p.costo || 0)}</td>
           <td><strong>${fmtMoneda(p.precio)}</strong><span class="iva-tag">${p.incluyeIva !== false ? 'IVA incl.' : 'Sin IVA'}</span></td>
@@ -3469,7 +3547,7 @@
         try {
           const data = JSON.parse(e.target.result);
           if (!Array.isArray(data.productos)) return alert('Respaldo no válido.');
-          productos = data.productos;
+          productos = data.productos.map(p => ({ ...p, lote: p.lote || '', fechaVencimiento: p.fechaVencimiento || '' }));
           if (Array.isArray(data.proveedores)) proveedores = data.proveedores;
           if (Array.isArray(data.clientes)) clientes = data.clientes;
           if (Array.isArray(data.usuarios) && data.usuarios.length > 0) usuarios = data.usuarios.map(u => ({ ...u, rol: normalizarRol(u.rol) }));
@@ -3671,6 +3749,8 @@
         document.getElementById('prodNombre').value = prod.nombre;
         document.getElementById('prodCategoria').value = prod.categoria || cfg.categorias[0] || 'General';
         document.getElementById('prodUnidad').value = prod.unidad || cfg.unidades[0] || 'Pieza';
+        document.getElementById('prodLote').value = prod.lote || '';
+        document.getElementById('prodVencimiento').value = prod.fechaVencimiento || '';
         document.getElementById('prodProveedor').value = prod.proveedor || '';
         document.getElementById('prodProveedorSelect').value = prod.proveedor || '';
         document.getElementById('prodCosto').value = Number(prod.costo || 0).toFixed(2);
@@ -3688,6 +3768,8 @@
         document.getElementById('prodNombre').value = '';
         document.getElementById('prodCategoria').value = cfg.categorias[0] || 'General';
         document.getElementById('prodUnidad').value = cfg.unidades[0] || 'Pieza';
+        document.getElementById('prodLote').value = '';
+        document.getElementById('prodVencimiento').value = '';
         document.getElementById('prodProveedor').value = '';
         document.getElementById('prodProveedorSelect').value = '';
         document.getElementById('prodCosto').value = '0.00';
@@ -3716,6 +3798,10 @@
       const nombre = document.getElementById('prodNombre').value.trim();
       const categoria = document.getElementById('prodCategoria').value;
       const unidad = document.getElementById('prodUnidad').value;
+      const incluyeLote = usaLoteYVencimiento(ajustes.tipoNegocio);
+      const anterior = origCodigo ? productos.find(p => p.codigo === origCodigo) : null;
+      const lote = incluyeLote ? document.getElementById('prodLote').value.trim() : (anterior?.lote || '');
+      const fechaVencimiento = incluyeLote ? document.getElementById('prodVencimiento').value.trim() : (anterior?.fechaVencimiento || '');
       const proveedor = (document.getElementById('prodProveedor').value || document.getElementById('prodProveedorSelect').value || '').trim() || 'Distribuidora Central';
       const costo = parseFloat(document.getElementById('prodCosto').value) || 0;
       const precio = parseFloat(document.getElementById('prodPrecio').value);
@@ -3725,7 +3811,7 @@
       if (!codigo || !nombre || isNaN(precio) || precio < 0 || isNaN(stock) || stock < 0) return alert('Datos inválidos.');
       if (productos.find(p => p.codigo.toLowerCase() === codigo.toLowerCase() && p.codigo !== origCodigo)) return alert('Código/SKU duplicado.');
       if (!proveedores.some(p => p.nombre.toLowerCase() === proveedor.toLowerCase())) proveedores.push({ id: `prov-${Date.now()}`, nombre, contacto: '', telefono: '', notas: '' });
-      const nuevoObj = { codigo, nombre, categoria, proveedor, unidad, costo, precio, stock, incluyeIva, imagen };
+      const nuevoObj = { codigo, nombre, categoria, proveedor, lote, fechaVencimiento, unidad, costo, precio, stock, incluyeIva, imagen };
       if (origCodigo) {
         const idx = productos.findIndex(p => p.codigo === origCodigo);
         if (idx !== -1) {
