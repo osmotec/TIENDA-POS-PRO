@@ -38,6 +38,10 @@
     }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; letter-spacing: 0.3px; }
     .brand-badge { background: var(--primary); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+    .rubro-pill {
+      background: rgba(37, 99, 235, 0.22); border: 1px solid rgba(147, 197, 253, 0.45);
+      color: #dbeafe; font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600;
+    }
     .top-actions { display: flex; align-items: center; gap: 8px; }
     .operator-pill { font-size: 12px; background: #1e293b; border: 1px solid #334155; padding: 4px 10px; border-radius: 4px; color: #e2e8f0; }
     .btn-top {
@@ -303,6 +307,10 @@
     .settings-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; overflow-y: auto; }
     .settings-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
     .settings-card h3 { font-size: 14px; border-bottom: 1px solid var(--border-light); padding-bottom: 6px; }
+    .rubro-preview-box {
+      background: #f8fafc; border: 1px solid var(--border-light); border-radius: 6px;
+      padding: 8px 10px; font-size: 11.5px; color: #334155; display: flex; flex-direction: column; gap: 4px;
+    }
 
     /* BARRA DE ESTADO */
     .status-bar {
@@ -767,6 +775,7 @@
       <div class="brand">
         <span id="headerBrandTitle">TIENDA POS PRO</span>
         <span class="brand-badge">POS</span>
+        <span id="headerRubroBadge" class="rubro-pill">Tienda</span>
       </div>
       <div class="top-actions">
         <span id="headerOperadorNombre" class="operator-pill">Sin iniciar</span>
@@ -843,12 +852,6 @@
               <input type="text" class="input-desktop" id="invSearchInput" placeholder="Buscar nombre, código, SKU o proveedor..." oninput="resetPaginacionYActualizar()" />
               <select class="select-desktop" id="invCategoriaFilter" onchange="resetPaginacionYActualizar()">
                 <option value="">Todas las categorías</option>
-                <option value="Tecnología">Tecnología</option>
-                <option value="Abarrotes">Abarrotes</option>
-                <option value="Farmacia">Farmacia</option>
-                <option value="Papelería">Papelería</option>
-                <option value="Hogar">Hogar</option>
-                <option value="General">General</option>
               </select>
               <select class="select-desktop" id="invProveedorFilter" onchange="resetPaginacionYActualizar()">
                 <option value="">Todos los proveedores</option>
@@ -1166,7 +1169,19 @@
 
           <div class="settings-grid">
             <div class="settings-card">
-              <h3>Datos del Negocio</h3>
+              <h3>Datos del Negocio y Rubro</h3>
+              <div class="form-field">
+                <label for="cfgTipoNegocio">Tipo de negocio (adapta categorías, unidades y proveedores)</label>
+                <select id="cfgTipoNegocio" onchange="previsualizarRubroEnAjustes()">
+                  <option value="tienda">Tienda (General)</option>
+                  <option value="ferreteria">Ferretería</option>
+                  <option value="paca">Paca</option>
+                  <option value="boutique">Boutique</option>
+                  <option value="abarroteria">Abarrotería</option>
+                  <option value="celulares">Venta de celulares</option>
+                </select>
+              </div>
+              <div id="cfgRubroPreview" class="rubro-preview-box"></div>
               <div class="form-field">
                 <label for="cfgNombreNegocio">Nombre comercial</label>
                 <input type="text" id="cfgNombreNegocio" placeholder="TIENDA POS PRO" />
@@ -1201,7 +1216,7 @@
               </div>
               <div class="form-field">
                 <label for="cfgNotaPedido">Nota final para pedidos de agotados (WhatsApp)</label>
-                <textarea id="cfgNotaPedido" rows="3" placeholder="Por favor confirmar disponibilidad y precios para reposición."></textarea>
+                <textarea id="cfgNotaPedido" rows="4" placeholder="Por favor confirmar disponibilidad y precios para reposición."></textarea>
               </div>
             </div>
 
@@ -1460,25 +1475,11 @@
           <div class="form-grid-2">
             <div class="form-field">
               <label for="prodCategoria">Categoría o departamento</label>
-              <select id="prodCategoria" required>
-                <option value="Tecnología">Tecnología</option>
-                <option value="Abarrotes">Abarrotes</option>
-                <option value="Farmacia">Farmacia</option>
-                <option value="Papelería">Papelería</option>
-                <option value="Hogar">Hogar</option>
-                <option value="General">General</option>
-              </select>
+              <select id="prodCategoria" required></select>
             </div>
             <div class="form-field">
               <label for="prodUnidad">Unidad / forma de venta</label>
-              <select id="prodUnidad" required>
-                <option value="Pieza">Pieza</option>
-                <option value="Caja">Caja</option>
-                <option value="Litro">Litro</option>
-                <option value="Libra">Libra</option>
-                <option value="Paquete">Paquete</option>
-                <option value="Granel">Granel</option>
-              </select>
+              <select id="prodUnidad" required></select>
             </div>
           </div>
 
@@ -1731,7 +1732,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tienda_pos_pro_state_v14';
+    const STORAGE_KEY = 'tienda_pos_pro_state_v15';
     const TICKET_POS_KEY = 'tienda_pos_pro_ticket_pos_v1';
     const ITEMS_POR_PAGINA = 60;
 
@@ -1755,14 +1756,107 @@
       btnInstall.style.display = 'none';
     });
 
+    const RUBROS_CONFIG = {
+      tienda: {
+        label: 'Tienda',
+        categorias: ['Tecnología', 'Abarrotes', 'Farmacia', 'Papelería', 'Hogar', 'General'],
+        unidades: ['Pieza', 'Caja', 'Litro', 'Libra', 'Paquete', 'Granel'],
+        proveedores: ['Distribuidora Central', 'Importadora Tech GT', 'Abarrotera Mayorista'],
+        notaPedido: 'Por favor confirmar disponibilidad y precios para reposición de tienda.'
+      },
+      ferreteria: {
+        label: 'Ferretería',
+        categorias: ['Herramientas', 'Tornillería', 'Pinturas', 'Eléctrico', 'Plomería', 'Construcción'],
+        unidades: ['Pieza', 'Metro', 'Saco', 'Galón', 'Libra', 'Caja'],
+        proveedores: ['Ferretera del Norte', 'Aceros y Perfiles GT', 'Pinturas Industriales'],
+        notaPedido: 'Solicito cotización y existencia de materiales de ferretería para surtir bodega.'
+      },
+      paca: {
+        label: 'Paca',
+        categorias: ['Ropa Americana', 'Fardos', 'Calzado', 'Infantil', 'Deportiva', 'Accesorios'],
+        unidades: ['Prenda', 'Lote', 'Par', 'Docena', 'Fardo', 'Pieza'],
+        proveedores: ['Importadora Pacas 1A', 'Fardos Selectos', 'Textiles Express'],
+        notaPedido: 'Favor confirmar fardos/pacas disponibles, calidad y precio por lote.'
+      },
+      boutique: {
+        label: 'Boutique',
+        categorias: ['Vestidos', 'Blusas', 'Pantalones', 'Calzado', 'Bolsos', 'Joyería'],
+        unidades: ['Prenda', 'Conjunto', 'Par', 'Caja', 'Pieza'],
+        proveedores: ['Moda & Tendencias', 'Boutique Mayorista', 'Accesorios Glamour'],
+        notaPedido: 'Solicito disponibilidad de tallas, colores y precios para reposición de boutique.'
+      },
+      abarroteria: {
+        label: 'Abarrotería',
+        categorias: ['Granos Básicos', 'Bebidas', 'Lácteos', 'Limpieza', 'Botanas', 'Enlatados'],
+        unidades: ['Libra', 'Litro', 'Caja', 'Paquete', 'Granel', 'Pieza'],
+        proveedores: ['Abarrotera Mayorista', 'Bebidas y Refrescos GT', 'Distribuidora Consumo'],
+        notaPedido: 'Por favor confirmar existencia y precios de abarrotes para entrega en mostrador.'
+      },
+      celulares: {
+        label: 'Venta de celulares',
+        categorias: ['Equipos', 'Pantallas', 'Cargadores', 'Fundas', 'Audífonos', 'Cables y Chips'],
+        unidades: ['Equipo', 'Pieza', 'Kit', 'Caja', 'Par'],
+        proveedores: ['Mayorista Móvil GT', 'Repuestos Celulares', 'Accesorios Tech'],
+        notaPedido: 'Favor confirmar modelos, repuestos y precios de mayoreo para tienda de celulares.'
+      }
+    };
+
+    function getRubroConfig(tipo) {
+      return RUBROS_CONFIG[tipo] || RUBROS_CONFIG.tienda;
+    }
+
+    function aplicarAdaptacionRubroUI() {
+      const cfg = getRubroConfig(ajustes.tipoNegocio);
+      const badge = document.getElementById('headerRubroBadge');
+      if (badge) badge.textContent = cfg.label;
+
+      const invCat = document.getElementById('invCategoriaFilter');
+      if (invCat) {
+        const prev = invCat.value;
+        const cats = Array.from(new Set([...cfg.categorias, ...productos.map(p => p.categoria).filter(Boolean)]));
+        invCat.innerHTML = '<option value="">Todas las categorías</option>' +
+          cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        invCat.value = cats.includes(prev) ? prev : '';
+      }
+
+      const prodCat = document.getElementById('prodCategoria');
+      if (prodCat) {
+        const prev = prodCat.value;
+        const cats = Array.from(new Set([...cfg.categorias, prev].filter(Boolean)));
+        prodCat.innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        if (prev && cats.includes(prev)) prodCat.value = prev;
+      }
+
+      const prodUni = document.getElementById('prodUnidad');
+      if (prodUni) {
+        const prev = prodUni.value;
+        const unis = Array.from(new Set([...cfg.unidades, prev].filter(Boolean)));
+        prodUni.innerHTML = unis.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('');
+        if (prev && unis.includes(prev)) prodUni.value = prev;
+      }
+    }
+
+    function previsualizarRubroEnAjustes() {
+      const sel = document.getElementById('cfgTipoNegocio');
+      const box = document.getElementById('cfgRubroPreview');
+      if (!sel || !box) return;
+      const cfg = getRubroConfig(sel.value);
+      box.innerHTML = `
+        <div><strong>Categorías:</strong> ${escapeHtml(cfg.categorias.join(', '))}</div>
+        <div><strong>Unidades:</strong> ${escapeHtml(cfg.unidades.join(', '))}</div>
+        <div><strong>Proveedores base:</strong> ${escapeHtml(cfg.proveedores.join(', '))}</div>
+      `;
+    }
+
     const AJUSTES_INICIALES = {
+      tipoNegocio: 'tienda',
       nombreNegocio: 'TIENDA POS PRO',
       telefono: '',
       moneda: 'Q',
       direccion: '',
       umbralStock: 5,
       ivaPct: 12,
-      notaPedido: 'Por favor confirmar disponibilidad y precios para reposición.'
+      notaPedido: RUBROS_CONFIG.tienda.notaPedido
     };
 
     const USUARIOS_INICIALES = [
@@ -2328,7 +2422,7 @@
 
     function cargarEstado() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v13') || localStorage.getItem('tienda_pos_pro_state_v12');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v14') || localStorage.getItem('tienda_pos_pro_state_v13') || localStorage.getItem('tienda_pos_pro_state_v12');
         if (raw) {
           const data = JSON.parse(raw);
           productos = Array.isArray(data.productos) ? data.productos : PRODUCTOS_INICIALES.map(p => ({ ...p }));
@@ -2597,12 +2691,16 @@
     }
 
     function descargarPlantillaInventarioExcel() {
-      const htmlPlantilla = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body><table><thead><tr><th>Código / SKU</th><th>Producto</th><th>Categoría</th><th>Proveedor</th><th>Unidad</th><th>Stock</th><th>Costo</th><th>Venta</th><th>Incluye IVA</th></tr></thead><tbody><tr><td>SKU-2001</td><td>Ejemplo Producto 1</td><td>General</td><td>Distribuidora Central</td><td>Pieza</td><td>10</td><td>20.00</td><td>35.00</td><td>Sí</td></tr></tbody></table></body></html>`;
+      const cfg = getRubroConfig(ajustes.tipoNegocio);
+      const catEjemplo = cfg.categorias[0] || 'General';
+      const uniEjemplo = cfg.unidades[0] || 'Pieza';
+      const provEjemplo = cfg.proveedores[0] || 'Distribuidora Central';
+      const htmlPlantilla = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body><table><thead><tr><th>Código / SKU</th><th>Producto</th><th>Categoría</th><th>Proveedor</th><th>Unidad</th><th>Stock</th><th>Costo</th><th>Venta</th><th>Incluye IVA</th></tr></thead><tbody><tr><td>SKU-2001</td><td>Ejemplo Producto 1</td><td>${escapeHtml(catEjemplo)}</td><td>${escapeHtml(provEjemplo)}</td><td>${escapeHtml(uniEjemplo)}</td><td>10</td><td>20.00</td><td>35.00</td><td>Sí</td></tr></tbody></table></body></html>`;
       const blob = new Blob(['\uFEFF' + htmlPlantilla], { type: 'application/vnd.ms-excel;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'plantilla-inventario-tienda-pos-pro.xls';
+      a.download = `plantilla-inventario-${ajustes.tipoNegocio || 'tienda'}.xls`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -2725,6 +2823,8 @@
     }
 
     function sincronizarCatalogos() {
+      aplicarAdaptacionRubroUI();
+
       const nombresConocidos = new Set(proveedores.map(p => p.nombre.trim()).filter(Boolean));
       productos.forEach(p => {
         const nom = (p.proveedor || '').trim();
@@ -2811,6 +2911,7 @@
       document.querySelectorAll('.module-screen').forEach(s => s.classList.remove('active'));
       document.getElementById('mod-' + mod).classList.add('active');
       if (mod !== 'caja') ocultarTicketFlotante();
+      if (mod === 'ajustes') cargarFormularioAjustes();
       actualizarVistas();
     }
 
@@ -2823,7 +2924,7 @@
 
     function formatStock(stock, unidad) {
       const n = Number(stock) || 0;
-      const qtyStr = (unidad === 'Granel' || unidad === 'Libra' || unidad === 'Litro') ? n.toFixed(2).replace(/\.00$/, '') : String(n);
+      const qtyStr = (unidad === 'Granel' || unidad === 'Libra' || unidad === 'Litro' || unidad === 'Metro') ? n.toFixed(2).replace(/\.00$/, '') : String(n);
       return `${qtyStr} ${unidad || 'Pieza'}`;
     }
 
@@ -3301,26 +3402,57 @@
     }
 
     function cargarFormularioAjustes() {
+      const tipo = ajustes.tipoNegocio || 'tienda';
+      document.getElementById('cfgTipoNegocio').value = tipo;
       document.getElementById('cfgNombreNegocio').value = ajustes.nombreNegocio || 'TIENDA POS PRO';
       document.getElementById('cfgTelefono').value = ajustes.telefono || '';
       document.getElementById('cfgMoneda').value = ajustes.moneda || 'Q';
       document.getElementById('cfgDireccion').value = ajustes.direccion || '';
       document.getElementById('cfgUmbralStock').value = ajustes.umbralStock ?? 5;
       document.getElementById('cfgIvaPct').value = ajustes.ivaPct ?? 12;
-      document.getElementById('cfgNotaPedido').value = ajustes.notaPedido || AJUSTES_INICIALES.notaPedido;
+      document.getElementById('cfgNotaPedido').value = ajustes.notaPedido || getRubroConfig(tipo).notaPedido;
+      previsualizarRubroEnAjustes();
     }
+
     function guardarAjustesDesdeForm() {
       if (!esAdministrador()) return;
+      const tipoAnterior = ajustes.tipoNegocio || 'tienda';
+      const tipoNuevo = document.getElementById('cfgTipoNegocio').value || 'tienda';
+      const cfgNuevo = getRubroConfig(tipoNuevo);
+      const notaIngresada = document.getElementById('cfgNotaPedido').value.trim();
+      const notaAnteriorDef = getRubroConfig(tipoAnterior).notaPedido;
+
       ajustes = {
+        tipoNegocio: tipoNuevo,
         nombreNegocio: document.getElementById('cfgNombreNegocio').value.trim() || 'TIENDA POS PRO',
         telefono: document.getElementById('cfgTelefono').value.trim(),
         moneda: (document.getElementById('cfgMoneda').value || 'Q').trim() || 'Q',
         direccion: document.getElementById('cfgDireccion').value.trim(),
         umbralStock: Math.max(0, parseInt(document.getElementById('cfgUmbralStock').value, 10) || 0),
         ivaPct: Math.max(0, parseFloat(document.getElementById('cfgIvaPct').value) || 0),
-        notaPedido: document.getElementById('cfgNotaPedido').value.trim() || AJUSTES_INICIALES.notaPedido
+        notaPedido: (!notaIngresada || (tipoNuevo !== tipoAnterior && notaIngresada === notaAnteriorDef))
+          ? cfgNuevo.notaPedido
+          : notaIngresada
       };
-      guardarEstado(); actualizarVistas(); alert('Ajustes guardados.');
+
+      if (tipoNuevo !== tipoAnterior) {
+        cfgNuevo.proveedores.forEach((nomProv, idx) => {
+          if (!proveedores.some(p => p.nombre.toLowerCase() === nomProv.toLowerCase())) {
+            proveedores.push({
+              id: `prov-rubro-${tipoNuevo}-${idx}-${Date.now()}`,
+              nombre: nomProv,
+              contacto: '',
+              telefono: '',
+              notas: `Proveedor sugerido para ${cfgNuevo.label}`
+            });
+          }
+        });
+        document.getElementById('cfgNotaPedido').value = ajustes.notaPedido;
+      }
+
+      guardarEstado();
+      actualizarVistas();
+      alert(`Ajustes guardados. App adaptada a: ${cfgNuevo.label}.`);
     }
 
     function exportarRespaldoJSON() {
@@ -3450,7 +3582,8 @@
       });
       if (lista.length === 0) { document.getElementById('waMensajePreview').value = 'No hay productos para los filtros seleccionados.'; return; }
       const lineas = lista.map((p, idx) => `${idx + 1}. *${p.nombre}* (${p.codigo}) — ${Number(p.stock) <= 0 ? 'AGOTADO (0)' : `Quedan ${formatStock(p.stock, p.unidad)}`}`);
-      document.getElementById('waMensajePreview').value = `*${ajustes.nombreNegocio || 'TIENDA POS PRO'}*\nFecha: ${new Date().toLocaleDateString('es-GT')}\n${provSel ? `*Proveedor:* ${provSel}\n` : ''}\n${lineas.join('\n')}\n\n${ajustes.notaPedido || AJUSTES_INICIALES.notaPedido}`;
+      const notaDef = getRubroConfig(ajustes.tipoNegocio).notaPedido;
+      document.getElementById('waMensajePreview').value = `*${ajustes.nombreNegocio || 'TIENDA POS PRO'}*\nFecha: ${new Date().toLocaleDateString('es-GT')}\n${provSel ? `*Proveedor:* ${provSel}\n` : ''}\n${lineas.join('\n')}\n\n${ajustes.notaPedido || notaDef}`;
     }
     function copiarMensajeWhatsApp() {
       const texto = document.getElementById('waMensajePreview').value;
@@ -3529,14 +3662,15 @@
       if (!esAdministrador()) return alert('Solo el Administrador puede gestionar productos.');
       sincronizarCatalogos();
       document.getElementById('prodFotoFile').value = '';
+      const cfg = getRubroConfig(ajustes.tipoNegocio);
       if (codigoExistente) {
         const prod = productos.find(p => p.codigo === codigoExistente); if (!prod) return;
         document.getElementById('modalProductoTitulo').textContent = 'Editar Producto';
         document.getElementById('prodEditCodigoOriginal').value = prod.codigo;
         document.getElementById('prodCodigo').value = prod.codigo;
         document.getElementById('prodNombre').value = prod.nombre;
-        document.getElementById('prodCategoria').value = prod.categoria || 'General';
-        document.getElementById('prodUnidad').value = prod.unidad || 'Pieza';
+        document.getElementById('prodCategoria').value = prod.categoria || cfg.categorias[0] || 'General';
+        document.getElementById('prodUnidad').value = prod.unidad || cfg.unidades[0] || 'Pieza';
         document.getElementById('prodProveedor').value = prod.proveedor || '';
         document.getElementById('prodProveedorSelect').value = prod.proveedor || '';
         document.getElementById('prodCosto').value = Number(prod.costo || 0).toFixed(2);
@@ -3552,8 +3686,8 @@
         document.getElementById('prodEditCodigoOriginal').value = '';
         document.getElementById('prodCodigo').value = generarSiguienteCodigo();
         document.getElementById('prodNombre').value = '';
-        document.getElementById('prodCategoria').value = 'Tecnología';
-        document.getElementById('prodUnidad').value = 'Pieza';
+        document.getElementById('prodCategoria').value = cfg.categorias[0] || 'General';
+        document.getElementById('prodUnidad').value = cfg.unidades[0] || 'Pieza';
         document.getElementById('prodProveedor').value = '';
         document.getElementById('prodProveedorSelect').value = '';
         document.getElementById('prodCosto').value = '0.00';
