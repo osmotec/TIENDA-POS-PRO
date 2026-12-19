@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>TIENDA POS PRO</title>
+  <title>OSMOPOS PRO</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
@@ -777,7 +777,7 @@
   <div class="app-shell">
     <header class="top-bar">
       <div class="brand">
-        <span id="headerBrandTitle">TIENDA POS PRO</span>
+        <span id="headerBrandTitle">OSMOPOS PRO</span>
         <span class="brand-badge">POS</span>
         <span id="headerRubroBadge" class="rubro-pill">Tienda</span>
       </div>
@@ -1189,7 +1189,7 @@
               <div id="cfgRubroPreview" class="rubro-preview-box"></div>
               <div class="form-field">
                 <label for="cfgNombreNegocio">Nombre comercial</label>
-                <input type="text" id="cfgNombreNegocio" placeholder="TIENDA POS PRO" />
+                <input type="text" id="cfgNombreNegocio" placeholder="OSMOPOS PRO" />
               </div>
               <div class="form-grid-2">
                 <div class="form-field">
@@ -1261,7 +1261,7 @@
     </div>
 
     <footer class="status-bar">
-      <div><span class="status-dot"></span><span id="statusBarBrand">TIENDA POS PRO</span> • Listo para operar (F2: Buscar | F9: Cobrar)</div>
+      <div><span class="status-dot"></span><span id="statusBarBrand">OSMOPOS PRO</span> • Listo para operar (F2: Buscar | F9: Cobrar)</div>
       <div id="clockDisplay"></div>
     </footer>
   </div>
@@ -1349,7 +1349,7 @@
     </div>
   </div>
 
-  <!-- MODAL INICIO DE SESIÓN (DIVIDIDO ESTILO REFERENCIA) -->
+  <!-- MODAL INICIO DE SESIÓN -->
   <div id="modalLogin" class="modal-backdrop open">
     <div class="login-stage">
       <div class="login-mascot-panel">
@@ -1381,7 +1381,7 @@
           <div class="modal-body">
             <div class="login-head">
               <div class="login-emblem">POS</div>
-              <div id="loginTitleText" class="login-title">TIENDA POS PRO</div>
+              <div id="loginTitleText" class="login-title">OSMOPOS PRO</div>
               <div class="login-subtitle">Acceso de caja y administración</div>
             </div>
 
@@ -1748,8 +1748,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'tienda_pos_pro_state_v16';
-    const TICKET_POS_KEY = 'tienda_pos_pro_ticket_pos_v1';
+    const STORAGE_KEY = 'osmopos_pro_state_v17';
+    const TICKET_POS_KEY = 'osmopos_pro_ticket_pos_v1';
     const ITEMS_POR_PAGINA = 60;
 
     if ('serviceWorker' in navigator) {
@@ -1825,6 +1825,19 @@
       return tipo === 'tienda' || tipo === 'abarroteria';
     }
 
+    function normalizarFechaISO(valor) {
+      const s = String(valor || '').trim();
+      if (!s) return '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m) {
+        const d = m[1].padStart(2, '0');
+        const mes = m[2].padStart(2, '0');
+        return `${m[3]}-${mes}-${d}`;
+      }
+      return '';
+    }
+
     function sincronizarVisibilidadLoteVencimiento() {
       const activo = usaLoteYVencimiento(ajustes.tipoNegocio);
       const grid = document.getElementById('prodLoteVencimientoGrid');
@@ -1836,7 +1849,7 @@
     function renderCeldaLoteVencimiento(prod) {
       if (!usaLoteYVencimiento(ajustes.tipoNegocio)) return '';
       const lote = String(prod.lote || '').trim();
-      const venc = String(prod.fechaVencimiento || '').trim();
+      const venc = normalizarFechaISO(prod.fechaVencimiento);
       if (!lote && !venc) return `<td><span class="vence-meta" style="color:#94a3b8;">—</span></td>`;
 
       let badge = '';
@@ -1904,7 +1917,7 @@
 
     const AJUSTES_INICIALES = {
       tipoNegocio: 'tienda',
-      nombreNegocio: 'TIENDA POS PRO',
+      nombreNegocio: 'OSMOPOS PRO',
       telefono: '',
       moneda: 'Q',
       direccion: '',
@@ -1948,6 +1961,10 @@
     let ingresosHoy = 0;
     let paginaCaja = 1;
     let paginaInv = 1;
+
+    function getOperadorActual() {
+      return usuarios.find(u => u.id === operadorActivoId) || null;
+    }
 
     /* PERÍODO ACTIVO EN REPORTES */
     let periodoReporte = 'dia';
@@ -2118,7 +2135,8 @@
     }
 
     function parseFechaLocal(isoStr) {
-      const parts = String(isoStr || '').split('-').map(Number);
+      const norm = normalizarFechaISO(isoStr) || String(isoStr || '');
+      const parts = norm.split('-').map(Number);
       if (parts.length === 3 && !parts.some(isNaN)) {
         return new Date(parts[0], parts[1] - 1, parts[2]);
       }
@@ -2431,8 +2449,9 @@
       }
 
       title.textContent = prod.nombre;
-      const loteTxt = (usaLoteYVencimiento() && (prod.lote || prod.fechaVencimiento))
-        ? ` • Lote: ${prod.lote || '—'}${prod.fechaVencimiento ? ` / Vence: ${prod.fechaVencimiento}` : ''}`
+      const vencNorm = normalizarFechaISO(prod.fechaVencimiento);
+      const loteTxt = (usaLoteYVencimiento() && (prod.lote || vencNorm))
+        ? ` • Lote: ${prod.lote || '—'}${vencNorm ? ` / Vence: ${vencNorm}` : ''}`
         : '';
       sub.textContent = `${prod.codigo} • ${prod.categoria || 'General'}${prod.proveedor ? ' • ' + prod.proveedor : ''}${loteTxt}`;
       stockEl.textContent = `Stock: ${formatStock(prod.stock, prod.unidad)}`;
@@ -2475,11 +2494,17 @@
 
     function cargarEstado() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tienda_pos_pro_state_v15') || localStorage.getItem('tienda_pos_pro_state_v14') || localStorage.getItem('tienda_pos_pro_state_v13') || localStorage.getItem('tienda_pos_pro_state_v12');
+        const raw =
+          localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('tienda_pos_pro_state_v16') ||
+          localStorage.getItem('tienda_pos_pro_state_v15') ||
+          localStorage.getItem('tienda_pos_pro_state_v14') ||
+          localStorage.getItem('tienda_pos_pro_state_v13') ||
+          localStorage.getItem('tienda_pos_pro_state_v12');
         if (raw) {
           const data = JSON.parse(raw);
           productos = Array.isArray(data.productos)
-            ? data.productos.map(p => ({ ...p, lote: p.lote || '', fechaVencimiento: p.fechaVencimiento || '' }))
+            ? data.productos.map(p => ({ ...p, lote: p.lote || '', fechaVencimiento: normalizarFechaISO(p.fechaVencimiento) || (p.fechaVencimiento || '') }))
             : PRODUCTOS_INICIALES.map(p => ({ ...p }));
           proveedores = Array.isArray(data.proveedores) && data.proveedores.length > 0 ? data.proveedores : PROVEEDORES_INICIALES.map(p => ({ ...p }));
           clientes = Array.isArray(data.clientes) && data.clientes.length > 0 ? data.clientes : CLIENTES_INICIALES.map(c => ({ ...c }));
@@ -2489,8 +2514,7 @@
           historialVentas = Array.isArray(data.historialVentas) ? data.historialVentas : [];
           operadorActivoId = data.operadorActivoId || usuarios[0].id;
           ajustes = { ...AJUSTES_INICIALES, ...(data.ajustes || {}) };
-          ventasHoy = Number(data.ventasHoy) || 0;
-          ingresosHoy = Number(data.ingresosHoy) || 0;
+          recalcularTotalesDia(obtenerFechaLocalISO());
           sincronizarCatalogos();
           cargarFormularioAjustes();
           return;
@@ -2505,6 +2529,8 @@
       historialVentas = [];
       operadorActivoId = usuarios[0].id;
       ajustes = { ...AJUSTES_INICIALES };
+      ventasHoy = 0;
+      ingresosHoy = 0;
       sincronizarCatalogos();
       cargarFormularioAjustes();
     }
@@ -2583,7 +2609,7 @@
     function abrirModalLogin() {
       ocultarVistaPreviaProducto();
       document.getElementById('loginErrorBox').classList.remove('show');
-      document.getElementById('loginTitleText').textContent = (ajustes.nombreNegocio || 'TIENDA POS PRO').trim();
+      document.getElementById('loginTitleText').textContent = (ajustes.nombreNegocio || 'OSMOPOS PRO').trim();
       const op = getOperadorActual();
       const rol = op ? normalizarRol(op.rol) : 'Administrador';
       document.getElementById('loginRolDeseado').value = rol;
@@ -2730,14 +2756,14 @@
       const lista = obtenerProductosInventarioFiltrados();
       if (lista.length === 0) return alert('No hay productos en el inventario para exportar con los filtros actuales.');
       const sim = (ajustes.moneda || 'Q').trim();
-      const negocio = escapeHtml(ajustes.nombreNegocio || 'TIENDA POS PRO');
+      const negocio = escapeHtml(ajustes.nombreNegocio || 'OSMOPOS PRO');
       const fechaStr = new Date().toLocaleString('es-GT');
       const incluirLote = usaLoteYVencimiento();
       const headersExtra = incluirLote ? '<th>Lote</th><th>Vencimiento</th>' : '';
       const filas = lista.map(p => {
         const costo = Number(p.costo || 0), precio = Number(p.precio || 0), stock = Number(p.stock || 0);
         const margen = calcularMargenPct(costo, precio);
-        const celdasExtra = incluirLote ? `<td>${escapeHtml(p.lote || '')}</td><td>${escapeHtml(p.fechaVencimiento || '')}</td>` : '';
+        const celdasExtra = incluirLote ? `<td>${escapeHtml(p.lote || '')}</td><td>${escapeHtml(normalizarFechaISO(p.fechaVencimiento) || p.fechaVencimiento || '')}</td>` : '';
         return `<tr><td>${escapeHtml(p.codigo)}</td><td>${escapeHtml(p.nombre)}</td><td>${escapeHtml(p.categoria || 'General')}</td><td>${escapeHtml(p.proveedor || 'Sin proveedor')}</td>${celdasExtra}<td>${escapeHtml(p.unidad || 'Pieza')}</td><td>${stock}</td><td>${sim} ${costo.toFixed(2)}</td><td>${sim} ${precio.toFixed(2)}</td><td>${p.incluyeIva !== false ? 'Sí' : 'No'}</td><td>${margen.toFixed(1)}%</td><td>${sim} ${(stock * costo).toFixed(2)}</td><td>${sim} ${(stock * precio).toFixed(2)}</td></tr>`;
       }).join('');
       const htmlExcel = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body><h3>${negocio} — Inventario (${escapeHtml(fechaStr)})</h3><table border="1"><thead><tr><th>Código / SKU</th><th>Producto</th><th>Categoría</th><th>Proveedor</th>${headersExtra}<th>Unidad</th><th>Stock</th><th>Costo</th><th>Venta</th><th>Incluye IVA</th><th>Margen (%)</th><th>Valor Costo</th><th>Valor Venta</th></tr></thead><tbody>${filas}</tbody></table></body></html>`;
@@ -2745,7 +2771,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `inventario-tienda-pos-pro-${new Date().toISOString().slice(0, 10)}.xls`;
+      a.download = `inventario-osmopos-pro-${new Date().toISOString().slice(0, 10)}.xls`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -2841,7 +2867,7 @@
           categoria: String(f[colCategoria] || '').trim() || 'General',
           proveedor: String(f[colProveedor] || '').trim() || 'Distribuidora Central',
           lote: colLote >= 0 ? String(f[colLote] || '').trim() : '',
-          fechaVencimiento: colVenc >= 0 ? String(f[colVenc] || '').trim() : '',
+          fechaVencimiento: colVenc >= 0 ? normalizarFechaISO(f[colVenc]) : '',
           unidad: String(f[colUnidad] || '').trim() || 'Pieza',
           stock: Math.max(0, limpiarNumeroExcel(f[colStock])),
           costo: Math.max(0, limpiarNumeroExcel(f[colCosto])),
@@ -2957,7 +2983,7 @@
         document.getElementById('ticketVendedorLabel').textContent = 'Sin sesión';
       }
 
-      const brandName = (ajustes.nombreNegocio || 'TIENDA POS PRO').trim() || 'TIENDA POS PRO';
+      const brandName = (ajustes.nombreNegocio || 'OSMOPOS PRO').trim() || 'OSMOPOS PRO';
       document.title = brandName;
       document.getElementById('headerBrandTitle').textContent = brandName;
       document.getElementById('statusBarBrand').textContent = brandName;
@@ -3378,7 +3404,7 @@
       paper.classList.remove('formato-carta');
       paper.innerHTML = `
         <div class="ticket-print-head">
-          <strong>${escapeHtml(ajustes.nombreNegocio || 'TIENDA POS PRO')}</strong><br>
+          <strong>${escapeHtml(ajustes.nombreNegocio || 'OSMOPOS PRO')}</strong><br>
           ${ajustes.direccion ? `<div>${escapeHtml(ajustes.direccion)}</div>` : ''}
           ${ajustes.telefono ? `<div>Tel: ${escapeHtml(ajustes.telefono)}</div>` : ''}
           <div>COMPROBANTE • Folio: <strong>${escapeHtml(v.folio || v.id)}</strong></div>
@@ -3482,7 +3508,7 @@
     function cargarFormularioAjustes() {
       const tipo = ajustes.tipoNegocio || 'tienda';
       document.getElementById('cfgTipoNegocio').value = tipo;
-      document.getElementById('cfgNombreNegocio').value = ajustes.nombreNegocio || 'TIENDA POS PRO';
+      document.getElementById('cfgNombreNegocio').value = ajustes.nombreNegocio || 'OSMOPOS PRO';
       document.getElementById('cfgTelefono').value = ajustes.telefono || '';
       document.getElementById('cfgMoneda').value = ajustes.moneda || 'Q';
       document.getElementById('cfgDireccion').value = ajustes.direccion || '';
@@ -3502,7 +3528,7 @@
 
       ajustes = {
         tipoNegocio: tipoNuevo,
-        nombreNegocio: document.getElementById('cfgNombreNegocio').value.trim() || 'TIENDA POS PRO',
+        nombreNegocio: document.getElementById('cfgNombreNegocio').value.trim() || 'OSMOPOS PRO',
         telefono: document.getElementById('cfgTelefono').value.trim(),
         moneda: (document.getElementById('cfgMoneda').value || 'Q').trim() || 'Q',
         direccion: document.getElementById('cfgDireccion').value.trim(),
@@ -3537,7 +3563,7 @@
       if (!esAdministrador()) return;
       const blob = new Blob([JSON.stringify({ productos, proveedores, clientes, usuarios, historialVentas, operadorActivoId, ajustes, ventasHoy, ingresosHoy, exportadoEn: new Date().toISOString() }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `respaldo-tienda-pos-pro-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
+      const a = document.createElement('a'); a.href = url; a.download = `respaldo-osmopos-pro-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
     }
     function importarRespaldoJSON(event) {
       if (!esAdministrador()) return;
@@ -3547,14 +3573,14 @@
         try {
           const data = JSON.parse(e.target.result);
           if (!Array.isArray(data.productos)) return alert('Respaldo no válido.');
-          productos = data.productos.map(p => ({ ...p, lote: p.lote || '', fechaVencimiento: p.fechaVencimiento || '' }));
+          productos = data.productos.map(p => ({ ...p, lote: p.lote || '', fechaVencimiento: normalizarFechaISO(p.fechaVencimiento) || (p.fechaVencimiento || '') }));
           if (Array.isArray(data.proveedores)) proveedores = data.proveedores;
           if (Array.isArray(data.clientes)) clientes = data.clientes;
           if (Array.isArray(data.usuarios) && data.usuarios.length > 0) usuarios = data.usuarios.map(u => ({ ...u, rol: normalizarRol(u.rol) }));
           if (Array.isArray(data.historialVentas)) historialVentas = data.historialVentas;
           if (data.operadorActivoId) operadorActivoId = data.operadorActivoId;
           if (data.ajustes) ajustes = { ...AJUSTES_INICIALES, ...data.ajustes };
-          ventasHoy = Number(data.ventasHoy) || 0; ingresosHoy = Number(data.ingresosHoy) || 0;
+          recalcularTotalesDia(obtenerFechaLocalISO());
           paginaCaja = 1; paginaInv = 1;
           guardarEstado(); cargarFormularioAjustes(); actualizarVistas(); alert('Respaldo importado.');
         } catch (err) { alert('Error al leer el JSON.'); }
@@ -3661,7 +3687,7 @@
       if (lista.length === 0) { document.getElementById('waMensajePreview').value = 'No hay productos para los filtros seleccionados.'; return; }
       const lineas = lista.map((p, idx) => `${idx + 1}. *${p.nombre}* (${p.codigo}) — ${Number(p.stock) <= 0 ? 'AGOTADO (0)' : `Quedan ${formatStock(p.stock, p.unidad)}`}`);
       const notaDef = getRubroConfig(ajustes.tipoNegocio).notaPedido;
-      document.getElementById('waMensajePreview').value = `*${ajustes.nombreNegocio || 'TIENDA POS PRO'}*\nFecha: ${new Date().toLocaleDateString('es-GT')}\n${provSel ? `*Proveedor:* ${provSel}\n` : ''}\n${lineas.join('\n')}\n\n${ajustes.notaPedido || notaDef}`;
+      document.getElementById('waMensajePreview').value = `*${ajustes.nombreNegocio || 'OSMOPOS PRO'}*\nFecha: ${new Date().toLocaleDateString('es-GT')}\n${provSel ? `*Proveedor:* ${provSel}\n` : ''}\n${lineas.join('\n')}\n\n${ajustes.notaPedido || notaDef}`;
     }
     function copiarMensajeWhatsApp() {
       const texto = document.getElementById('waMensajePreview').value;
@@ -3750,7 +3776,7 @@
         document.getElementById('prodCategoria').value = prod.categoria || cfg.categorias[0] || 'General';
         document.getElementById('prodUnidad').value = prod.unidad || cfg.unidades[0] || 'Pieza';
         document.getElementById('prodLote').value = prod.lote || '';
-        document.getElementById('prodVencimiento').value = prod.fechaVencimiento || '';
+        document.getElementById('prodVencimiento').value = normalizarFechaISO(prod.fechaVencimiento);
         document.getElementById('prodProveedor').value = prod.proveedor || '';
         document.getElementById('prodProveedorSelect').value = prod.proveedor || '';
         document.getElementById('prodCosto').value = Number(prod.costo || 0).toFixed(2);
@@ -3801,7 +3827,7 @@
       const incluyeLote = usaLoteYVencimiento(ajustes.tipoNegocio);
       const anterior = origCodigo ? productos.find(p => p.codigo === origCodigo) : null;
       const lote = incluyeLote ? document.getElementById('prodLote').value.trim() : (anterior?.lote || '');
-      const fechaVencimiento = incluyeLote ? document.getElementById('prodVencimiento').value.trim() : (anterior?.fechaVencimiento || '');
+      const fechaVencimiento = incluyeLote ? normalizarFechaISO(document.getElementById('prodVencimiento').value) : (anterior?.fechaVencimiento || '');
       const proveedor = (document.getElementById('prodProveedor').value || document.getElementById('prodProveedorSelect').value || '').trim() || 'Distribuidora Central';
       const costo = parseFloat(document.getElementById('prodCosto').value) || 0;
       const precio = parseFloat(document.getElementById('prodPrecio').value);
