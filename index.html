@@ -150,6 +150,9 @@
     .margin-neg { color: var(--danger); }
     .status-active { color: var(--success); font-weight: 700; }
     .status-inactive { color: var(--danger); font-weight: 700; }
+    .badge-estado { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-activa { background: #dcfce7; color: #15803d; }
+    .badge-anulada { background: #fee2e2; color: #b91c1c; }
 
     /* TICKET FLOTANTE */
     .btn-ticket-float-trigger {
@@ -284,6 +287,53 @@
     .login-error { display: none; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; text-align: center; }
     .login-error.show { display: block; }
 
+    /* IMPRESIÓN TICKET / CARTA */
+    .ticket-print-paper {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12px; color: #0f172a; line-height: 1.45;
+      background: #fff; border: 1px dashed #94a3b8; border-radius: 6px; padding: 12px;
+    }
+    .ticket-print-paper.formato-carta {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 100%; padding: 20px; border-style: solid;
+    }
+    .ticket-print-head { text-align: center; border-bottom: 1px dashed #94a3b8; padding-bottom: 8px; margin-bottom: 8px; }
+    .ticket-print-row { display: flex; justify-content: space-between; gap: 8px; margin: 3px 0; }
+    .ticket-print-total { border-top: 1px dashed #94a3b8; margin-top: 8px; padding-top: 8px; font-weight: 800; font-size: 14px; display: flex; justify-content: space-between; }
+    .ticket-anulada-watermark {
+      margin-top: 8px; text-align: center; color: #b91c1c; font-weight: 800;
+      border: 2px solid #b91c1c; padding: 4px; border-radius: 4px;
+    }
+    .print-choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+    .print-choice-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      padding: 14px 10px; border: 1px solid var(--border); border-radius: 8px;
+      background: #f8fafc; color: var(--text-main); cursor: pointer; font-weight: 700; font-size: 13px;
+    }
+    .print-choice-btn:hover { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
+    .print-choice-sub { font-size: 11px; font-weight: 500; color: var(--text-muted); }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #modalTicketImpresion, #modalTicketImpresion * { visibility: visible !important; }
+      #modalTicketImpresion {
+        position: fixed !important; inset: 0 !important; background: #fff !important;
+        padding: 0 !important; display: block !important;
+      }
+      #modalTicketImpresion .modal-header,
+      #modalTicketImpresion .modal-footer,
+      #modalFormatoImpresion { display: none !important; }
+      #modalTicketImpresion .modal-card { box-shadow: none !important; max-width: 100% !important; border: none !important; }
+
+      body.print-formato-ticket #modalTicketImpresion .ticket-print-paper {
+        width: 80mm; margin: 0 auto; font-size: 11px; border: none; padding: 0;
+      }
+      body.print-formato-carta #modalTicketImpresion .ticket-print-paper {
+        width: 100%; max-width: 760px; margin: 0 auto; font-size: 13px; border: none; padding: 12px;
+      }
+      @page { margin: 8mm; }
+    }
+
     /* LOGIN DIVIDIDO ESTILO REFERENCIA */
     #modalLogin.modal-backdrop {
       background:
@@ -292,53 +342,30 @@
       padding: 20px;
     }
     .login-stage {
-      width: 100%;
-      max-width: 900px;
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      align-items: center;
-      gap: 28px;
+      width: 100%; max-width: 900px; display: grid;
+      grid-template-columns: 1.05fr 0.95fr; align-items: center; gap: 28px;
     }
     .login-mascot-panel {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 390px;
-      overflow: visible;
+      position: relative; display: flex; align-items: center; justify-content: center;
+      min-height: 390px; overflow: visible;
     }
     .login-mascot-halo {
-      position: relative;
-      width: 310px;
-      height: 310px;
-      border-radius: 999px;
+      position: relative; width: 310px; height: 310px; border-radius: 999px;
       background: linear-gradient(145deg, #fb923c, #ea580c);
-      box-shadow: 0 24px 60px rgba(234, 88, 12, 0.25);
-      z-index: 0;
+      box-shadow: 0 24px 60px rgba(234, 88, 12, 0.25); z-index: 0;
       animation: haloPulse 4.6s ease-in-out infinite;
     }
     .login-mascot-halo::before,
     .login-mascot-halo::after {
-      content: "";
-      position: absolute;
-      border-radius: 999px;
-      pointer-events: none;
-      will-change: transform, box-shadow, opacity;
+      content: ""; position: absolute; border-radius: 999px;
+      pointer-events: none; will-change: transform, box-shadow, opacity;
     }
     .login-mascot-halo::before {
-      top: -128px;
-      left: -128px;
-      width: 18px;
-      height: 18px;
-      background: #fb923c;
+      top: -128px; left: -128px; width: 18px; height: 18px; background: #fb923c;
       animation: trailMainFlow 3.4s ease-in-out infinite;
     }
     .login-mascot-halo::after {
-      top: -86px;
-      left: -54px;
-      width: 12px;
-      height: 12px;
-      background: #fdba74;
+      top: -86px; left: -54px; width: 12px; height: 12px; background: #fdba74;
       animation: trailAccentFlow 4.1s ease-in-out infinite;
     }
     @keyframes haloPulse {
@@ -347,16 +374,14 @@
     }
     @keyframes trailMainFlow {
       0%, 100% {
-        transform: translate(0, 0);
-        opacity: 0.92;
+        transform: translate(0, 0); opacity: 0.92;
         box-shadow:
           28px 24px 0 3px rgba(251, 146, 60, 0.78),
           62px 54px 0 7px rgba(249, 115, 22, 0.84),
           102px 90px 0 12px rgba(234, 88, 12, 0.9);
       }
       50% {
-        transform: translate(11px, 9px);
-        opacity: 1;
+        transform: translate(11px, 9px); opacity: 1;
         box-shadow:
           32px 28px 0 4px rgba(251, 146, 60, 0.88),
           68px 59px 0 9px rgba(249, 115, 22, 0.94),
@@ -365,44 +390,34 @@
     }
     @keyframes trailAccentFlow {
       0%, 100% {
-        transform: translate(0, 0);
-        opacity: 0.82;
+        transform: translate(0, 0); opacity: 0.82;
         box-shadow:
           -38px 54px 0 2px rgba(251, 146, 60, 0.72),
           34px 88px 0 6px rgba(249, 115, 22, 0.82);
       }
       50% {
-        transform: translate(8px, 10px);
-        opacity: 1;
+        transform: translate(8px, 10px); opacity: 1;
         box-shadow:
           -34px 58px 0 3px rgba(251, 146, 60, 0.86),
           39px 93px 0 8px rgba(249, 115, 22, 0.95);
       }
     }
     .login-mascot-img {
-      position: absolute;
-      z-index: 1;
-      max-width: 100%;
-      max-height: 430px;
-      object-fit: contain;
-      filter: drop-shadow(0 18px 28px rgba(15, 23, 42, 0.22));
+      position: absolute; z-index: 1; max-width: 100%; max-height: 430px;
+      object-fit: contain; filter: drop-shadow(0 18px 28px rgba(15, 23, 42, 0.22));
     }
     .login-card {
-      max-width: 420px;
-      width: 100%;
-      justify-self: center;
+      max-width: 420px; width: 100%; justify-self: center;
       background: linear-gradient(180deg, #ffffff 0%, #fffaf5 100%);
-      border: 1px solid #fed7aa;
-      border-radius: 26px;
+      border: 1px solid #fed7aa; border-radius: 26px;
       box-shadow: 0 24px 54px rgba(15, 23, 42, 0.14);
-      color: var(--text-main);
-      overflow: hidden;
+      color: var(--text-main); overflow: hidden;
     }
     .login-card .modal-body { padding: 24px 26px 14px; gap: 12px; }
     .login-head { text-align: center; margin-bottom: 2px; }
     .login-emblem {
-      width: 48px; height: 36px; margin: 0 auto 8px;
-      border-radius: 12px; background: linear-gradient(135deg, #f97316, #ea580c);
+      width: 48px; height: 36px; margin: 0 auto 8px; border-radius: 12px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
       color: #fff; font-weight: 900; font-size: 12px;
       display: flex; align-items: center; justify-content: center; letter-spacing: 0.6px;
     }
@@ -444,8 +459,7 @@
     .pill-eye-btn:hover { color: #ea580c; background: #ffedd5; }
     .pill-eye-btn svg { width: 18px; height: 18px; overflow: visible; }
     .pill-eye-btn .eye-pupil {
-      transform-origin: 12px 12px;
-      transition: transform 0.22s ease;
+      transform-origin: 12px 12px; transition: transform 0.22s ease;
       animation: eyeLookAround 4.2s ease-in-out infinite;
     }
     .pill-eye-btn:hover .eye-pupil { animation: none; transform: translate(2.2px, -0.6px); }
@@ -492,7 +506,7 @@
       .nav-item { width: auto; white-space: nowrap; padding: 7px 10px; font-size: 12px; }
       .kpi-row { grid-template-columns: 1fr; }
       .settings-grid { grid-template-columns: 1fr; }
-      .form-grid-2, .input-with-btn { grid-template-columns: 1fr; }
+      .form-grid-2, .input-with-btn, .print-choice-grid { grid-template-columns: 1fr; }
       .operator-pill { display: none; }
       .floating-ticket.maximized { left: 10px; right: 10px; top: 96px; bottom: 32px; }
     }
@@ -502,16 +516,14 @@
       .login-mascot-halo { width: 150px; height: 150px; }
       @keyframes trailMainFlow {
         0%, 100% {
-          transform: translate(0, 0);
-          opacity: 0.92;
+          transform: translate(0, 0); opacity: 0.92;
           box-shadow:
             15px 13px 0 2px rgba(251, 146, 60, 0.78),
             33px 29px 0 4px rgba(249, 115, 22, 0.84),
             54px 48px 0 6px rgba(234, 88, 12, 0.9);
         }
         50% {
-          transform: translate(6px, 5px);
-          opacity: 1;
+          transform: translate(6px, 5px); opacity: 1;
           box-shadow:
             17px 15px 0 2.5px rgba(251, 146, 60, 0.88),
             36px 32px 0 5px rgba(249, 115, 22, 0.94),
@@ -520,15 +532,13 @@
       }
       @keyframes trailAccentFlow {
         0%, 100% {
-          transform: translate(0, 0);
-          opacity: 0.82;
+          transform: translate(0, 0); opacity: 0.82;
           box-shadow:
             -20px 28px 0 1px rgba(251, 146, 60, 0.72),
             18px 46px 0 3px rgba(249, 115, 22, 0.82);
         }
         50% {
-          transform: translate(4px, 5px);
-          opacity: 1;
+          transform: translate(4px, 5px); opacity: 1;
           box-shadow:
             -18px 30px 0 1.5px rgba(251, 146, 60, 0.86),
             21px 49px 0 4px rgba(249, 115, 22, 0.95);
@@ -645,9 +655,7 @@
               </label>
             </div>
             <div class="action-group">
-              <button class="btn-excel" onclick="exportarInventarioExcel()">
-                <span>Exportar a Excel</span>
-              </button>
+              <button class="btn-excel" onclick="exportarInventarioExcel()"><span>Exportar a Excel</span></button>
               <button class="btn-whatsapp" onclick="abrirModalWhatsAppAgotados()">
                 <span>Enviar Agotados WhatsApp (<span id="countAgotadosBtn">0</span>)</span>
               </button>
@@ -804,37 +812,47 @@
         <!-- MÓDULO 5: REPORTES -->
         <section id="mod-reportes" class="module-screen">
           <div class="toolbar">
-            <strong>Resumen de Caja y Registro de Ventas</strong>
+            <div class="toolbar-left">
+              <strong>Ventas Diarias y Registro</strong>
+              <input type="date" id="reporteFechaDia" class="input-desktop" onchange="actualizarVistas()" />
+              <button type="button" class="btn-secondary" onclick="irHoyReportes()">Hoy</button>
+              <select id="reporteEstadoFilter" class="select-desktop" onchange="actualizarVistas()">
+                <option value="todas">Todas</option>
+                <option value="Activa">Solo válidas</option>
+                <option value="Anulada">Solo anuladas</option>
+              </select>
+            </div>
           </div>
           <div class="kpi-row">
             <div class="kpi-card">
-              <div class="kpi-label">Ventas Realizadas</div>
+              <div class="kpi-label">Ventas Válidas (Día)</div>
               <div class="kpi-value" id="kpiVentasCount">0</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Total Ingresos Hoy</div>
+              <div class="kpi-label">Total Ingresos (Día)</div>
               <div class="kpi-value" id="kpiTotalIngresos">Q 0.00</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Productos en Catálogo</div>
+              <div class="kpi-label">Anuladas (Día) / Catálogo</div>
               <div class="kpi-value" id="kpiProductos">0</div>
             </div>
           </div>
           <div class="panel-box" style="flex:1;">
             <div class="panel-header">
-              <span>Historial de Ventas por Usuario</span>
+              <span>Historial de Ventas del Día</span>
               <span id="countHistorialVentas">0 registros</span>
             </div>
             <div class="scroll-area">
               <table>
                 <thead>
                   <tr>
-                    <th>Hora</th>
+                    <th>Folio / Hora</th>
                     <th>Usuario / Vendedor</th>
-                    <th>Rol</th>
                     <th>Cliente</th>
                     <th>Artículos</th>
                     <th>Total</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
                   </tr>
                 </thead>
                 <tbody id="historialVentasBody"></tbody>
@@ -1391,6 +1409,49 @@
     </div>
   </div>
 
+  <!-- MODAL REIMPRESIÓN DE TICKET -->
+  <div id="modalTicketImpresion" class="modal-backdrop">
+    <div class="modal-card" style="max-width:380px;">
+      <div class="modal-header">
+        <span>Reimpresión de Ticket</span>
+        <button type="button" class="btn-top" onclick="cerrarModalTicketImpresion()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="ticketImpresionContenido" class="ticket-print-paper"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="cerrarModalTicketImpresion()">Cerrar</button>
+        <button type="button" class="btn-primary" onclick="abrirSelectorFormatoImpresion()">Imprimir Ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ELEGIR TICKET O CARTA -->
+  <div id="modalFormatoImpresion" class="modal-backdrop" style="z-index: 1100;">
+    <div class="modal-card" style="max-width: 360px;">
+      <div class="modal-header">
+        <span>¿Cómo deseas imprimir?</span>
+        <button type="button" class="btn-top" onclick="cerrarSelectorFormatoImpresion()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12.5px; color:#475569;">Elige el formato para este comprobante:</p>
+        <div class="print-choice-grid">
+          <button type="button" class="print-choice-btn" onclick="ejecutarImpresionFormato('ticket')">
+            <span>Imprimir Ticket</span>
+            <span class="print-choice-sub">Térmica 80mm / 58mm</span>
+          </button>
+          <button type="button" class="print-choice-btn" onclick="ejecutarImpresionFormato('carta')">
+            <span>Carta</span>
+            <span class="print-choice-sub">Hoja completa PDF / A4</span>
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="cerrarSelectorFormatoImpresion()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'tienda_pos_pro_state_v13';
     const TICKET_POS_KEY = 'tienda_pos_pro_ticket_pos_v1';
@@ -1461,6 +1522,41 @@
     let ingresosHoy = 0;
     let paginaCaja = 1;
     let paginaInv = 1;
+
+    function obtenerFechaLocalISO(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function asegurarFechaReporte() {
+      const inp = document.getElementById('reporteFechaDia');
+      if (!inp) return obtenerFechaLocalISO();
+      if (!inp.value) inp.value = obtenerFechaLocalISO();
+      return inp.value;
+    }
+
+    function irHoyReportes() {
+      const inp = document.getElementById('reporteFechaDia');
+      if (inp) inp.value = obtenerFechaLocalISO();
+      actualizarVistas();
+    }
+
+    function recalcularTotalesDia(fechaISO = obtenerFechaLocalISO()) {
+      const ventasDia = historialVentas.filter(v => (v.fechaISO || obtenerFechaLocalISO()) === fechaISO);
+      const activas = ventasDia.filter(v => (v.estado || 'Activa') !== 'Anulada');
+      if (fechaISO === obtenerFechaLocalISO()) {
+        ventasHoy = activas.length;
+        ingresosHoy = activas.reduce((acc, v) => acc + (Number(v.total) || 0), 0);
+      }
+      return {
+        totalDia: ventasDia.length,
+        activasCount: activas.length,
+        anuladasCount: ventasDia.length - activas.length,
+        ingresosDia: activas.reduce((acc, v) => acc + (Number(v.total) || 0), 0)
+      };
+    }
 
     /* TICKET FLOTANTE */
     function restaurarPosicionTicket() {
@@ -1588,13 +1684,9 @@
       const priceEl = document.getElementById('hoverPreviewPrice');
 
       if (prod.imagen) {
-        img.src = prod.imagen;
-        img.style.display = 'block';
-        noImg.style.display = 'none';
+        img.src = prod.imagen; img.style.display = 'block'; noImg.style.display = 'none';
       } else {
-        img.src = '';
-        img.style.display = 'none';
-        noImg.style.display = 'block';
+        img.src = ''; img.style.display = 'none'; noImg.style.display = 'block';
       }
 
       title.textContent = prod.nombre;
@@ -1614,13 +1706,10 @@
       const offset = 18;
       const cardW = card.offsetWidth || 250;
       const cardH = card.offsetHeight || 270;
-
       let left = event.clientX + offset;
       let top = event.clientY + offset;
-
       if (left + cardW > window.innerWidth - 10) left = Math.max(10, event.clientX - cardW - offset);
       if (top + cardH > window.innerHeight - 10) top = Math.max(10, event.clientY - cardH - 10);
-
       card.style.left = left + 'px';
       card.style.top = top + 'px';
     }
@@ -1688,7 +1777,7 @@
       }
     }
 
-    /* LOGIN VISUAL + OJO ANIMADO + VALIDACIÓN INTACTA */
+    /* LOGIN VISUAL + OJO ANIMADO */
     function renderLoginChips() {
       const rol = document.getElementById('loginRolDeseado').value;
       const usrActual = document.getElementById('loginUsuario').value.trim().toLowerCase();
@@ -2011,8 +2100,7 @@
               creados++;
             }
           });
-          guardarEstado();
-          actualizarVistas();
+          guardarEstado(); actualizarVistas();
           alert(`Importación completada: ${creados} nuevos y ${actualizados} actualizados.`);
         } catch (err) {
           alert('No se pudo leer el archivo. Usa CSV UTF-8 o la plantilla .xls.');
@@ -2091,9 +2179,7 @@
       const usr = usuarios.find(u => u.id === id && u.estado === 'Activo');
       if (!usr) return;
       operadorActivoId = usr.id;
-      guardarEstado();
-      sincronizarCatalogos();
-      actualizarVistas();
+      guardarEstado(); sincronizarCatalogos(); actualizarVistas();
     }
 
     function alCambiarSelectProveedor() {
@@ -2259,13 +2345,41 @@
       document.getElementById('countTicket').textContent = `${cantTotal} artículos`;
       document.getElementById('countTicketBadge').textContent = cantTotal;
       document.getElementById('totalVenta').textContent = fmtMoneda(total);
-      document.getElementById('kpiVentasCount').textContent = ventasHoy;
-      document.getElementById('kpiTotalIngresos').textContent = fmtMoneda(ingresosHoy);
-      document.getElementById('kpiProductos').textContent = productos.length;
-      document.getElementById('countHistorialVentas').textContent = `${historialVentas.length} registros`;
-      document.getElementById('historialVentasBody').innerHTML = historialVentas.slice().reverse().map(v => `<tr>
-        <td>${escapeHtml(v.hora)}</td><td><strong>${escapeHtml(v.vendedorNombre)}</strong> (@${escapeHtml(v.vendedorUsuario)})</td><td><span class="prov-pill">${escapeHtml(v.vendedorRol)}</span></td><td>${escapeHtml(v.clienteNombre)}</td><td>${v.articulos}</td><td><strong>${fmtMoneda(v.total)}</strong></td>
-      </tr>`).join('');
+
+      const fechaRep = asegurarFechaReporte();
+      const estadoRep = document.getElementById('reporteEstadoFilter')?.value || 'todas';
+      const resumenDia = recalcularTotalesDia(fechaRep);
+      const ventasFiltradas = historialVentas.filter(v => {
+        const fOk = (v.fechaISO || obtenerFechaLocalISO()) === fechaRep;
+        const est = v.estado || 'Activa';
+        const eOk = estadoRep === 'todas' || est === estadoRep;
+        return fOk && eOk;
+      });
+
+      document.getElementById('kpiVentasCount').textContent = resumenDia.activasCount;
+      document.getElementById('kpiTotalIngresos').textContent = fmtMoneda(resumenDia.ingresosDia);
+      document.getElementById('kpiProductos').textContent = `${resumenDia.anuladasCount} / ${productos.length}`;
+      document.getElementById('countHistorialVentas').textContent = `${ventasFiltradas.length} registros (${fechaRep})`;
+      document.getElementById('historialVentasBody').innerHTML = ventasFiltradas.slice().reverse().map(v => {
+        const est = v.estado || 'Activa';
+        const idJs = escapeJsStr(v.id);
+        const badge = est === 'Anulada'
+          ? `<span class="badge-estado badge-anulada" title="${escapeHtml(v.motivoAnulacion || '')}">Anulada</span>`
+          : `<span class="badge-estado badge-activa">Válida</span>`;
+        const btnAnular = est === 'Anulada' ? '' : `<button type="button" class="btn-mini btn-del" onclick="anularVenta('${idJs}')">Anular</button>`;
+        return `<tr>
+          <td><strong>${escapeHtml(v.folio || '—')}</strong> <span style="color:#64748b;">${escapeHtml(v.hora || '')}</span></td>
+          <td><strong>${escapeHtml(v.vendedorNombre)}</strong> (@${escapeHtml(v.vendedorUsuario)})</td>
+          <td>${escapeHtml(v.clienteNombre)}</td>
+          <td>${v.articulos}</td>
+          <td><strong>${fmtMoneda(v.total)}</strong></td>
+          <td>${badge}</td>
+          <td><div class="action-group">
+            <button type="button" class="btn-mini btn-edit" onclick="reimprimirTicketVenta('${idJs}')">Reimprimir</button>
+            ${btnAnular}
+          </div></td>
+        </tr>`;
+      }).join('');
     }
 
     function filtrarCatalogo() { paginaCaja = 1; actualizarVistas(); }
@@ -2317,26 +2431,152 @@
       const op = getOperadorActual();
       if (!op || !sesionIniciada) { abrirModalLogin(); return alert('Inicia sesión para registrar la venta.'); }
       if (carrito.length === 0) return alert('Agrega productos al ticket antes de cobrar.');
+
       let total = 0, articulosCount = 0;
-      carrito.forEach(item => {
-        total += item.precio * item.cantidad; articulosCount += Number(item.cantidad) || 0;
+      const itemsSnap = carrito.map(item => {
+        const cant = Number(item.cantidad) || 0;
+        const precio = Number(item.precio) || 0;
+        total += precio * cant;
+        articulosCount += cant;
         const p = productos.find(x => x.codigo === item.codigo);
-        if (p) p.stock = Math.max(0, Number(p.stock) - item.cantidad);
+        if (p) p.stock = Math.max(0, Number(p.stock) - cant);
+        return { codigo: item.codigo, nombre: item.nombre, precio, cantidad: cant };
       });
-      const cliId = document.getElementById('ticketClienteSelect').value;
+
+      const cliId = document.getElementById('ticketClienteSelect').value || '';
       let clienteNombre = 'Consumidor Final (CF)';
       if (cliId) {
         const cli = clientes.find(c => c.id === cliId);
         if (cli) { clienteNombre = cli.nombre; cli.comprasHoy = (Number(cli.comprasHoy) || 0) + total; }
       }
+
       const rolNorm = normalizarRol(op.rol);
-      historialVentas.push({
-        id: `vta-${Date.now()}`, hora: new Date().toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' }),
-        vendedorNombre: op.nombre, vendedorUsuario: op.usuario, vendedorRol: rolNorm, clienteNombre, articulos: articulosCount, total
+      const ahora = new Date();
+      const ventaObj = {
+        id: `vta-${Date.now()}`,
+        folio: `T-${String(historialVentas.length + 1).padStart(5, '0')}`,
+        fechaISO: obtenerFechaLocalISO(ahora),
+        hora: ahora.toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' }),
+        vendedorNombre: op.nombre,
+        vendedorUsuario: op.usuario,
+        vendedorRol: rolNorm,
+        clienteId: cliId,
+        clienteNombre,
+        articulos: articulosCount,
+        total,
+        items: itemsSnap,
+        estado: 'Activa',
+        motivoAnulacion: ''
+      };
+
+      historialVentas.push(ventaObj);
+      carrito = [];
+      recalcularTotalesDia(obtenerFechaLocalISO(ahora));
+      guardarEstado();
+      actualizarVistas();
+      reimprimirTicketVenta(ventaObj.id);
+    }
+
+    function anularVenta(ventaId) {
+      if (!esAdministrador()) return alert('Solo el Administrador puede anular ventas.');
+      const v = historialVentas.find(x => x.id === ventaId);
+      if (!v || v.estado === 'Anulada') return;
+
+      const motivo = prompt(`Motivo para anular el ticket ${v.folio || v.id}:`, 'Error de cobro / devolución');
+      if (motivo === null) return;
+
+      (v.items || []).forEach(it => {
+        const p = productos.find(x => x.codigo === it.codigo);
+        if (p) p.stock = Number(p.stock || 0) + (Number(it.cantidad) || 0);
       });
-      ventasHoy++; ingresosHoy += total; carrito = [];
-      guardarEstado(); actualizarVistas();
-      alert(`Venta cobrada (${fmtMoneda(total)}) — Registrada por ${op.nombre}.`);
+
+      if (v.clienteId) {
+        const cli = clientes.find(c => c.id === v.clienteId);
+        if (cli) cli.comprasHoy = Math.max(0, (Number(cli.comprasHoy) || 0) - (Number(v.total) || 0));
+      }
+
+      const op = getOperadorActual();
+      v.estado = 'Anulada';
+      v.motivoAnulacion = motivo.trim() || 'Anulada por administrador';
+      v.anuladaEn = new Date().toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' });
+      v.anuladaPor = op ? op.usuario : 'admin';
+
+      recalcularTotalesDia(v.fechaISO || obtenerFechaLocalISO());
+      guardarEstado();
+      actualizarVistas();
+    }
+
+    function reimprimirTicketVenta(ventaId) {
+      const v = historialVentas.find(x => x.id === ventaId);
+      if (!v) return;
+      const items = Array.isArray(v.items) && v.items.length > 0
+        ? v.items.map(it => `<div class="ticket-print-row"><span>${it.cantidad}x ${escapeHtml(it.nombre)}</span><span>${fmtMoneda(it.precio * it.cantidad)}</span></div>`).join('')
+        : `<div class="ticket-print-row"><span>${v.articulos} artículo(s)</span><span>${fmtMoneda(v.total)}</span></div>`;
+
+      const anuladaHtml = v.estado === 'Anulada'
+        ? `<div class="ticket-anulada-watermark">ANULADA (${escapeHtml(v.anuladaEn || '')})<br><small>${escapeHtml(v.motivoAnulacion || '')}</small></div>`
+        : '';
+
+      const paper = document.getElementById('ticketImpresionContenido');
+      paper.classList.remove('formato-carta');
+      paper.innerHTML = `
+        <div class="ticket-print-head">
+          <strong>${escapeHtml(ajustes.nombreNegocio || 'TIENDA POS PRO')}</strong><br>
+          ${ajustes.direccion ? `<div>${escapeHtml(ajustes.direccion)}</div>` : ''}
+          ${ajustes.telefono ? `<div>Tel: ${escapeHtml(ajustes.telefono)}</div>` : ''}
+          <div>COMPROBANTE • Folio: <strong>${escapeHtml(v.folio || v.id)}</strong></div>
+          <div>${escapeHtml(v.fechaISO || '')} ${escapeHtml(v.hora || '')}</div>
+        </div>
+        <div>Vendedor: ${escapeHtml(v.vendedorNombre)} (@${escapeHtml(v.vendedorUsuario)})</div>
+        <div>Cliente: ${escapeHtml(v.clienteNombre || 'CF')}</div>
+        <hr style="border:none;border-top:1px dashed #cbd5e1;margin:6px 0;" />
+        ${items}
+        <div class="ticket-print-total"><span>TOTAL</span><span>${fmtMoneda(v.total)}</span></div>
+        ${anuladaHtml}
+      `;
+      document.getElementById('modalTicketImpresion').classList.add('open');
+    }
+
+    function cerrarModalTicketImpresion() {
+      document.getElementById('modalTicketImpresion').classList.remove('open');
+    }
+
+    function abrirSelectorFormatoImpresion() {
+      const modal = document.getElementById('modalFormatoImpresion');
+      if (modal) modal.classList.add('open');
+    }
+
+    function cerrarSelectorFormatoImpresion() {
+      const modal = document.getElementById('modalFormatoImpresion');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function ejecutarImpresionFormato(formato) {
+      const esCarta = formato === 'carta';
+      const paper = document.getElementById('ticketImpresionContenido');
+      if (paper) paper.classList.toggle('formato-carta', esCarta);
+
+      document.body.classList.remove('print-formato-ticket', 'print-formato-carta');
+      document.body.classList.add(esCarta ? 'print-formato-carta' : 'print-formato-ticket');
+      cerrarSelectorFormatoImpresion();
+
+      setTimeout(() => {
+        try {
+          window.print();
+        } catch (_) {
+          const contenido = paper ? paper.outerHTML : '';
+          const win = window.open('', '_blank', 'width=800,height=600');
+          if (win) {
+            win.document.write(`<!DOCTYPE html><html><head><title>Comprobante</title><style>body{font-family:sans-serif;padding:${esCarta ? '24px' : '8px'};max-width:${esCarta ? '760px' : '300px'};margin:0 auto;}</style></head><body>${contenido}</body></html>`);
+            win.document.close();
+            win.focus();
+            win.print();
+          }
+        }
+        setTimeout(() => {
+          document.body.classList.remove('print-formato-ticket', 'print-formato-carta');
+        }, 600);
+      }, 120);
     }
 
     function abrirModalUsuario(id = null) {
@@ -2697,7 +2937,14 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        ocultarVistaPreviaProducto(); cerrarModalProducto(); cerrarModalCliente(); cerrarModalProveedor(); cerrarModalUsuario(); cerrarModalWhatsApp();
+        ocultarVistaPreviaProducto();
+        cerrarSelectorFormatoImpresion();
+        cerrarModalTicketImpresion();
+        cerrarModalProducto();
+        cerrarModalCliente();
+        cerrarModalProveedor();
+        cerrarModalUsuario();
+        cerrarModalWhatsApp();
         document.getElementById('barcodeInput').value = ''; paginaCaja = 1; actualizarVistas();
       } else if (e.key === 'F2') { e.preventDefault(); document.getElementById('barcodeInput').focus(); }
       else if (e.key === 'F9') { e.preventDefault(); procesarVenta(); }
@@ -2706,6 +2953,7 @@
     setInterval(() => { document.getElementById('clockDisplay').textContent = new Date().toLocaleString('es-GT'); }, 1000);
 
     cargarEstado();
+    asegurarFechaReporte();
     actualizarVistas();
     setRolLoginVisual(document.getElementById('loginRolDeseado').value || 'Administrador');
     setTimeout(() => document.getElementById('loginUsuario').focus(), 60);
