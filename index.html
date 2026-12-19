@@ -84,6 +84,15 @@
     #barcodeInput { flex: 1; min-width: 200px; max-width: 420px; }
     #invSearchInput { min-width: 210px; }
 
+    .period-group { display: inline-flex; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; background: #f8fafc; }
+    .period-btn {
+      border: none; background: transparent; color: #334155; padding: 5px 10px;
+      font-size: 12px; font-weight: 600; cursor: pointer; border-right: 1px solid var(--border);
+    }
+    .period-btn:last-child { border-right: none; }
+    .period-btn:hover { background: #e2e8f0; }
+    .period-btn.active { background: var(--primary); color: #fff; }
+
     /* BOTONES */
     .btn-primary { background: var(--primary); color: #fff; border: none; padding: 7px 12px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 12.5px; }
     .btn-primary:hover { background: var(--primary-hover); }
@@ -131,6 +140,11 @@
     tbody td { padding: 6px 8px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
     tbody tr:hover { background: #eff6ff; }
     #catalogoBody tr { cursor: pointer; }
+
+    .reportes-split { display: grid; grid-template-columns: 360px 1fr; gap: 10px; flex: 1; min-height: 0; }
+    .profit-pos { color: var(--success); font-weight: 800; }
+    .profit-neg { color: var(--danger); font-weight: 800; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-weight: 600; }
 
     /* MINIATURAS */
     .prod-thumb { width: 34px; height: 34px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border); display: block; background: #f8fafc; }
@@ -279,7 +293,8 @@
     .btn-cobrar:hover { background: var(--success-hover); }
 
     /* KPI CARDS */
-    .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; flex-shrink: 0; }
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex-shrink: 0; }
+    .kpi-row-3 { grid-template-columns: repeat(3, 1fr); }
     .kpi-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
     .kpi-label { font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px; }
     .kpi-value { font-size: 18px; font-weight: 800; color: var(--bg-dark); }
@@ -706,7 +721,9 @@
       .workspace { flex-direction: column; }
       .sidebar { width: 100%; flex-direction: row; padding: 4px; overflow-x: auto; overflow-y: hidden; flex-shrink: 0; }
       .nav-item { width: auto; white-space: nowrap; padding: 7px 10px; font-size: 12px; }
-      .kpi-row { grid-template-columns: 1fr; }
+      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+      .kpi-row-3 { grid-template-columns: 1fr; }
+      .reportes-split { grid-template-columns: 1fr; }
       .settings-grid { grid-template-columns: 1fr; }
       .form-grid-2, .input-with-btn, .print-choice-grid { grid-template-columns: 1fr; }
       .operator-pill { display: none; }
@@ -850,7 +867,7 @@
             </div>
           </div>
 
-          <div class="kpi-row">
+          <div class="kpi-row kpi-row-3">
             <div class="kpi-card">
               <div class="kpi-label">Valor Costo en Inventario</div>
               <div class="kpi-value" id="kpiInvValorCosto">Q 0.00</div>
@@ -910,7 +927,7 @@
             <button class="btn-primary" onclick="abrirModalCliente()">+ Nuevo Cliente</button>
           </div>
 
-          <div class="kpi-row">
+          <div class="kpi-row kpi-row-3">
             <div class="kpi-card">
               <div class="kpi-label">Clientes Registrados</div>
               <div class="kpi-value" id="kpiCliTotal">0</div>
@@ -958,7 +975,7 @@
             <button class="btn-primary" onclick="abrirModalProveedor()">+ Nuevo Proveedor</button>
           </div>
 
-          <div class="kpi-row">
+          <div class="kpi-row kpi-row-3">
             <div class="kpi-card">
               <div class="kpi-label">Proveedores Registrados</div>
               <div class="kpi-value" id="kpiProvTotal">0</div>
@@ -1000,8 +1017,16 @@
         <section id="mod-reportes" class="module-screen">
           <div class="toolbar">
             <div class="toolbar-left">
-              <strong>Ventas Diarias y Registro</strong>
+              <strong>Reportes:</strong>
+              <div class="period-group" role="group" aria-label="Período de reporte">
+                <button type="button" class="period-btn active" data-periodo="dia" onclick="cambiarPeriodoReporte('dia', this)">Día</button>
+                <button type="button" class="period-btn" data-periodo="semana" onclick="cambiarPeriodoReporte('semana', this)">7 Días</button>
+                <button type="button" class="period-btn" data-periodo="mes" onclick="cambiarPeriodoReporte('mes', this)">Mes</button>
+                <button type="button" class="period-btn" data-periodo="anio" onclick="cambiarPeriodoReporte('anio', this)">Año</button>
+              </div>
               <input type="date" id="reporteFechaDia" class="input-desktop" onchange="actualizarVistas()" />
+              <input type="month" id="reporteMes" class="input-desktop" style="display:none;" onchange="actualizarVistas()" />
+              <input type="number" id="reporteAnio" class="input-desktop" style="display:none; width:96px;" min="2020" max="2099" onchange="actualizarVistas()" />
               <button type="button" class="btn-secondary" onclick="irHoyReportes()">Hoy</button>
               <select id="reporteEstadoFilter" class="select-desktop" onchange="actualizarVistas()">
                 <option value="todas">Todas</option>
@@ -1010,40 +1035,72 @@
               </select>
             </div>
           </div>
+
           <div class="kpi-row">
             <div class="kpi-card">
-              <div class="kpi-label">Ventas Válidas (Día)</div>
+              <div class="kpi-label" id="kpiVentasLabel">Ventas Válidas (Día)</div>
               <div class="kpi-value" id="kpiVentasCount">0</div>
+              <div class="kpi-sub" id="kpiRangoTexto">—</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Total Ingresos (Día)</div>
+              <div class="kpi-label" id="kpiIngresosLabel">Total Ventas (Día)</div>
               <div class="kpi-value" id="kpiTotalIngresos">Q 0.00</div>
+              <div class="kpi-sub" id="kpiCostoPeriodo">Costo: Q 0.00</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Anuladas (Día) / Catálogo</div>
+              <div class="kpi-label" id="kpiGananciaLabel">Ganancia Neta (Día)</div>
+              <div class="kpi-value profit-pos" id="kpiGananciaNeta">Q 0.00</div>
+              <div class="kpi-sub" id="kpiMargenPeriodo">Margen: 0.0%</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Anuladas / Catálogo</div>
               <div class="kpi-value" id="kpiProductos">0</div>
+              <div class="kpi-sub" id="kpiTicketPromedio">Prom/venta: Q 0.00</div>
             </div>
           </div>
-          <div class="panel-box" style="flex:1;">
-            <div class="panel-header">
-              <span>Historial de Ventas del Día</span>
-              <span id="countHistorialVentas">0 registros</span>
+
+          <div class="reportes-split">
+            <div class="panel-box">
+              <div class="panel-header">
+                <span id="desgloseTitulo">Desglose del Período</span>
+                <span id="desgloseSub">Ventas y ganancia</span>
+              </div>
+              <div class="scroll-area">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Tramo</th>
+                      <th>Ventas</th>
+                      <th>Ingresos</th>
+                      <th>Ganancia</th>
+                    </tr>
+                  </thead>
+                  <tbody id="desgloseReporteBody"></tbody>
+                </table>
+              </div>
             </div>
-            <div class="scroll-area">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Folio / Hora</th>
-                    <th>Usuario / Vendedor</th>
-                    <th>Cliente</th>
-                    <th>Artículos</th>
-                    <th>Total</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody id="historialVentasBody"></tbody>
-              </table>
+
+            <div class="panel-box">
+              <div class="panel-header">
+                <span id="historialTitulo">Historial de Ventas</span>
+                <span id="countHistorialVentas">0 registros</span>
+              </div>
+              <div class="scroll-area">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Folio / Fecha</th>
+                      <th>Vendedor</th>
+                      <th>Cliente</th>
+                      <th>Total</th>
+                      <th>Ganancia</th>
+                      <th>Estado</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="historialVentasBody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </section>
@@ -1060,7 +1117,7 @@
             <button class="btn-primary" onclick="abrirModalUsuario()">+ Nuevo Usuario</button>
           </div>
 
-          <div class="kpi-row">
+          <div class="kpi-row kpi-row-3">
             <div class="kpi-card">
               <div class="kpi-label">Total Usuarios</div>
               <div class="kpi-value" id="kpiUsrTotal">0</div>
@@ -1744,6 +1801,9 @@
     let paginaCaja = 1;
     let paginaInv = 1;
 
+    /* PERÍODO ACTIVO EN REPORTES */
+    let periodoReporte = 'dia';
+
     /* ESTADO DE EFECTIVO Y VUELTOS EN TICKET */
     let modoPagoExacto = true;
     let billeteSeleccionado = null;
@@ -1909,17 +1969,169 @@
       return `${y}-${m}-${d}`;
     }
 
-    function asegurarFechaReporte() {
-      const inp = document.getElementById('reporteFechaDia');
-      if (!inp) return obtenerFechaLocalISO();
-      if (!inp.value) inp.value = obtenerFechaLocalISO();
-      return inp.value;
+    function parseFechaLocal(isoStr) {
+      const parts = String(isoStr || '').split('-').map(Number);
+      if (parts.length === 3 && !parts.some(isNaN)) {
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+      const hoy = new Date();
+      return new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+    }
+
+    function asegurarControlesReporte() {
+      const hoy = new Date();
+      const isoHoy = obtenerFechaLocalISO(hoy);
+      const inpDia = document.getElementById('reporteFechaDia');
+      const inpMes = document.getElementById('reporteMes');
+      const inpAnio = document.getElementById('reporteAnio');
+      if (inpDia && !inpDia.value) inpDia.value = isoHoy;
+      if (inpMes && !inpMes.value) inpMes.value = isoHoy.slice(0, 7);
+      if (inpAnio && !inpAnio.value) inpAnio.value = String(hoy.getFullYear());
+
+      if (inpDia) inpDia.style.display = (periodoReporte === 'dia' || periodoReporte === 'semana') ? '' : 'none';
+      if (inpMes) inpMes.style.display = periodoReporte === 'mes' ? '' : 'none';
+      if (inpAnio) inpAnio.style.display = periodoReporte === 'anio' ? '' : 'none';
+    }
+
+    function cambiarPeriodoReporte(periodo, btn) {
+      periodoReporte = periodo;
+      document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      asegurarControlesReporte();
+      actualizarVistas();
     }
 
     function irHoyReportes() {
-      const inp = document.getElementById('reporteFechaDia');
-      if (inp) inp.value = obtenerFechaLocalISO();
+      const hoy = new Date();
+      const isoHoy = obtenerFechaLocalISO(hoy);
+      const inpDia = document.getElementById('reporteFechaDia');
+      const inpMes = document.getElementById('reporteMes');
+      const inpAnio = document.getElementById('reporteAnio');
+      if (inpDia) inpDia.value = isoHoy;
+      if (inpMes) inpMes.value = isoHoy.slice(0, 7);
+      if (inpAnio) inpAnio.value = String(hoy.getFullYear());
       actualizarVistas();
+    }
+
+    function calcularCostoVenta(venta) {
+      if (!Array.isArray(venta.items) || venta.items.length === 0) return 0;
+      return venta.items.reduce((acc, it) => {
+        const cant = Number(it.cantidad) || 0;
+        let costoUnit = typeof it.costo === 'number' ? it.costo : NaN;
+        if (isNaN(costoUnit)) {
+          const prod = productos.find(p => p.codigo === it.codigo);
+          costoUnit = prod ? (Number(prod.costo) || 0) : 0;
+        }
+        return acc + costoUnit * cant;
+      }, 0);
+    }
+
+    function calcularGananciaVenta(venta) {
+      const total = Number(venta.total) || 0;
+      return total - calcularCostoVenta(venta);
+    }
+
+    function obtenerDatosPeriodoReporte() {
+      asegurarControlesReporte();
+      const estadoFiltro = document.getElementById('reporteEstadoFilter')?.value || 'todas';
+      const baseIso = document.getElementById('reporteFechaDia')?.value || obtenerFechaLocalISO();
+      const baseDate = parseFechaLocal(baseIso);
+      const mesVal = document.getElementById('reporteMes')?.value || baseIso.slice(0, 7);
+      const anioVal = parseInt(document.getElementById('reporteAnio')?.value, 10) || baseDate.getFullYear();
+
+      let startIso = baseIso;
+      let endIso = baseIso;
+      let tituloPeriodo = 'Día';
+      let rangoTexto = baseIso;
+      const buckets = new Map();
+
+      if (periodoReporte === 'dia') {
+        tituloPeriodo = 'Día';
+        rangoTexto = baseIso;
+        buckets.set(baseIso, { label: baseIso, ventas: 0, ingresos: 0, costo: 0, ganancia: 0 });
+      } else if (periodoReporte === 'semana') {
+        tituloPeriodo = '7 Días';
+        const inicio = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() - 6);
+        startIso = obtenerFechaLocalISO(inicio);
+        endIso = baseIso;
+        rangoTexto = `${startIso} a ${endIso}`;
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + i);
+          const iso = obtenerFechaLocalISO(d);
+          buckets.set(iso, { label: iso.slice(5), ventas: 0, ingresos: 0, costo: 0, ganancia: 0 });
+        }
+      } else if (periodoReporte === 'mes') {
+        tituloPeriodo = 'Mes';
+        const [y, m] = mesVal.split('-').map(Number);
+        const ultimoDia = new Date(y, m, 0).getDate();
+        startIso = `${mesVal}-01`;
+        endIso = `${mesVal}-${String(ultimoDia).padStart(2, '0')}`;
+        rangoTexto = mesVal;
+        for (let d = 1; d <= ultimoDia; d++) {
+          const iso = `${mesVal}-${String(d).padStart(2, '0')}`;
+          buckets.set(iso, { label: `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`, ventas: 0, ingresos: 0, costo: 0, ganancia: 0 });
+        }
+      } else {
+        tituloPeriodo = 'Año';
+        startIso = `${anioVal}-01-01`;
+        endIso = `${anioVal}-12-31`;
+        rangoTexto = String(anioVal);
+        const mesesCortos = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+        for (let m = 0; m < 12; m++) {
+          const key = `${anioVal}-${String(m + 1).padStart(2, '0')}`;
+          buckets.set(key, { label: mesesCortos[m], ventas: 0, ingresos: 0, costo: 0, ganancia: 0 });
+        }
+      }
+
+      const ventasPeriodo = historialVentas.filter(v => {
+        const f = v.fechaISO || obtenerFechaLocalISO();
+        return f >= startIso && f <= endIso;
+      });
+
+      const activas = ventasPeriodo.filter(v => (v.estado || 'Activa') !== 'Anulada');
+      const anuladasCount = ventasPeriodo.length - activas.length;
+
+      let ingresos = 0;
+      let costoTotal = 0;
+      let gananciaNeta = 0;
+
+      activas.forEach(v => {
+        const f = v.fechaISO || obtenerFechaLocalISO();
+        const total = Number(v.total) || 0;
+        const costo = calcularCostoVenta(v);
+        const gan = total - costo;
+        ingresos += total;
+        costoTotal += costo;
+        gananciaNeta += gan;
+
+        const bucketKey = periodoReporte === 'anio' ? f.slice(0, 7) : f;
+        if (buckets.has(bucketKey)) {
+          const b = buckets.get(bucketKey);
+          b.ventas += 1;
+          b.ingresos += total;
+          b.costo += costo;
+          b.ganancia += gan;
+        }
+      });
+
+      const ventasTabla = ventasPeriodo.filter(v => {
+        const est = v.estado || 'Activa';
+        return estadoFiltro === 'todas' || est === estadoFiltro;
+      });
+
+      return {
+        tituloPeriodo,
+        rangoTexto,
+        activasCount: activas.length,
+        anuladasCount,
+        ingresos,
+        costoTotal,
+        gananciaNeta,
+        margenPct: ingresos > 0 ? (gananciaNeta / ingresos) * 100 : 0,
+        promedioVenta: activas.length > 0 ? ingresos / activas.length : 0,
+        buckets: Array.from(buckets.values()),
+        ventasTabla
+      };
     }
 
     function recalcularTotalesDia(fechaISO = obtenerFechaLocalISO()) {
@@ -2761,33 +2973,49 @@
       resaltarBilleteActivo();
       actualizarCalculoVuelto(total);
 
-      const fechaRep = asegurarFechaReporte();
-      const estadoRep = document.getElementById('reporteEstadoFilter')?.value || 'todas';
-      const resumenDia = recalcularTotalesDia(fechaRep);
-      const ventasFiltradas = historialVentas.filter(v => {
-        const fOk = (v.fechaISO || obtenerFechaLocalISO()) === fechaRep;
-        const est = v.estado || 'Activa';
-        const eOk = estadoRep === 'todas' || est === estadoRep;
-        return fOk && eOk;
-      });
+      /* REPORTES: DÍA, 7 DÍAS, MES Y AÑO + GANANCIA */
+      const rep = obtenerDatosPeriodoReporte();
+      document.getElementById('kpiVentasLabel').textContent = `Ventas Válidas (${rep.tituloPeriodo})`;
+      document.getElementById('kpiIngresosLabel').textContent = `Total Ventas (${rep.tituloPeriodo})`;
+      document.getElementById('kpiGananciaLabel').textContent = `Ganancia Neta (${rep.tituloPeriodo})`;
+      document.getElementById('kpiRangoTexto').textContent = rep.rangoTexto;
+      document.getElementById('kpiVentasCount').textContent = rep.activasCount;
+      document.getElementById('kpiTotalIngresos').textContent = fmtMoneda(rep.ingresos);
+      document.getElementById('kpiCostoPeriodo').textContent = `Costo: ${fmtMoneda(rep.costoTotal)}`;
 
-      document.getElementById('kpiVentasCount').textContent = resumenDia.activasCount;
-      document.getElementById('kpiTotalIngresos').textContent = fmtMoneda(resumenDia.ingresosDia);
-      document.getElementById('kpiProductos').textContent = `${resumenDia.anuladasCount} / ${productos.length}`;
-      document.getElementById('countHistorialVentas').textContent = `${ventasFiltradas.length} registros (${fechaRep})`;
-      document.getElementById('historialVentasBody').innerHTML = ventasFiltradas.slice().reverse().map(v => {
+      const ganEl = document.getElementById('kpiGananciaNeta');
+      ganEl.textContent = fmtMoneda(rep.gananciaNeta);
+      ganEl.className = `kpi-value ${rep.gananciaNeta < 0 ? 'profit-neg' : 'profit-pos'}`;
+      document.getElementById('kpiMargenPeriodo').textContent = `Margen: ${rep.margenPct.toFixed(1)}%`;
+      document.getElementById('kpiProductos').textContent = `${rep.anuladasCount} / ${productos.length}`;
+      document.getElementById('kpiTicketPromedio').textContent = `Prom/venta: ${fmtMoneda(rep.promedioVenta)}`;
+
+      document.getElementById('desgloseTitulo').textContent = `Desglose (${rep.tituloPeriodo})`;
+      document.getElementById('desgloseReporteBody').innerHTML = rep.buckets.map(b => `
+        <tr>
+          <td><strong>${escapeHtml(b.label)}</strong></td>
+          <td>${b.ventas}</td>
+          <td>${fmtMoneda(b.ingresos)}</td>
+          <td class="${b.ganancia < 0 ? 'profit-neg' : 'profit-pos'}">${fmtMoneda(b.ganancia)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('historialTitulo').textContent = `Ventas (${rep.tituloPeriodo})`;
+      document.getElementById('countHistorialVentas').textContent = `${rep.ventasTabla.length} registros (${rep.rangoTexto})`;
+      document.getElementById('historialVentasBody').innerHTML = rep.ventasTabla.slice().reverse().map(v => {
         const est = v.estado || 'Activa';
         const idJs = escapeJsStr(v.id);
+        const gan = est === 'Anulada' ? 0 : calcularGananciaVenta(v);
         const badge = est === 'Anulada'
           ? `<span class="badge-estado badge-anulada" title="${escapeHtml(v.motivoAnulacion || '')}">Anulada</span>`
           : `<span class="badge-estado badge-activa">Válida</span>`;
         const btnAnular = est === 'Anulada' ? '' : `<button type="button" class="btn-mini btn-del" onclick="anularVenta('${idJs}')">Anular</button>`;
         return `<tr>
-          <td><strong>${escapeHtml(v.folio || '—')}</strong> <span style="color:#64748b;">${escapeHtml(v.hora || '')}</span></td>
+          <td><strong>${escapeHtml(v.folio || '—')}</strong> <span style="color:#64748b;">${escapeHtml(v.fechaISO || '')} ${escapeHtml(v.hora || '')}</span></td>
           <td><strong>${escapeHtml(v.vendedorNombre)}</strong> (@${escapeHtml(v.vendedorUsuario)})</td>
           <td>${escapeHtml(v.clienteNombre)}</td>
-          <td>${v.articulos}</td>
           <td><strong>${fmtMoneda(v.total)}</strong></td>
+          <td class="${gan < 0 ? 'profit-neg' : 'profit-pos'}">${est === 'Anulada' ? '—' : fmtMoneda(gan)}</td>
           <td>${badge}</td>
           <td><div class="action-group">
             <button type="button" class="btn-mini btn-edit" onclick="reimprimirTicketVenta('${idJs}')">Reimprimir</button>
@@ -2822,7 +3050,7 @@
         if (existente.cantidad < Number(prod.stock)) existente.cantidad++;
         else return alert('Ya alcanzaste la existencia máxima disponible.');
       } else {
-        carrito.push({ codigo: prod.codigo, nombre: prod.nombre, precio: Number(prod.precio), cantidad: 1 });
+        carrito.push({ codigo: prod.codigo, nombre: prod.nombre, costo: Number(prod.costo) || 0, precio: Number(prod.precio), cantidad: 1 });
       }
       actualizarVistas();
     }
@@ -2859,9 +3087,11 @@
       const itemsSnap = carrito.map(item => {
         const cant = Number(item.cantidad) || 0;
         const precio = Number(item.precio) || 0;
+        const prodRef = productos.find(x => x.codigo === item.codigo);
+        const costo = typeof item.costo === 'number' ? item.costo : (prodRef ? Number(prodRef.costo) || 0 : 0);
         total += precio * cant;
         articulosCount += cant;
-        return { codigo: item.codigo, nombre: item.nombre, precio, cantidad: cant };
+        return { codigo: item.codigo, nombre: item.nombre, costo, precio, cantidad: cant };
       });
 
       const efectivoRecibido = obtenerEfectivoCalculado(total);
@@ -3366,7 +3596,7 @@
         const idx = productos.findIndex(p => p.codigo === origCodigo);
         if (idx !== -1) {
           productos[idx] = nuevoObj;
-          carrito.forEach(c => { if (c.codigo === origCodigo) { c.codigo = codigo; c.nombre = nombre; c.precio = precio; } });
+          carrito.forEach(c => { if (c.codigo === origCodigo) { c.codigo = codigo; c.nombre = nombre; c.costo = costo; c.precio = precio; } });
         }
       } else productos.push(nuevoObj);
       guardarEstado(); cerrarModalProducto(); actualizarVistas();
@@ -3411,7 +3641,7 @@
     setInterval(() => { document.getElementById('clockDisplay').textContent = new Date().toLocaleString('es-GT'); }, 1000);
 
     cargarEstado();
-    asegurarFechaReporte();
+    asegurarControlesReporte();
     actualizarVistas();
     setRolLoginVisual(document.getElementById('loginRolDeseado').value || 'Administrador');
     setTimeout(() => document.getElementById('loginUsuario').focus(), 60);
