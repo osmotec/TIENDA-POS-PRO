@@ -315,14 +315,15 @@
       background: linear-gradient(145deg, #fb923c, #ea580c);
       box-shadow: 0 24px 60px rgba(234, 88, 12, 0.25);
       z-index: 0;
+      animation: haloPulse 4.6s ease-in-out infinite;
     }
-    /* Estela de círculos desde la esquina superior izquierda hasta el círculo grande */
     .login-mascot-halo::before,
     .login-mascot-halo::after {
       content: "";
       position: absolute;
       border-radius: 999px;
       pointer-events: none;
+      will-change: transform, box-shadow, opacity;
     }
     .login-mascot-halo::before {
       top: -128px;
@@ -330,10 +331,7 @@
       width: 18px;
       height: 18px;
       background: #fb923c;
-      box-shadow:
-        28px 24px 0 3px rgba(251, 146, 60, 0.78),
-        62px 54px 0 7px rgba(249, 115, 22, 0.84),
-        102px 90px 0 12px rgba(234, 88, 12, 0.9);
+      animation: trailMainFlow 3.4s ease-in-out infinite;
     }
     .login-mascot-halo::after {
       top: -86px;
@@ -341,9 +339,45 @@
       width: 12px;
       height: 12px;
       background: #fdba74;
-      box-shadow:
-        -38px 54px 0 2px rgba(251, 146, 60, 0.72),
-        34px 88px 0 6px rgba(249, 115, 22, 0.82);
+      animation: trailAccentFlow 4.1s ease-in-out infinite;
+    }
+    @keyframes haloPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 24px 60px rgba(234, 88, 12, 0.25); }
+      50% { transform: scale(1.03); box-shadow: 0 28px 70px rgba(234, 88, 12, 0.36); }
+    }
+    @keyframes trailMainFlow {
+      0%, 100% {
+        transform: translate(0, 0);
+        opacity: 0.92;
+        box-shadow:
+          28px 24px 0 3px rgba(251, 146, 60, 0.78),
+          62px 54px 0 7px rgba(249, 115, 22, 0.84),
+          102px 90px 0 12px rgba(234, 88, 12, 0.9);
+      }
+      50% {
+        transform: translate(11px, 9px);
+        opacity: 1;
+        box-shadow:
+          32px 28px 0 4px rgba(251, 146, 60, 0.88),
+          68px 59px 0 9px rgba(249, 115, 22, 0.94),
+          108px 95px 0 14px rgba(234, 88, 12, 1);
+      }
+    }
+    @keyframes trailAccentFlow {
+      0%, 100% {
+        transform: translate(0, 0);
+        opacity: 0.82;
+        box-shadow:
+          -38px 54px 0 2px rgba(251, 146, 60, 0.72),
+          34px 88px 0 6px rgba(249, 115, 22, 0.82);
+      }
+      50% {
+        transform: translate(8px, 10px);
+        opacity: 1;
+        box-shadow:
+          -34px 58px 0 3px rgba(251, 146, 60, 0.86),
+          39px 93px 0 8px rgba(249, 115, 22, 0.95);
+      }
     }
     .login-mascot-img {
       position: absolute;
@@ -399,10 +433,41 @@
       background: #ffffff; color: #0f172a; font-size: 13px;
     }
     .pill-input:focus { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.16); outline: none; }
+
+    /* OJO SVG ANIMADO */
     .pill-eye-btn {
-      position: absolute; right: 12px; border: none; background: transparent;
-      color: #64748b; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      position: absolute; right: 10px; width: 28px; height: 28px;
+      border: none; border-radius: 999px; background: transparent;
+      color: #64748b; display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: color 0.18s ease, background 0.18s ease, transform 0.2s ease;
     }
+    .pill-eye-btn:hover { color: #ea580c; background: #ffedd5; }
+    .pill-eye-btn svg { width: 18px; height: 18px; overflow: visible; }
+    .pill-eye-btn .eye-pupil {
+      transform-origin: 12px 12px;
+      transition: transform 0.22s ease;
+      animation: eyeLookAround 4.2s ease-in-out infinite;
+    }
+    .pill-eye-btn:hover .eye-pupil { animation: none; transform: translate(2.2px, -0.6px); }
+    .pill-eye-btn.is-visible { color: #ea580c; }
+    .pill-eye-btn.is-visible .eye-lid { opacity: 0; }
+    .pill-eye-btn.is-typing .eye-pupil { animation: eyeTypingBounce 0.35s ease; }
+    .pill-eye-btn.is-enter-anim { animation: eyeEnterPop 0.55s cubic-bezier(0.22, 1, 0.36, 1); color: #16a34a; }
+    @keyframes eyeLookAround {
+      0%, 100% { transform: translate(0, 0); }
+      30% { transform: translate(-2px, -0.6px); }
+      65% { transform: translate(2.2px, 0.6px); }
+    }
+    @keyframes eyeTypingBounce {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(1.8px, -1px) scale(1.18); }
+    }
+    @keyframes eyeEnterPop {
+      0% { transform: scale(0.82) rotate(-12deg); }
+      50% { transform: scale(1.24) rotate(8deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
     .btn-login-grad {
       width: 100%; padding: 12px 16px; border: none; border-radius: 999px;
       background: linear-gradient(90deg, #fb923c 0%, #ea580c 100%);
@@ -435,26 +500,50 @@
       .login-stage { grid-template-columns: 1fr; max-width: 420px; gap: 10px; }
       .login-mascot-panel { min-height: 150px; }
       .login-mascot-halo { width: 150px; height: 150px; }
-      .login-mascot-halo::before {
-        top: -66px;
-        left: -66px;
-        width: 10px;
-        height: 10px;
-        box-shadow:
-          15px 13px 0 2px rgba(251, 146, 60, 0.78),
-          33px 29px 0 4px rgba(249, 115, 22, 0.84),
-          54px 48px 0 6px rgba(234, 88, 12, 0.9);
+      @keyframes trailMainFlow {
+        0%, 100% {
+          transform: translate(0, 0);
+          opacity: 0.92;
+          box-shadow:
+            15px 13px 0 2px rgba(251, 146, 60, 0.78),
+            33px 29px 0 4px rgba(249, 115, 22, 0.84),
+            54px 48px 0 6px rgba(234, 88, 12, 0.9);
+        }
+        50% {
+          transform: translate(6px, 5px);
+          opacity: 1;
+          box-shadow:
+            17px 15px 0 2.5px rgba(251, 146, 60, 0.88),
+            36px 32px 0 5px rgba(249, 115, 22, 0.94),
+            58px 51px 0 7px rgba(234, 88, 12, 1);
+        }
       }
-      .login-mascot-halo::after {
-        top: -44px;
-        left: -28px;
-        width: 7px;
-        height: 7px;
-        box-shadow:
-          -20px 28px 0 1px rgba(251, 146, 60, 0.72),
-          18px 46px 0 3px rgba(249, 115, 22, 0.82);
+      @keyframes trailAccentFlow {
+        0%, 100% {
+          transform: translate(0, 0);
+          opacity: 0.82;
+          box-shadow:
+            -20px 28px 0 1px rgba(251, 146, 60, 0.72),
+            18px 46px 0 3px rgba(249, 115, 22, 0.82);
+        }
+        50% {
+          transform: translate(4px, 5px);
+          opacity: 1;
+          box-shadow:
+            -18px 30px 0 1.5px rgba(251, 146, 60, 0.86),
+            21px 49px 0 4px rgba(249, 115, 22, 0.95);
+        }
       }
       .login-mascot-img { max-height: 165px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .login-mascot-halo,
+      .login-mascot-halo::before,
+      .login-mascot-halo::after,
+      .pill-eye-btn,
+      .pill-eye-btn .eye-pupil {
+        animation: none !important;
+      }
     }
   </style>
 </head>
@@ -1000,8 +1089,22 @@
             <div class="form-field">
               <label for="loginClave">Clave / PIN</label>
               <div class="pill-input-wrap">
-                <input type="password" id="loginClave" class="pill-input" required autocomplete="current-password" placeholder="Clave" />
-                <button type="button" class="pill-eye-btn" onclick="toggleLoginClave()">Ver</button>
+                <input
+                  type="password"
+                  id="loginClave"
+                  class="pill-input"
+                  required
+                  autocomplete="current-password"
+                  placeholder="Clave"
+                  oninput="animarOjoAlEscribir()"
+                />
+                <button type="button" id="btnToggleClave" class="pill-eye-btn" aria-label="Mostrar u ocultar clave" onclick="toggleLoginClave()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5-9.5-6.5-9.5-6.5z" />
+                    <circle class="eye-pupil" cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" />
+                    <line class="eye-lid" x1="4" y1="4" x2="20" y2="20" />
+                  </svg>
+                </button>
               </div>
             </div>
           </div>
@@ -1585,7 +1688,7 @@
       }
     }
 
-    /* LOGIN VISUAL + VALIDACIÓN INTACTA */
+    /* LOGIN VISUAL + OJO ANIMADO + VALIDACIÓN INTACTA */
     function renderLoginChips() {
       const rol = document.getElementById('loginRolDeseado').value;
       const usrActual = document.getElementById('loginUsuario').value.trim().toLowerCase();
@@ -1614,9 +1717,26 @@
       document.getElementById('loginClave').focus();
     }
 
+    function animarOjoAlEscribir() {
+      const btn = document.getElementById('btnToggleClave');
+      if (!btn) return;
+      btn.classList.remove('is-typing');
+      void btn.offsetWidth;
+      btn.classList.add('is-typing');
+    }
+
     function toggleLoginClave() {
       const inp = document.getElementById('loginClave');
-      inp.type = inp.type === 'password' ? 'text' : 'password';
+      const btn = document.getElementById('btnToggleClave');
+      const mostrar = inp.type === 'password';
+      inp.type = mostrar ? 'text' : 'password';
+      if (btn) {
+        btn.classList.toggle('is-visible', mostrar);
+        btn.classList.remove('is-enter-anim');
+        void btn.offsetWidth;
+        btn.classList.add('is-enter-anim');
+        setTimeout(() => btn.classList.remove('is-enter-anim'), 560);
+      }
     }
 
     function sacudirLogin(msg) {
@@ -1637,7 +1757,10 @@
       const rol = op ? normalizarRol(op.rol) : 'Administrador';
       document.getElementById('loginRolDeseado').value = rol;
       document.getElementById('loginUsuario').value = op ? (op.usuario || '') : '';
-      document.getElementById('loginClave').value = '';
+      const inpClave = document.getElementById('loginClave');
+      const ojoBtn = document.getElementById('btnToggleClave');
+      if (inpClave) { inpClave.value = ''; inpClave.type = 'password'; }
+      if (ojoBtn) ojoBtn.classList.remove('is-visible', 'is-typing', 'is-enter-anim');
       setRolLoginVisual(rol);
       document.getElementById('modalLogin').classList.add('open');
       setTimeout(() => document.getElementById('loginUsuario').focus(), 50);
@@ -1671,6 +1794,13 @@
       if (normalizarRol(encontrado.rol) !== rolDeseado) {
         sacudirLogin(`Este usuario tiene rol "${normalizarRol(encontrado.rol)}", selecciona ese tipo de acceso.`);
         return;
+      }
+
+      const ojoBtn = document.getElementById('btnToggleClave');
+      if (ojoBtn) {
+        ojoBtn.classList.remove('is-enter-anim');
+        void ojoBtn.offsetWidth;
+        ojoBtn.classList.add('is-enter-anim');
       }
 
       operadorActivoId = encontrado.id;
