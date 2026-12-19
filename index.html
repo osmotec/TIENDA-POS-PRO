@@ -66,7 +66,7 @@
     .hidden-by-role { display: none !important; }
 
     /* ÁREA DE MÓDULOS */
-    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 10px; overflow: hidden; }
+    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 10px; overflow: hidden; position: relative; }
     .module-screen { display: none; flex-direction: column; flex: 1; min-height: 0; gap: 10px; }
     .module-screen.active { display: flex; }
 
@@ -102,7 +102,7 @@
     .action-group { display: flex; align-items: center; gap: 5px; }
 
     /* PANELES Y TABLAS */
-    .split-caja { display: grid; grid-template-columns: 1.45fr 1fr; gap: 10px; flex: 1; min-height: 0; }
+    .caja-full-wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; }
     .panel-box {
       background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px;
       display: flex; flex-direction: column; min-height: 0; overflow: hidden;
@@ -151,10 +151,61 @@
     .status-active { color: var(--success); font-weight: 700; }
     .status-inactive { color: var(--danger); font-weight: 700; }
 
+    /* TICKET FLOTANTE */
+    .btn-ticket-float-trigger {
+      background: var(--primary); color: #fff; border: none;
+      padding: 6px 12px; border-radius: 4px; cursor: pointer;
+      font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-ticket-float-trigger:hover { background: var(--primary-hover); }
+    .ticket-badge-num {
+      background: #fff; color: var(--primary); border-radius: 999px;
+      padding: 1px 7px; font-size: 11px; font-weight: 800;
+    }
+    .floating-ticket {
+      position: fixed;
+      right: 20px;
+      bottom: 38px;
+      width: 390px;
+      max-width: calc(100vw - 24px);
+      height: 500px;
+      max-height: calc(100vh - 96px);
+      background: var(--bg-panel);
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.28);
+      display: none;
+      flex-direction: column;
+      z-index: 850;
+      overflow: hidden;
+    }
+    .floating-ticket.open { display: flex; }
+    .floating-ticket.minimized { height: auto; }
+    .floating-ticket.minimized .ticket-collapsible-body { display: none; }
+    .floating-ticket.maximized {
+      left: 204px; right: 14px; top: 58px; bottom: 34px;
+      width: auto; height: auto; max-width: none; max-height: none;
+    }
+    .ticket-float-header {
+      background: linear-gradient(90deg, var(--bg-dark) 0%, #1d4ed8 100%);
+      color: #fff; padding: 8px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      cursor: grab; user-select: none; touch-action: none; flex-shrink: 0;
+    }
+    .ticket-float-header:active { cursor: grabbing; }
+    .ticket-float-title { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12.5px; }
+    .ticket-win-controls { display: flex; align-items: center; gap: 4px; }
+    .ticket-win-btn {
+      width: 24px; height: 24px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(15, 23, 42, 0.45); color: #fff; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+    .ticket-win-btn:hover { background: rgba(255,255,255,0.2); }
+    .ticket-collapsible-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+
     /* CHECKOUT */
     .checkout-seller-bar, .checkout-client-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 6px 10px; border-bottom: 1px solid var(--border-light); font-size: 12px; background: #fff;
+      padding: 6px 10px; border-bottom: 1px solid var(--border-light); font-size: 12px; background: #fff; flex-shrink: 0;
     }
     .checkout-client-bar select { flex: 1; padding: 4px 6px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; }
     .qty-controls { display: inline-flex; align-items: center; gap: 4px; }
@@ -342,11 +393,11 @@
       .workspace { flex-direction: column; }
       .sidebar { width: 100%; flex-direction: row; padding: 4px; overflow-x: auto; overflow-y: hidden; flex-shrink: 0; }
       .nav-item { width: auto; white-space: nowrap; padding: 7px 10px; font-size: 12px; }
-      .split-caja { grid-template-columns: 1fr; }
       .kpi-row { grid-template-columns: 1fr; }
       .settings-grid { grid-template-columns: 1fr; }
       .form-grid-2, .input-with-btn { grid-template-columns: 1fr; }
       .operator-pill { display: none; }
+      .floating-ticket.maximized { left: 10px; right: 10px; top: 96px; bottom: 32px; }
     }
     @media (max-width: 820px) {
       .login-stage { grid-template-columns: 1fr; max-width: 420px; gap: 10px; }
@@ -389,11 +440,17 @@
               <strong>Caja:</strong>
               <input type="text" id="barcodeInput" class="input-desktop" placeholder="Escanea código o busca producto (F2)..." oninput="filtrarCatalogo()" onkeydown="enterEscaner(event)" />
             </div>
-            <button type="button" class="btn-secondary" onclick="limpiarCarrito()">Limpiar Ticket</button>
+            <div class="action-group">
+              <button type="button" class="btn-ticket-float-trigger" onclick="toggleTicketFlotante()">
+                <span>Ticket</span>
+                <span id="countTicketBadge" class="ticket-badge-num">0</span>
+              </button>
+              <button type="button" class="btn-secondary" onclick="limpiarCarrito()">Limpiar Ticket</button>
+            </div>
           </div>
 
-          <div class="split-caja">
-            <div class="panel-box">
+          <div class="caja-full-wrap">
+            <div class="panel-box" style="flex:1;">
               <div class="panel-header">
                 <span>Catálogo (Clic para agregar)</span>
                 <span id="countCatalogo">0 ítems</span>
@@ -419,43 +476,6 @@
                   <button type="button" id="btnCajaPrev" class="btn-secondary btn-pager" onclick="cambiarPaginaCaja(-1)">Anterior</button>
                   <button type="button" id="btnCajaNext" class="btn-secondary btn-pager" onclick="cambiarPaginaCaja(1)">Siguiente</button>
                 </div>
-              </div>
-            </div>
-
-            <div class="panel-box">
-              <div class="panel-header">
-                <span>Ticket de Venta Actual</span>
-                <span id="countTicket">0 artículos</span>
-              </div>
-              <div class="checkout-seller-bar">
-                <span>Vendedor registrado: <strong id="ticketVendedorLabel">—</strong></span>
-                <span id="ticketRolBadge" class="prov-pill">Ventas</span>
-              </div>
-              <div class="checkout-client-bar">
-                <strong>Cliente:</strong>
-                <select id="ticketClienteSelect">
-                  <option value="">Consumidor Final (CF)</option>
-                </select>
-              </div>
-              <div class="scroll-area">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Producto</th>
-                      <th>Cant.</th>
-                      <th>Subtotal</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody id="ticketBody"></tbody>
-                </table>
-              </div>
-              <div class="checkout-footer">
-                <div class="total-row">
-                  <span>TOTAL:</span>
-                  <span id="totalVenta">Q 0.00</span>
-                </div>
-                <button class="btn-cobrar" onclick="procesarVenta()">Cobrar Venta (F9)</button>
               </div>
             </div>
           </div>
@@ -824,6 +844,54 @@
     </footer>
   </div>
 
+  <!-- VENTANA FLOTANTE DE TICKET -->
+  <aside id="floatingTicket" class="floating-ticket" aria-label="Ticket de venta flotante">
+    <div id="ticketDragHandle" class="ticket-float-header">
+      <div class="ticket-float-title">
+        <span>Ticket de Venta</span>
+        <span id="countTicket">0 artículos</span>
+      </div>
+      <div class="ticket-win-controls">
+        <button type="button" class="ticket-win-btn" title="Minimizar" onclick="minimizarTicketFlotante()">—</button>
+        <button type="button" class="ticket-win-btn" title="Maximizar" onclick="maximizarTicketFlotante()">⤢</button>
+        <button type="button" class="ticket-win-btn" title="Ocultar" onclick="ocultarTicketFlotante()">✕</button>
+      </div>
+    </div>
+
+    <div class="ticket-collapsible-body">
+      <div class="checkout-seller-bar">
+        <span>Vendedor: <strong id="ticketVendedorLabel">—</strong></span>
+        <span id="ticketRolBadge" class="prov-pill">Ventas</span>
+      </div>
+      <div class="checkout-client-bar">
+        <strong>Cliente:</strong>
+        <select id="ticketClienteSelect">
+          <option value="">Consumidor Final (CF)</option>
+        </select>
+      </div>
+      <div class="scroll-area">
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Cant.</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="ticketBody"></tbody>
+        </table>
+      </div>
+      <div class="checkout-footer">
+        <div class="total-row">
+          <span>TOTAL:</span>
+          <span id="totalVenta">Q 0.00</span>
+        </div>
+        <button class="btn-cobrar" onclick="procesarVenta()">Cobrar Venta (F9)</button>
+      </div>
+    </div>
+  </aside>
+
   <!-- VISTA PREVIA EN GRANDE AL PASAR EL PUNTERO SOBRE UN PRODUCTO -->
   <div id="productHoverPreview" class="hover-preview-card" aria-hidden="true">
     <div class="hover-preview-img-wrap">
@@ -1171,6 +1239,7 @@
 
   <script>
     const STORAGE_KEY = 'tienda_pos_pro_state_v13';
+    const TICKET_POS_KEY = 'tienda_pos_pro_ticket_pos_v1';
     const ITEMS_POR_PAGINA = 60;
 
     if ('serviceWorker' in navigator) {
@@ -1238,6 +1307,100 @@
     let ingresosHoy = 0;
     let paginaCaja = 1;
     let paginaInv = 1;
+
+    /* TICKET FLOTANTE: ARRASTRE Y ESTADO */
+    function restaurarPosicionTicket() {
+      const box = document.getElementById('floatingTicket');
+      if (!box) return;
+      try {
+        const raw = localStorage.getItem(TICKET_POS_KEY);
+        if (!raw) return;
+        const pos = JSON.parse(raw);
+        if (typeof pos.left === 'number' && typeof pos.top === 'number') {
+          const maxLeft = Math.max(8, window.innerWidth - 220);
+          const maxTop = Math.max(48, window.innerHeight - 90);
+          box.style.left = Math.min(Math.max(8, pos.left), maxLeft) + 'px';
+          box.style.top = Math.min(Math.max(48, pos.top), maxTop) + 'px';
+          box.style.right = 'auto';
+          box.style.bottom = 'auto';
+        }
+      } catch (_) {}
+    }
+
+    function toggleTicketFlotante() {
+      const box = document.getElementById('floatingTicket');
+      if (!box) return;
+      if (box.classList.contains('open') && !box.classList.contains('minimized')) {
+        box.classList.remove('open');
+      } else {
+        box.classList.add('open');
+        box.classList.remove('minimized');
+        restaurarPosicionTicket();
+      }
+    }
+
+    function minimizarTicketFlotante() {
+      const box = document.getElementById('floatingTicket');
+      if (!box) return;
+      box.classList.remove('maximized');
+      box.classList.toggle('minimized');
+    }
+
+    function maximizarTicketFlotante() {
+      const box = document.getElementById('floatingTicket');
+      if (!box) return;
+      box.classList.add('open');
+      box.classList.remove('minimized');
+      box.classList.toggle('maximized');
+      if (!box.classList.contains('maximized')) {
+        box.style.left = '';
+        box.style.top = '';
+        box.style.right = '20px';
+        box.style.bottom = '38px';
+        restaurarPosicionTicket();
+      }
+    }
+
+    function ocultarTicketFlotante() {
+      const box = document.getElementById('floatingTicket');
+      if (!box) return;
+      box.classList.remove('open', 'maximized', 'minimized');
+    }
+
+    (function initTicketDrag() {
+      const handle = document.getElementById('ticketDragHandle');
+      const box = document.getElementById('floatingTicket');
+      if (!handle || !box) return;
+      let dragging = false, offsetX = 0, offsetY = 0;
+
+      handle.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button') || box.classList.contains('maximized')) return;
+        dragging = true;
+        const rect = box.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+        handle.setPointerCapture(e.pointerId);
+      });
+
+      handle.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const left = Math.min(Math.max(8, e.clientX - offsetX), window.innerWidth - 180);
+        const top = Math.min(Math.max(48, e.clientY - offsetY), window.innerHeight - 70);
+        box.style.left = left + 'px';
+        box.style.top = top + 'px';
+        box.style.right = 'auto';
+        box.style.bottom = 'auto';
+      });
+
+      const stopDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        const rect = box.getBoundingClientRect();
+        try { localStorage.setItem(TICKET_POS_KEY, JSON.stringify({ left: rect.left, top: rect.top })); } catch (_) {}
+      };
+      handle.addEventListener('pointerup', stopDrag);
+      handle.addEventListener('pointercancel', stopDrag);
+    })();
 
     function escapeHtml(valor) {
       return String(valor ?? '')
@@ -1765,6 +1928,7 @@
       if (btn) btn.classList.add('active');
       document.querySelectorAll('.module-screen').forEach(s => s.classList.remove('active'));
       document.getElementById('mod-' + mod).classList.add('active');
+      if (mod !== 'caja') ocultarTicketFlotante();
       actualizarVistas();
     }
 
@@ -1912,6 +2076,7 @@
         return `<tr><td>${escapeHtml(item.nombre)}</td><td><div class="qty-controls"><button type="button" class="btn-qty" onclick="cambiarCantidadCarrito(${idx}, -1)">−</button><span class="qty-val">${item.cantidad}</span><button type="button" class="btn-qty" onclick="cambiarCantidadCarrito(${idx}, 1)">+</button></div></td><td>${fmtMoneda(sub)}</td><td><button type="button" class="btn-mini btn-del" onclick="quitarDelCarrito(${idx})">X</button></td></tr>`;
       }).join('');
       document.getElementById('countTicket').textContent = `${cantTotal} artículos`;
+      document.getElementById('countTicketBadge').textContent = cantTotal;
       document.getElementById('totalVenta').textContent = fmtMoneda(total);
       document.getElementById('kpiVentasCount').textContent = ventasHoy;
       document.getElementById('kpiTotalIngresos').textContent = fmtMoneda(ingresosHoy);
