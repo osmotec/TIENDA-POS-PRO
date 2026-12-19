@@ -322,6 +322,7 @@
       display: flex; align-items: center; justify-content: space-between; padding: 0 12px; flex-shrink: 0;
     }
     .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #22c55e; margin-right: 6px; }
+    .status-dot.offline { background: #f59e0b; }
 
     /* HOVER PREVIEW */
     .hover-preview-card {
@@ -456,7 +457,6 @@
       100% { transform: scale(1.16); opacity: 0; border-color: rgba(56, 189, 248, 0); }
     }
 
-    /* OJO ANIMADO QUE SIGUE AL PUNTERO Y LLORA AL TOCAR / CLIC */
     .halo-eye-wrap {
       position: relative;
       z-index: 3;
@@ -517,7 +517,6 @@
       background: rgba(255, 255, 255, 0.95);
     }
 
-    /* LÁGRIMAS */
     .halo-eye-tear {
       position: absolute;
       bottom: -8px;
@@ -534,19 +533,10 @@
     .halo-eye-tear.tear-right { right: 26px; }
     .halo-eye-tear.tear-center { left: 50%; margin-left: -8px; width: 14px; height: 21px; }
 
-    .halo-eye-wrap.is-crying {
-      animation: haloEyeCrySquint 0.95s ease-in-out;
-      border-color: #bae6fd;
-    }
-    .halo-eye-wrap.is-crying .halo-eye-tear.tear-left {
-      animation: tearDropLeft 1.05s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
-    }
-    .halo-eye-wrap.is-crying .halo-eye-tear.tear-right {
-      animation: tearDropRight 1.12s cubic-bezier(0.25, 0.85, 0.35, 1) 0.08s forwards;
-    }
-    .halo-eye-wrap.is-crying .halo-eye-tear.tear-center {
-      animation: tearDropCenter 1.18s cubic-bezier(0.25, 0.85, 0.35, 1) 0.16s forwards;
-    }
+    .halo-eye-wrap.is-crying { animation: haloEyeCrySquint 0.95s ease-in-out; border-color: #bae6fd; }
+    .halo-eye-wrap.is-crying .halo-eye-tear.tear-left { animation: tearDropLeft 1.05s cubic-bezier(0.25, 0.85, 0.35, 1) forwards; }
+    .halo-eye-wrap.is-crying .halo-eye-tear.tear-right { animation: tearDropRight 1.12s cubic-bezier(0.25, 0.85, 0.35, 1) 0.08s forwards; }
+    .halo-eye-wrap.is-crying .halo-eye-tear.tear-center { animation: tearDropCenter 1.18s cubic-bezier(0.25, 0.85, 0.35, 1) 0.16s forwards; }
 
     @keyframes haloEyeCrySquint {
       0% { transform: scale(1, 1); }
@@ -574,48 +564,23 @@
       95% { transform: scaleY(0.08); }
     }
 
-    /* 3 filas (órbitas) de círculos girando alrededor del círculo grande */
-    .orbit-ring {
-      position: absolute;
-      border-radius: 999px;
-      pointer-events: none;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 0;
-    }
-    .orbit-ring span {
-      position: absolute;
-      border-radius: 999px;
-      display: block;
-    }
-    .orbit-ring.ring-1 {
-      width: 356px;
-      height: 356px;
-      animation: orbitSpinCW 11s linear infinite;
-    }
+    .orbit-ring { position: absolute; border-radius: 999px; pointer-events: none; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 0; }
+    .orbit-ring span { position: absolute; border-radius: 999px; display: block; }
+    .orbit-ring.ring-1 { width: 356px; height: 356px; animation: orbitSpinCW 11s linear infinite; }
     .orbit-ring.ring-1 span { width: 10px; height: 10px; background: #ea580c; box-shadow: 0 0 8px rgba(234, 88, 12, 0.55); }
     .orbit-ring.ring-1 span:nth-child(1) { top: -5px; left: 50%; transform: translateX(-50%); }
     .orbit-ring.ring-1 span:nth-child(2) { bottom: -5px; left: 50%; transform: translateX(-50%); }
     .orbit-ring.ring-1 span:nth-child(3) { left: -5px; top: 50%; transform: translateY(-50%); }
     .orbit-ring.ring-1 span:nth-child(4) { right: -5px; top: 50%; transform: translateY(-50%); }
 
-    .orbit-ring.ring-2 {
-      width: 404px;
-      height: 404px;
-      animation: orbitSpinCCW 16s linear infinite;
-    }
+    .orbit-ring.ring-2 { width: 404px; height: 404px; animation: orbitSpinCCW 16s linear infinite; }
     .orbit-ring.ring-2 span { width: 13px; height: 13px; background: #fb923c; opacity: 0.9; box-shadow: 0 0 10px rgba(251, 146, 60, 0.5); }
     .orbit-ring.ring-2 span:nth-child(1) { top: 8%; left: 16%; }
     .orbit-ring.ring-2 span:nth-child(2) { top: 8%; right: 16%; }
     .orbit-ring.ring-2 span:nth-child(3) { bottom: 8%; left: 16%; }
     .orbit-ring.ring-2 span:nth-child(4) { bottom: 8%; right: 16%; }
 
-    .orbit-ring.ring-3 {
-      width: 452px;
-      height: 452px;
-      animation: orbitSpinCW 22s linear infinite;
-    }
+    .orbit-ring.ring-3 { width: 452px; height: 452px; animation: orbitSpinCW 22s linear infinite; }
     .orbit-ring.ring-3 span { width: 8px; height: 8px; background: #fdba74; opacity: 0.85; }
     .orbit-ring.ring-3 span:nth-child(1) { top: -4px; left: 50%; transform: translateX(-50%); }
     .orbit-ring.ring-3 span:nth-child(2) { bottom: -4px; left: 50%; transform: translateX(-50%); }
@@ -678,7 +643,6 @@
     }
     .pill-input:focus { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.16); outline: none; }
 
-    /* OJO SVG ANIMADO */
     .pill-eye-btn {
       position: absolute; right: 10px; width: 28px; height: 28px;
       border: none; border-radius: 999px; background: transparent;
@@ -687,10 +651,7 @@
     }
     .pill-eye-btn:hover { color: #ea580c; background: #ffedd5; }
     .pill-eye-btn svg { width: 18px; height: 18px; overflow: visible; }
-    .pill-eye-btn .eye-pupil {
-      transform-origin: 12px 12px; transition: transform 0.22s ease;
-      animation: eyeLookAround 4.2s ease-in-out infinite;
-    }
+    .pill-eye-btn .eye-pupil { transform-origin: 12px 12px; transition: transform 0.22s ease; animation: eyeLookAround 4.2s ease-in-out infinite; }
     .pill-eye-btn:hover .eye-pupil { animation: none; transform: translate(2.2px, -0.6px); }
     .pill-eye-btn.is-visible { color: #ea580c; }
     .pill-eye-btn.is-visible .eye-lid { opacity: 0; }
@@ -718,9 +679,7 @@
       box-shadow: 0 10px 22px rgba(234, 88, 12, 0.28);
     }
     .btn-login-grad:hover { filter: brightness(1.04); }
-    .login-card .modal-footer {
-      background: transparent; border-top: 1px solid #ffedd5; padding: 12px 26px 22px;
-    }
+    .login-card .modal-footer { background: transparent; border-top: 1px solid #ffedd5; padding: 12px 26px 22px; }
     .login-shake { animation: loginShake 0.28s ease; }
     @keyframes loginShake {
       0%, 100% { transform: translateX(0); }
@@ -728,7 +687,6 @@
       75% { transform: translateX(6px); }
     }
 
-    /* RESPONSIVE MÓVIL */
     @media (max-width: 900px) {
       .workspace { flex-direction: column; }
       .sidebar { width: 100%; flex-direction: row; padding: 4px; overflow-x: auto; overflow-y: hidden; flex-shrink: 0; }
@@ -760,15 +718,8 @@
       .orbit-ring.ring-3 span { width: 5px; height: 5px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .login-mascot-halo,
-      .halo-eye-wrap,
-      .halo-eye-tear,
-      .orbit-ring,
-      .stock-alert-anim,
-      .pill-eye-btn,
-      .pill-eye-btn .eye-pupil {
-        animation: none !important;
-      }
+      .login-mascot-halo, .halo-eye-wrap, .halo-eye-tear, .orbit-ring,
+      .stock-alert-anim, .pill-eye-btn, .pill-eye-btn .eye-pupil { animation: none !important; }
       .halo-eye-iris { transition: none !important; }
     }
   </style>
@@ -1245,15 +1196,16 @@
             </div>
 
             <div class="settings-card">
-              <h3>Respaldo y Datos Locales</h3>
+              <h3>Respaldo y Datos Locales (Offline)</h3>
               <div class="action-group" style="flex-wrap:wrap;">
+                <button type="button" class="btn-secondary" onclick="forzarRespaldoIndexedDB()">Guardar espejo IndexedDB</button>
                 <button type="button" class="btn-secondary" onclick="exportarRespaldoJSON()">Exportar Respaldo (.json)</button>
                 <label class="btn-secondary" style="cursor:pointer;">
                   Importar Respaldo (.json)
                   <input type="file" id="importarJsonFile" accept="application/json" style="display:none;" onchange="importarRespaldoJSON(event)" />
                 </label>
               </div>
-              <span class="photo-hint">Para 1,500+ productos, usa rutas o URLs de fotos (ej. <code>fotos/SKU-1001.webp</code>) para mantener el almacenamiento ligero.</span>
+              <span class="photo-hint">El estado se guarda automáticamente en <code>localStorage</code> y en <code>IndexedDB</code>. Para 1,500+ productos, usa rutas locales (ej. <code>fotos/SKU-1001.webp</code>).</span>
             </div>
           </div>
         </section>
@@ -1261,7 +1213,11 @@
     </div>
 
     <footer class="status-bar">
-      <div><span class="status-dot"></span><span id="statusBarBrand">OSMOPOS PRO</span> • Listo para operar (F2: Buscar | F9: Cobrar)</div>
+      <div>
+        <span id="netStatusDot" class="status-dot"></span>
+        <span id="netStatusText">Online</span> •
+        <span id="statusBarBrand">OSMOPOS PRO</span> • Listo para operar (F2: Buscar | F9: Cobrar)
+      </div>
       <div id="clockDisplay"></div>
     </footer>
   </div>
@@ -1749,11 +1705,81 @@
 
   <script>
     const STORAGE_KEY = 'osmopos_pro_state_v17';
+    const IDB_NAME = 'osmopos_offline_db';
+    const IDB_STORE = 'snapshots';
     const TICKET_POS_KEY = 'osmopos_pro_ticket_pos_v1';
     const ITEMS_POR_PAGINA = 60;
 
+    function actualizarEstadoRed() {
+      const online = navigator.onLine;
+      const dot = document.getElementById('netStatusDot');
+      const txt = document.getElementById('netStatusText');
+      if (dot) dot.classList.toggle('offline', !online);
+      if (txt) txt.textContent = online ? 'Online' : 'Offline (Local)';
+    }
+
+    window.addEventListener('online', actualizarEstadoRed);
+    window.addEventListener('offline', actualizarEstadoRed);
+
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(console.error);
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(console.error);
+      });
+    }
+
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
+    }
+
+    function openOfflineSnapshotDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('IndexedDB no disponible'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE, { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function guardarSnapshotIndexedDB(payloadObj) {
+      try {
+        const db = await openOfflineSnapshotDB();
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put({
+          key: STORAGE_KEY,
+          updatedAt: Date.now(),
+          data: payloadObj
+        });
+      } catch (_) {}
+    }
+
+    async function leerSnapshotIndexedDB() {
+      try {
+        const db = await openOfflineSnapshotDB();
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const store = tx.objectStore(IDB_STORE);
+        return await new Promise((resolve) => {
+          const r = store.get(STORAGE_KEY);
+          r.onsuccess = () => resolve(r.result ? r.result.data : null);
+          r.onerror = () => resolve(null);
+        });
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function forzarRespaldoIndexedDB() {
+      const snapshot = {
+        productos, proveedores, clientes, usuarios, historialVentas,
+        operadorActivoId, ajustes, ventasHoy, ingresosHoy
+      };
+      await guardarSnapshotIndexedDB(snapshot);
+      alert('Espejo local en IndexedDB actualizado.');
     }
 
     let deferredPrompt;
@@ -1966,10 +1992,7 @@
       return usuarios.find(u => u.id === operadorActivoId) || null;
     }
 
-    /* PERÍODO ACTIVO EN REPORTES */
     let periodoReporte = 'dia';
-
-    /* ESTADO DE EFECTIVO Y VUELTOS EN TICKET */
     let modoPagoExacto = true;
     let billeteSeleccionado = null;
     let efectivoRecibidoManual = 0;
@@ -2047,7 +2070,6 @@
       }
     }
 
-    /* SEGUIMIENTO DEL OJO + LLANTO AL CLIC / TOQUE */
     (function initHaloEyeTracker() {
       const wrap = document.getElementById('haloEyeWrap');
       const halo = document.getElementById('loginMascotHalo');
@@ -2315,7 +2337,6 @@
       };
     }
 
-    /* TICKET FLOTANTE */
     function restaurarPosicionTicket() {
       const box = document.getElementById('floatingTicket');
       if (!box || box.classList.contains('maximized')) return;
@@ -2492,6 +2513,23 @@
       return Boolean(op && normalizarRol(op.rol) === 'Administrador');
     }
 
+    function aplicarDatosCargados(data) {
+      productos = Array.isArray(data.productos)
+        ? data.productos.map(p => ({ ...p, lote: p.lote || '', fechaVencimiento: normalizarFechaISO(p.fechaVencimiento) || (p.fechaVencimiento || '') }))
+        : PRODUCTOS_INICIALES.map(p => ({ ...p }));
+      proveedores = Array.isArray(data.proveedores) && data.proveedores.length > 0 ? data.proveedores : PROVEEDORES_INICIALES.map(p => ({ ...p }));
+      clientes = Array.isArray(data.clientes) && data.clientes.length > 0 ? data.clientes : CLIENTES_INICIALES.map(c => ({ ...c }));
+      usuarios = Array.isArray(data.usuarios) && data.usuarios.length > 0
+        ? data.usuarios.map(u => ({ ...u, rol: normalizarRol(u.rol) }))
+        : USUARIOS_INICIALES.map(u => ({ ...u }));
+      historialVentas = Array.isArray(data.historialVentas) ? data.historialVentas : [];
+      operadorActivoId = data.operadorActivoId || usuarios[0].id;
+      ajustes = { ...AJUSTES_INICIALES, ...(data.ajustes || {}) };
+      recalcularTotalesDia(obtenerFechaLocalISO());
+      sincronizarCatalogos();
+      cargarFormularioAjustes();
+    }
+
     function cargarEstado() {
       try {
         const raw =
@@ -2502,26 +2540,13 @@
           localStorage.getItem('tienda_pos_pro_state_v13') ||
           localStorage.getItem('tienda_pos_pro_state_v12');
         if (raw) {
-          const data = JSON.parse(raw);
-          productos = Array.isArray(data.productos)
-            ? data.productos.map(p => ({ ...p, lote: p.lote || '', fechaVencimiento: normalizarFechaISO(p.fechaVencimiento) || (p.fechaVencimiento || '') }))
-            : PRODUCTOS_INICIALES.map(p => ({ ...p }));
-          proveedores = Array.isArray(data.proveedores) && data.proveedores.length > 0 ? data.proveedores : PROVEEDORES_INICIALES.map(p => ({ ...p }));
-          clientes = Array.isArray(data.clientes) && data.clientes.length > 0 ? data.clientes : CLIENTES_INICIALES.map(c => ({ ...c }));
-          usuarios = Array.isArray(data.usuarios) && data.usuarios.length > 0
-            ? data.usuarios.map(u => ({ ...u, rol: normalizarRol(u.rol) }))
-            : USUARIOS_INICIALES.map(u => ({ ...u }));
-          historialVentas = Array.isArray(data.historialVentas) ? data.historialVentas : [];
-          operadorActivoId = data.operadorActivoId || usuarios[0].id;
-          ajustes = { ...AJUSTES_INICIALES, ...(data.ajustes || {}) };
-          recalcularTotalesDia(obtenerFechaLocalISO());
-          sincronizarCatalogos();
-          cargarFormularioAjustes();
+          aplicarDatosCargados(JSON.parse(raw));
           return;
         }
       } catch (err) {
-        console.error('Error leyendo estado:', err);
+        console.error('Error leyendo estado en localStorage:', err);
       }
+
       productos = PRODUCTOS_INICIALES.map(p => ({ ...p }));
       proveedores = PROVEEDORES_INICIALES.map(p => ({ ...p }));
       clientes = CLIENTES_INICIALES.map(c => ({ ...c }));
@@ -2533,16 +2558,26 @@
       ingresosHoy = 0;
       sincronizarCatalogos();
       cargarFormularioAjustes();
+
+      leerSnapshotIndexedDB().then((snap) => {
+        if (snap && Array.isArray(snap.productos)) {
+          aplicarDatosCargados(snap);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snap)); } catch (_) {}
+          actualizarVistas();
+        }
+      });
     }
 
     function guardarEstado() {
+      const snapshot = {
+        productos, proveedores, clientes, usuarios, historialVentas, operadorActivoId, ajustes, ventasHoy, ingresosHoy
+      };
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          productos, proveedores, clientes, usuarios, historialVentas, operadorActivoId, ajustes, ventasHoy, ingresosHoy
-        }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
       } catch (err) {
         alert('No se pudo guardar en localStorage (límite de espacio alcanzado). Usa rutas/URLs de fotos en lugar de imágenes pesadas en Base64.');
       }
+      guardarSnapshotIndexedDB(snapshot);
     }
 
     /* LOGIN VISUAL + OJO ANIMADO */
@@ -3178,7 +3213,6 @@
       resaltarBilleteActivo();
       actualizarCalculoVuelto(total);
 
-      /* REPORTES: DÍA, 7 DÍAS, MES Y AÑO + GANANCIA */
       const rep = obtenerDatosPeriodoReporte();
       document.getElementById('kpiVentasLabel').textContent = `Ventas Válidas (${rep.tituloPeriodo})`;
       document.getElementById('kpiIngresosLabel').textContent = `Total Ventas (${rep.tituloPeriodo})`;
@@ -3326,6 +3360,7 @@
       const ahora = new Date();
       const ventaObj = {
         id: `vta-${Date.now()}`,
+        clientTxId: (crypto && crypto.randomUUID) ? crypto.randomUUID() : `tx-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         folio: `T-${String(historialVentas.length + 1).padStart(5, '0')}`,
         fechaISO: obtenerFechaLocalISO(ahora),
         hora: ahora.toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' }),
@@ -3886,6 +3921,7 @@
 
     setInterval(() => { document.getElementById('clockDisplay').textContent = new Date().toLocaleString('es-GT'); }, 1000);
 
+    actualizarEstadoRed();
     cargarEstado();
     asegurarControlesReporte();
     actualizarVistas();
