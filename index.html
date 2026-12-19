@@ -385,7 +385,42 @@
       position: relative; width: 310px; height: 310px; border-radius: 999px;
       background: linear-gradient(145deg, #fb923c, #ea580c);
       box-shadow: 0 24px 60px rgba(234, 88, 12, 0.25); z-index: 0;
+      display: flex; align-items: center; justify-content: center;
       animation: haloPulse 4.6s ease-in-out infinite;
+    }
+
+    .halo-pos-word {
+      position: relative;
+      z-index: 2;
+      font-size: 74px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.94);
+      text-shadow: 0 8px 24px rgba(124, 45, 18, 0.42);
+      user-select: none;
+      pointer-events: none;
+      transform: translateX(0.07em);
+      animation: posWordFloat 2.8s ease-in-out infinite, posWordGlow 3.6s ease-in-out infinite;
+    }
+
+    @keyframes posWordFloat {
+      0%, 100% {
+        transform: translateX(0.07em) translateY(0px) scale(1);
+      }
+      50% {
+        transform: translateX(0.07em) translateY(-7px) scale(1.05);
+      }
+    }
+
+    @keyframes posWordGlow {
+      0%, 100% {
+        opacity: 0.86;
+        filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0));
+      }
+      50% {
+        opacity: 1;
+        filter: drop-shadow(0 0 18px rgba(255, 237, 213, 0.78));
+      }
     }
 
     /* 3 filas (órbitas) de círculos girando alrededor del círculo grande */
@@ -561,6 +596,7 @@
       .login-stage { grid-template-columns: 1fr; max-width: 420px; gap: 10px; }
       .login-mascot-panel { min-height: 150px; }
       .login-mascot-halo { width: 150px; height: 150px; }
+      .halo-pos-word { font-size: 36px; letter-spacing: 0.12em; }
       .orbit-ring.ring-1 { width: 178px; height: 178px; }
       .orbit-ring.ring-2 { width: 204px; height: 204px; }
       .orbit-ring.ring-3 { width: 230px; height: 230px; }
@@ -571,6 +607,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .login-mascot-halo,
+      .halo-pos-word,
       .orbit-ring,
       .stock-alert-anim,
       .pill-eye-btn,
@@ -1091,7 +1128,9 @@
   <div id="modalLogin" class="modal-backdrop open">
     <div class="login-stage">
       <div class="login-mascot-panel">
-        <div class="login-mascot-halo"></div>
+        <div class="login-mascot-halo">
+          <span class="halo-pos-word" aria-hidden="true">POS</span>
+        </div>
         <div class="orbit-ring ring-1" aria-hidden="true">
           <span></span><span></span><span></span><span></span>
         </div>
