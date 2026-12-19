@@ -139,9 +139,41 @@
       background: #f8fafc; color: #94a3b8; font-size: 9px; display: flex; align-items: center; justify-content: center; text-align: center;
     }
 
-    /* BADGES */
+    /* BADGES Y ALERTA DE STOCK */
     .stock-ok { color: var(--success); font-weight: 600; }
     .stock-low { color: var(--danger); font-weight: 700; }
+    @keyframes stockAlertPulse {
+      0%, 100% {
+        background-color: #fef2f2;
+        color: #b91c1c;
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.25);
+      }
+      50% {
+        background-color: #fee2e2;
+        color: #991b1b;
+        box-shadow: 0 0 0 5px rgba(220, 38, 38, 0);
+      }
+    }
+    .stock-alert-anim {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid #fca5a5;
+      font-weight: 800;
+      animation: stockAlertPulse 1.8s ease-in-out infinite;
+    }
+    .stock-zero-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      font-weight: 800;
+    }
     .cat-pill, .prov-pill { background: #f1f5f9; border: 1px solid #e2e8f0; padding: 2px 6px; border-radius: 4px; font-size: 11px; white-space: nowrap; }
     .iva-tag { display: block; font-size: 10px; color: var(--text-muted); }
     .margin-pill { font-weight: 700; }
@@ -540,6 +572,7 @@
     @media (prefers-reduced-motion: reduce) {
       .login-mascot-halo,
       .orbit-ring,
+      .stock-alert-anim,
       .pill-eye-btn,
       .pill-eye-btn .eye-pupil {
         animation: none !important;
@@ -1930,6 +1963,27 @@
       return isNaN(n) || n < 0 ? 5 : n;
     }
 
+    function obtenerMapaVentasPorCodigo() {
+      const conteo = new Map();
+      for (const v of historialVentas) {
+        if ((v.estado || 'Activa') === 'Anulada') continue;
+        if (!Array.isArray(v.items)) continue;
+        for (const it of v.items) {
+          const cod = String(it.codigo || '').trim();
+          if (!cod) continue;
+          conteo.set(cod, (conteo.get(cod) || 0) + (Number(it.cantidad) || 0));
+        }
+      }
+      return conteo;
+    }
+
+    function obtenerClaseStockCaja(stock, umbral) {
+      const n = Number(stock) || 0;
+      if (n <= 0) return 'stock-zero-badge';
+      if (n <= umbral) return 'stock-alert-anim';
+      return 'stock-ok';
+    }
+
     function paginarLista(lista, pagina) {
       const totalPaginas = Math.max(1, Math.ceil(lista.length / ITEMS_POR_PAGINA));
       const pagSegura = Math.min(Math.max(1, pagina), totalPaginas);
@@ -2228,29 +2282,39 @@
       sincronizarCatalogos();
       const umbral = getUmbralStock();
 
+      const ventasPorCodigo = obtenerMapaVentasPorCodigo();
       const filtroCaja = document.getElementById('barcodeInput').value.trim().toLowerCase();
-      const filtradosCaja = productos.filter(p =>
-        p.codigo.toLowerCase().includes(filtroCaja) ||
-        p.nombre.toLowerCase().includes(filtroCaja) ||
-        (p.categoria || '').toLowerCase().includes(filtroCaja) ||
-        (p.proveedor || '').toLowerCase().includes(filtroCaja)
-      );
+      const filtradosCaja = productos
+        .filter(p =>
+          p.codigo.toLowerCase().includes(filtroCaja) ||
+          p.nombre.toLowerCase().includes(filtroCaja) ||
+          (p.categoria || '').toLowerCase().includes(filtroCaja) ||
+          (p.proveedor || '').toLowerCase().includes(filtroCaja)
+        )
+        .sort((a, b) => {
+          const diff = (ventasPorCodigo.get(b.codigo) || 0) - (ventasPorCodigo.get(a.codigo) || 0);
+          if (diff !== 0) return diff;
+          return String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es');
+        });
 
       const pagCaja = paginarLista(filtradosCaja, paginaCaja);
       paginaCaja = pagCaja.paginaActual;
-      document.getElementById('countCatalogo').textContent = `${pagCaja.totalItems} ítems`;
+      document.getElementById('countCatalogo').textContent = `${pagCaja.totalItems} ítems (más vendidos)`;
       document.getElementById('cajaPageInfo').textContent = `Página ${pagCaja.paginaActual} de ${pagCaja.totalPaginas}`;
       document.getElementById('btnCajaPrev').disabled = pagCaja.paginaActual <= 1;
       document.getElementById('btnCajaNext').disabled = pagCaja.paginaActual >= pagCaja.totalPaginas;
 
       document.getElementById('catalogoBody').innerHTML = pagCaja.items.map(p => {
         const codJs = escapeJsStr(p.codigo);
+        const stockNum = Number(p.stock) || 0;
+        const stockCls = obtenerClaseStockCaja(stockNum, umbral);
+        const alertaTxt = (stockNum > 0 && stockNum <= umbral) ? ' ¡Bajo!' : '';
         return `<tr onclick="agregarAlCarrito('${codJs}')" onmouseenter="mostrarVistaPreviaProducto(event, '${codJs}')" onmousemove="moverVistaPreviaProducto(event)" onmouseleave="ocultarVistaPreviaProducto()">
           <td>${renderMiniatura(p.imagen, p.nombre)}</td>
           <td><strong>${escapeHtml(p.codigo)}</strong></td>
           <td>${escapeHtml(p.nombre)}</td>
           <td>${escapeHtml(p.unidad || 'Pieza')}</td>
-          <td class="${Number(p.stock) <= umbral ? 'stock-low' : 'stock-ok'}">${formatStock(p.stock, p.unidad)}</td>
+          <td><span class="${stockCls}">${formatStock(stockNum, p.unidad)}${alertaTxt}</span></td>
           <td><strong>${fmtMoneda(p.precio)}</strong></td>
         </tr>`;
       }).join('');
