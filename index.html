@@ -25,7 +25,7 @@
       --whatsapp: #16a34a;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body { height: 100%; overflow: hidden; background: var(--bg-app); color: var(--text-main); font-size: 13px; }
 
     .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
@@ -203,14 +203,13 @@
     /* MODALES */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); display: none;
-      align-items: center; justify-content: center; z-index: 1000; padding: 12px;
+      align-items: center; justify-content: center; z-index: 1000; padding: 12px; overflow-y: auto;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
       background: #fff; width: 100%; max-width: 520px; border-radius: 8px;
       overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.3); max-height: 92vh; display: flex; flex-direction: column;
     }
-    .login-card { max-width: 390px; }
     .modal-header {
       background: var(--bg-dark); color: #fff; padding: 10px 14px;
       display: flex; justify-content: space-between; align-items: center; font-weight: 700;
@@ -231,8 +230,112 @@
     .photo-hint { font-size: 11px; color: var(--text-muted); line-height: 1.3; }
     .input-with-btn { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .margin-preview { display: flex; justify-content: space-between; background: #f8fafc; padding: 7px 10px; border-radius: 4px; border: 1px solid var(--border-light); font-size: 12.5px; }
-    .login-error { display: none; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 7px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+    .login-error { display: none; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; text-align: center; }
     .login-error.show { display: block; }
+
+    /* LOGIN ESTILO REFERENCIA (SIN ALTERAR DATOS) */
+    #modalLogin.modal-backdrop {
+      background: radial-gradient(circle at 18% 55%, rgba(251, 146, 60, 0.35), transparent 48%),
+                  linear-gradient(125deg, #fff7ed 0%, #ffedd5 42%, #f8fafc 100%);
+      padding: 18px;
+    }
+    .login-stage {
+      width: 100%;
+      max-width: 860px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: center;
+      gap: 24px;
+    }
+    .login-mascot-panel {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 360px;
+    }
+    .login-mascot-halo {
+      position: absolute;
+      width: 290px;
+      height: 290px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #fb923c, #ea580c);
+      opacity: 0.9;
+      z-index: 0;
+    }
+    .login-mascot-img {
+      position: relative;
+      z-index: 1;
+      max-width: 100%;
+      max-height: 410px;
+      object-fit: contain;
+      filter: drop-shadow(0 18px 28px rgba(15, 23, 42, 0.22));
+    }
+    .login-card {
+      max-width: 410px;
+      width: 100%;
+      justify-self: center;
+      background: linear-gradient(180deg, #ffffff 0%, #fffaf5 100%);
+      border: 1px solid #fed7aa;
+      border-radius: 22px;
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.14);
+      color: var(--text-main);
+    }
+    .login-card .modal-body { padding: 20px 22px 14px; gap: 11px; }
+    .login-head { text-align: center; margin-bottom: 2px; }
+    .login-emblem {
+      width: 44px; height: 34px; margin: 0 auto 8px;
+      border-radius: 10px; background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff; font-weight: 900; font-size: 12px;
+      display: flex; align-items: center; justify-content: center; letter-spacing: 0.5px;
+    }
+    .login-title { font-size: 22px; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
+    .login-subtitle { font-size: 12.5px; color: #64748b; margin-top: 2px; }
+    .role-pills {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: #f1f5f9; padding: 4px; border-radius: 999px; border: 1px solid #e2e8f0;
+    }
+    .role-pill-btn {
+      border: none; background: transparent; color: #475569;
+      padding: 7px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .role-pill-btn.active {
+      background: linear-gradient(90deg, #f97316, #ea580c);
+      color: #fff; box-shadow: 0 6px 14px rgba(234, 88, 12, 0.28);
+    }
+    .login-quick-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .login-chip {
+      border: 1px solid #fed7aa; background: #fff; color: #9a3412;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .login-chip.active { background: #ffedd5; border-color: #f97316; color: #7c2d12; }
+    .pill-input-wrap { position: relative; display: flex; align-items: center; }
+    .pill-input {
+      width: 100%; padding: 10px 40px 10px 14px;
+      border: 1px solid #e2e8f0; border-radius: 999px;
+      background: #ffffff; color: #0f172a; font-size: 13px;
+    }
+    .pill-input:focus { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.16); outline: none; }
+    .pill-eye-btn {
+      position: absolute; right: 12px; border: none; background: transparent;
+      color: #64748b; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn-login-grad {
+      width: 100%; padding: 11px 16px; border: none; border-radius: 999px;
+      background: linear-gradient(90deg, #fb923c 0%, #ea580c 100%);
+      color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 10px 20px rgba(234, 88, 12, 0.28);
+    }
+    .btn-login-grad:hover { filter: brightness(1.04); }
+    .login-card .modal-footer {
+      background: transparent; border-top: 1px solid #ffedd5; padding: 12px 22px 18px;
+    }
+    .login-shake { animation: loginShake 0.28s ease; }
+    @keyframes loginShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
 
     /* RESPONSIVE MÓVIL */
     @media (max-width: 900px) {
@@ -244,6 +347,12 @@
       .settings-grid { grid-template-columns: 1fr; }
       .form-grid-2, .input-with-btn { grid-template-columns: 1fr; }
       .operator-pill { display: none; }
+    }
+    @media (max-width: 820px) {
+      .login-stage { grid-template-columns: 1fr; max-width: 420px; gap: 10px; }
+      .login-mascot-panel { min-height: 150px; }
+      .login-mascot-halo { width: 150px; height: 150px; }
+      .login-mascot-img { max-height: 165px; }
     }
   </style>
 </head>
@@ -377,10 +486,10 @@
             </div>
             <div class="action-group">
               <button class="btn-excel" onclick="exportarInventarioExcel()">
-                <span>📊 Exportar a Excel</span>
+                <span>Exportar a Excel</span>
               </button>
               <button class="btn-whatsapp" onclick="abrirModalWhatsAppAgotados()">
-                <span>📲 Enviar Agotados WhatsApp (<span id="countAgotadosBtn">0</span>)</span>
+                <span>Enviar Agotados WhatsApp (<span id="countAgotadosBtn">0</span>)</span>
               </button>
               <button class="btn-primary" onclick="abrirModalProducto()">+ Nuevo Producto</button>
             </div>
@@ -686,7 +795,7 @@
               <div class="action-group" style="flex-wrap:wrap;">
                 <button type="button" class="btn-secondary" onclick="descargarPlantillaInventarioExcel()">Descargar Plantilla (.xls)</button>
                 <label class="btn-excel" style="cursor:pointer;">
-                  <span>📥 Importar Excel (.csv / .xls)</span>
+                  <span>Importar Excel (.csv / .xls)</span>
                   <input type="file" id="importarInventarioExcelFile" accept=".csv,.xls,.xlsx,text/csv,application/vnd.ms-excel" style="display:none;" onchange="importarInventarioDesdeExcel(event)" />
                 </label>
               </div>
@@ -729,38 +838,60 @@
     </div>
   </div>
 
-  <!-- MODAL INICIO DE SESIÓN -->
+  <!-- MODAL INICIO DE SESIÓN (ESTILO REFERENCIA) -->
   <div id="modalLogin" class="modal-backdrop open">
-    <div class="modal-card login-card">
-      <div class="modal-header">
-        <span>Iniciar Sesión — TIENDA POS PRO</span>
+    <div class="login-stage">
+      <div class="login-mascot-panel">
+        <div class="login-mascot-halo"></div>
+        <img
+          id="loginMascotImg"
+          src="./fotos/osmo-login.webp"
+          alt="Mascota"
+          class="login-mascot-img"
+          onerror="this.style.display='none'"
+        />
       </div>
-      <form id="formLogin" onsubmit="iniciarSesion(event)">
-        <div class="modal-body">
-          <div id="loginErrorBox" class="login-error">Usuario o clave incorrectos, o cuenta inactiva.</div>
 
-          <div class="form-field">
-            <label for="loginRolDeseado">Tipo de acceso</label>
-            <select id="loginRolDeseado" onchange="sugerirUsuarioPorRol()">
-              <option value="Administrador">Administrador</option>
-              <option value="Ventas">Ventas</option>
-            </select>
+      <div id="loginCardBox" class="modal-card login-card">
+        <form id="formLogin" onsubmit="iniciarSesion(event)">
+          <div class="modal-body">
+            <div class="login-head">
+              <div class="login-emblem">POS</div>
+              <div id="loginTitleText" class="login-title">TIENDA POS PRO</div>
+              <div class="login-subtitle">Acceso de caja y administración</div>
+            </div>
+
+            <div id="loginErrorBox" class="login-error">Usuario o clave incorrectos, o cuenta inactiva.</div>
+
+            <input type="hidden" id="loginRolDeseado" value="Administrador" />
+            <div class="role-pills">
+              <button type="button" id="pillRolAdmin" class="role-pill-btn active" onclick="setRolLoginVisual('Administrador')">Administrador</button>
+              <button type="button" id="pillRolVentas" class="role-pill-btn" onclick="setRolLoginVisual('Ventas')">Ventas</button>
+            </div>
+
+            <div id="loginQuickChips" class="login-quick-chips"></div>
+
+            <div class="form-field">
+              <label for="loginUsuario">Usuario</label>
+              <div class="pill-input-wrap">
+                <input type="text" id="loginUsuario" class="pill-input" required autocomplete="username" placeholder="Usuario" oninput="renderLoginChips()" />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="loginClave">Clave / PIN</label>
+              <div class="pill-input-wrap">
+                <input type="password" id="loginClave" class="pill-input" required autocomplete="current-password" placeholder="Clave" />
+                <button type="button" class="pill-eye-btn" onclick="toggleLoginClave()">Ver</button>
+              </div>
+            </div>
           </div>
 
-          <div class="form-field">
-            <label for="loginUsuario">Nombre de usuario</label>
-            <input type="text" id="loginUsuario" required autocomplete="username" placeholder="Usuario" />
+          <div class="modal-footer">
+            <button type="submit" class="btn-login-grad">Entrar →</button>
           </div>
-
-          <div class="form-field">
-            <label for="loginClave">Clave / PIN</label>
-            <input type="password" id="loginClave" required autocomplete="current-password" placeholder="Clave" />
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="submit" class="btn-primary" style="width:100%;">Ingresar al Sistema</button>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -1108,6 +1239,21 @@
     let paginaCaja = 1;
     let paginaInv = 1;
 
+    function escapeHtml(valor) {
+      return String(valor ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeJsStr(valor) {
+      return String(valor ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;');
+    }
+
     function esDispositivoTactil() {
       return window.matchMedia && !window.matchMedia('(hover: hover)').matches;
     }
@@ -1156,7 +1302,7 @@
       let top = event.clientY + offset;
 
       if (left + cardW > window.innerWidth - 10) left = Math.max(10, event.clientX - cardW - offset);
-      if (top + cardH > window.innerHeight - 10) top = Math.max(10, window.innerHeight - cardH - 10);
+      if (top + cardH > window.innerHeight - 10) top = Math.max(10, event.clientHeight - cardH - 10);
 
       card.style.left = left + 'px';
       card.style.top = top + 'px';
@@ -1225,18 +1371,60 @@
       }
     }
 
+    /* LOGIN VISUAL + VALIDACIÓN INTACTA */
+    function renderLoginChips() {
+      const rol = document.getElementById('loginRolDeseado').value;
+      const usrActual = document.getElementById('loginUsuario').value.trim().toLowerCase();
+      const wrap = document.getElementById('loginQuickChips');
+      if (!wrap) return;
+      const lista = usuarios.filter(u => u.estado === 'Activo' && normalizarRol(u.rol) === rol);
+      wrap.innerHTML = lista.map(u => {
+        const cls = u.usuario.toLowerCase() === usrActual ? 'login-chip active' : 'login-chip';
+        return `<button type="button" class="${cls}" onclick="seleccionarChipLogin('${escapeJsStr(u.usuario)}')">@${escapeHtml(u.usuario)}</button>`;
+      }).join('');
+    }
+
+    function setRolLoginVisual(rol) {
+      document.getElementById('loginRolDeseado').value = rol;
+      document.getElementById('pillRolAdmin').classList.toggle('active', rol === 'Administrador');
+      document.getElementById('pillRolVentas').classList.toggle('active', rol === 'Ventas');
+      sugerirUsuarioPorRol();
+      renderLoginChips();
+    }
+
+    function seleccionarChipLogin(usuario) {
+      document.getElementById('loginUsuario').value = usuario;
+      document.getElementById('loginClave').value = '';
+      document.getElementById('loginErrorBox').classList.remove('show');
+      renderLoginChips();
+      document.getElementById('loginClave').focus();
+    }
+
+    function toggleLoginClave() {
+      const inp = document.getElementById('loginClave');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function sacudirLogin(msg) {
+      const errBox = document.getElementById('loginErrorBox');
+      const card = document.getElementById('loginCardBox');
+      errBox.textContent = msg;
+      errBox.classList.add('show');
+      card.classList.remove('login-shake');
+      void card.offsetWidth;
+      card.classList.add('login-shake');
+    }
+
     function abrirModalLogin() {
       ocultarVistaPreviaProducto();
       document.getElementById('loginErrorBox').classList.remove('show');
+      document.getElementById('loginTitleText').textContent = (ajustes.nombreNegocio || 'TIENDA POS PRO').trim();
       const op = getOperadorActual();
-      if (op) {
-        document.getElementById('loginRolDeseado').value = normalizarRol(op.rol);
-        document.getElementById('loginUsuario').value = op.usuario || '';
-      } else {
-        document.getElementById('loginRolDeseado').value = 'Administrador';
-        document.getElementById('loginUsuario').value = '';
-      }
+      const rol = op ? normalizarRol(op.rol) : 'Administrador';
+      document.getElementById('loginRolDeseado').value = rol;
+      document.getElementById('loginUsuario').value = op ? (op.usuario || '') : '';
       document.getElementById('loginClave').value = '';
+      setRolLoginVisual(rol);
       document.getElementById('modalLogin').classList.add('open');
       setTimeout(() => document.getElementById('loginUsuario').focus(), 50);
     }
@@ -1262,16 +1450,12 @@
       );
 
       if (!encontrado) {
-        const errBox = document.getElementById('loginErrorBox');
-        errBox.textContent = 'Usuario o clave incorrectos, o usuario inactivo.';
-        errBox.classList.add('show');
+        sacudirLogin('Usuario o clave incorrectos, o usuario inactivo.');
         return;
       }
 
       if (normalizarRol(encontrado.rol) !== rolDeseado) {
-        const errBox = document.getElementById('loginErrorBox');
-        errBox.textContent = `Este usuario tiene rol "${normalizarRol(encontrado.rol)}", selecciona ese tipo de acceso.`;
-        errBox.classList.add('show');
+        sacudirLogin(`Este usuario tiene rol "${normalizarRol(encontrado.rol)}", selecciona ese tipo de acceso.`);
         return;
       }
 
@@ -1343,23 +1527,19 @@
       });
     }
 
-    function escaparHtmlCelda(valor) {
-      return String(valor ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
     function exportarInventarioExcel() {
       if (!esAdministrador()) return alert('Solo el Administrador puede exportar inventario.');
       const lista = obtenerProductosInventarioFiltrados();
       if (lista.length === 0) return alert('No hay productos en el inventario para exportar con los filtros actuales.');
       const sim = (ajustes.moneda || 'Q').trim();
-      const negocio = escaparHtmlCelda(ajustes.nombreNegocio || 'TIENDA POS PRO');
+      const negocio = escapeHtml(ajustes.nombreNegocio || 'TIENDA POS PRO');
       const fechaStr = new Date().toLocaleString('es-GT');
       const filas = lista.map(p => {
         const costo = Number(p.costo || 0), precio = Number(p.precio || 0), stock = Number(p.stock || 0);
         const margen = calcularMargenPct(costo, precio);
-        return `<tr><td>${escaparHtmlCelda(p.codigo)}</td><td>${escaparHtmlCelda(p.nombre)}</td><td>${escaparHtmlCelda(p.categoria || 'General')}</td><td>${escaparHtmlCelda(p.proveedor || 'Sin proveedor')}</td><td>${escaparHtmlCelda(p.unidad || 'Pieza')}</td><td>${stock}</td><td>${sim} ${costo.toFixed(2)}</td><td>${sim} ${precio.toFixed(2)}</td><td>${p.incluyeIva !== false ? 'Sí' : 'No'}</td><td>${margen.toFixed(1)}%</td><td>${sim} ${(stock * costo).toFixed(2)}</td><td>${sim} ${(stock * precio).toFixed(2)}</td></tr>`;
+        return `<tr><td>${escapeHtml(p.codigo)}</td><td>${escapeHtml(p.nombre)}</td><td>${escapeHtml(p.categoria || 'General')}</td><td>${escapeHtml(p.proveedor || 'Sin proveedor')}</td><td>${escapeHtml(p.unidad || 'Pieza')}</td><td>${stock}</td><td>${sim} ${costo.toFixed(2)}</td><td>${sim} ${precio.toFixed(2)}</td><td>${p.incluyeIva !== false ? 'Sí' : 'No'}</td><td>${margen.toFixed(1)}%</td><td>${sim} ${(stock * costo).toFixed(2)}</td><td>${sim} ${(stock * precio).toFixed(2)}</td></tr>`;
       }).join('');
-      const htmlExcel = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body><h3>${negocio} — Inventario (${escaparHtmlCelda(fechaStr)})</h3><table border="1"><thead><tr><th>Código / SKU</th><th>Producto</th><th>Categoría</th><th>Proveedor</th><th>Unidad</th><th>Stock</th><th>Costo</th><th>Venta</th><th>Incluye IVA</th><th>Margen (%)</th><th>Valor Costo</th><th>Valor Venta</th></tr></thead><tbody>${filas}</tbody></table></body></html>`;
+      const htmlExcel = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body><h3>${negocio} — Inventario (${escapeHtml(fechaStr)})</h3><table border="1"><thead><tr><th>Código / SKU</th><th>Producto</th><th>Categoría</th><th>Proveedor</th><th>Unidad</th><th>Stock</th><th>Costo</th><th>Venta</th><th>Incluye IVA</th><th>Margen (%)</th><th>Valor Costo</th><th>Valor Venta</th></tr></thead><tbody>${filas}</tbody></table></body></html>`;
       const blob = new Blob(['\uFEFF' + htmlExcel], { type: 'application/vnd.ms-excel;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1510,20 +1690,20 @@
       const ordenados = [...proveedores].sort((a, b) => a.nombre.localeCompare(b.nombre));
 
       const datalist = document.getElementById('listaProveedores');
-      if (datalist) datalist.innerHTML = ordenados.map(pr => `<option value="${pr.nombre}"></option>`).join('');
+      if (datalist) datalist.innerHTML = ordenados.map(pr => `<option value="${escapeHtml(pr.nombre)}"></option>`).join('');
 
       const selModalProv = document.getElementById('prodProveedorSelect');
       if (selModalProv) {
         const valActual = document.getElementById('prodProveedor') ? document.getElementById('prodProveedor').value : '';
         selModalProv.innerHTML = '<option value="">-- Elegir proveedor guardado --</option>' +
-          ordenados.map(pr => `<option value="${pr.nombre}" ${pr.nombre === valActual ? 'selected' : ''}>${pr.nombre}</option>`).join('');
+          ordenados.map(pr => `<option value="${escapeHtml(pr.nombre)}" ${pr.nombre === valActual ? 'selected' : ''}>${escapeHtml(pr.nombre)}</option>`).join('');
       }
 
       ['invProveedorFilter', 'waFiltroProveedor'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
           const val = el.value;
-          el.innerHTML = '<option value="">Todos los proveedores</option>' + ordenados.map(pr => `<option value="${pr.nombre}">${pr.nombre}</option>`).join('');
+          el.innerHTML = '<option value="">Todos los proveedores</option>' + ordenados.map(pr => `<option value="${escapeHtml(pr.nombre)}">${escapeHtml(pr.nombre)}</option>`).join('');
           el.value = val;
         }
       });
@@ -1532,14 +1712,14 @@
       if (ticketCli) {
         const cliActual = ticketCli.value;
         ticketCli.innerHTML = '<option value="">Consumidor Final (CF)</option>' +
-          clientes.map(c => `<option value="${c.id}">${c.nombre}${c.nit && c.nit !== 'CF' ? ` (${c.nit})` : ''}</option>`).join('');
+          clientes.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nombre)}${c.nit && c.nit !== 'CF' ? ` (${escapeHtml(c.nit)})` : ''}</option>`).join('');
         ticketCli.value = cliActual;
       }
 
       const opSel = document.getElementById('operadorActivoSelect');
       if (opSel) {
         opSel.innerHTML = usuarios.filter(u => u.estado === 'Activo').map(u =>
-          `<option value="${u.id}" ${u.id === operadorActivoId ? 'selected' : ''}>${u.nombre} (${u.usuario} • ${normalizarRol(u.rol)})</option>`
+          `<option value="${escapeHtml(u.id)}" ${u.id === operadorActivoId ? 'selected' : ''}>${escapeHtml(u.nombre)} (${escapeHtml(u.usuario)} • ${normalizarRol(u.rol)})</option>`
         ).join('');
       }
 
@@ -1558,6 +1738,7 @@
       document.title = brandName;
       document.getElementById('headerBrandTitle').textContent = brandName;
       document.getElementById('statusBarBrand').textContent = brandName;
+      document.getElementById('loginTitleText').textContent = brandName;
       aplicarPermisosRol();
     }
 
@@ -1602,7 +1783,7 @@
 
     function renderMiniatura(imagen, nombre) {
       if (imagen) {
-        return `<img src="${imagen}" alt="${nombre}" class="prod-thumb" loading="lazy" decoding="async" onerror="this.style.display='none'" />`;
+        return `<img src="${escapeHtml(imagen)}" alt="${escapeHtml(nombre)}" class="prod-thumb" loading="lazy" decoding="async" onerror="this.style.display='none'" />`;
       }
       return `<div class="prod-thumb-placeholder">Sin foto</div>`;
     }
@@ -1630,12 +1811,12 @@
       document.getElementById('btnCajaNext').disabled = pagCaja.paginaActual >= pagCaja.totalPaginas;
 
       document.getElementById('catalogoBody').innerHTML = pagCaja.items.map(p => {
-        const codEsc = p.codigo.replace(/'/g, "\\'");
-        return `<tr onclick="agregarAlCarrito('${codEsc}')" onmouseenter="mostrarVistaPreviaProducto(event, '${codEsc}')" onmousemove="moverVistaPreviaProducto(event)" onmouseleave="ocultarVistaPreviaProducto()">
+        const codJs = escapeJsStr(p.codigo);
+        return `<tr onclick="agregarAlCarrito('${codJs}')" onmouseenter="mostrarVistaPreviaProducto(event, '${codJs}')" onmousemove="moverVistaPreviaProducto(event)" onmouseleave="ocultarVistaPreviaProducto()">
           <td>${renderMiniatura(p.imagen, p.nombre)}</td>
-          <td><strong>${p.codigo}</strong></td>
-          <td>${p.nombre}</td>
-          <td>${p.unidad || 'Pieza'}</td>
+          <td><strong>${escapeHtml(p.codigo)}</strong></td>
+          <td>${escapeHtml(p.nombre)}</td>
+          <td>${escapeHtml(p.unidad || 'Pieza')}</td>
           <td class="${Number(p.stock) <= umbral ? 'stock-low' : 'stock-ok'}">${formatStock(p.stock, p.unidad)}</td>
           <td><strong>${fmtMoneda(p.precio)}</strong></td>
         </tr>`;
@@ -1651,23 +1832,23 @@
 
       document.getElementById('inventarioBody').innerHTML = pagInv.items.map(p => {
         const margen = calcularMargenPct(p.costo, p.precio);
-        const codEsc = p.codigo.replace(/'/g, "\\'");
-        return `<tr onmouseenter="mostrarVistaPreviaProducto(event, '${codEsc}')" onmousemove="moverVistaPreviaProducto(event)" onmouseleave="ocultarVistaPreviaProducto()">
+        const codJs = escapeJsStr(p.codigo);
+        return `<tr onmouseenter="mostrarVistaPreviaProducto(event, '${codJs}')" onmousemove="moverVistaPreviaProducto(event)" onmouseleave="ocultarVistaPreviaProducto()">
           <td>${renderMiniatura(p.imagen, p.nombre)}</td>
-          <td><strong>${p.codigo}</strong></td>
-          <td>${p.nombre}</td>
-          <td><span class="cat-pill">${p.categoria || 'General'}</span></td>
-          <td><span class="prov-pill">${(p.proveedor || '').trim() || 'Sin proveedor'}</span></td>
-          <td>${p.unidad || 'Pieza'}</td>
+          <td><strong>${escapeHtml(p.codigo)}</strong></td>
+          <td>${escapeHtml(p.nombre)}</td>
+          <td><span class="cat-pill">${escapeHtml(p.categoria || 'General')}</span></td>
+          <td><span class="prov-pill">${escapeHtml((p.proveedor || '').trim() || 'Sin proveedor')}</span></td>
+          <td>${escapeHtml(p.unidad || 'Pieza')}</td>
           <td>${fmtMoneda(p.costo || 0)}</td>
           <td><strong>${fmtMoneda(p.precio)}</strong><span class="iva-tag">${p.incluyeIva !== false ? 'IVA incl.' : 'Sin IVA'}</span></td>
           <td class="margin-pill ${claseMargen(margen)}">${margen.toFixed(1)}%</td>
           <td class="${Number(p.stock) <= umbral ? 'stock-low' : 'stock-ok'}">${formatStock(p.stock, p.unidad)}</td>
           <td><div class="action-group">
-            <button class="btn-mini btn-stock" onclick="ajustarStock('${codEsc}', 1)">+1</button>
-            <button class="btn-mini btn-stock" onclick="ajustarStock('${codEsc}', -1)">-1</button>
-            <button class="btn-mini btn-edit" onclick="abrirModalProducto('${codEsc}')">Editar</button>
-            <button class="btn-mini btn-del" onclick="eliminarProducto('${codEsc}')">Borrar</button>
+            <button class="btn-mini btn-stock" onclick="ajustarStock('${codJs}', 1)">+1</button>
+            <button class="btn-mini btn-stock" onclick="ajustarStock('${codJs}', -1)">-1</button>
+            <button class="btn-mini btn-edit" onclick="abrirModalProducto('${codJs}')">Editar</button>
+            <button class="btn-mini btn-del" onclick="eliminarProducto('${codJs}')">Borrar</button>
           </div></td>
         </tr>`;
       }).join('');
@@ -1685,9 +1866,10 @@
       document.getElementById('countClientes').textContent = `${filtradosCli.length} de ${clientes.length} clientes`;
       document.getElementById('clientesBody').innerHTML = filtradosCli.map(c => {
         const tel = limpiarTelefonoWA(c.telefono);
+        const idJs = escapeJsStr(c.id);
         return `<tr>
-          <td><strong>${c.nombre}</strong></td><td>${c.telefono || '—'}</td><td>${c.nit || 'CF'}</td><td>${c.direccion || '—'}</td><td><strong>${fmtMoneda(c.comprasHoy || 0)}</strong></td>
-          <td><div class="action-group">${tel ? `<a class="btn-mini btn-wa-mini" href="https://wa.me/${tel}" target="_blank" rel="noopener">WA</a>` : ''}<button class="btn-mini btn-edit" onclick="abrirModalCliente('${c.id}')">Editar</button>${c.id !== 'cli-1' ? `<button class="btn-mini btn-del" onclick="eliminarCliente('${c.id}')">Borrar</button>` : ''}</div></td>
+          <td><strong>${escapeHtml(c.nombre)}</strong></td><td>${escapeHtml(c.telefono || '—')}</td><td>${escapeHtml(c.nit || 'CF')}</td><td>${escapeHtml(c.direccion || '—')}</td><td><strong>${fmtMoneda(c.comprasHoy || 0)}</strong></td>
+          <td><div class="action-group">${tel ? `<a class="btn-mini btn-wa-mini" href="https://wa.me/${tel}" target="_blank" rel="noopener">WA</a>` : ''}<button class="btn-mini btn-edit" onclick="abrirModalCliente('${idJs}')">Editar</button>${c.id !== 'cli-1' ? `<button class="btn-mini btn-del" onclick="eliminarCliente('${idJs}')">Borrar</button>` : ''}</div></td>
         </tr>`;
       }).join('');
       document.getElementById('kpiCliTotal').textContent = clientes.length;
@@ -1700,9 +1882,11 @@
       document.getElementById('proveedoresBody').innerHTML = filtradosProv.map(pr => {
         const cantProd = productos.filter(p => (p.proveedor || '').trim() === pr.nombre.trim()).length;
         const tel = limpiarTelefonoWA(pr.telefono);
+        const idJs = escapeJsStr(pr.id);
+        const nomJs = escapeJsStr(pr.nombre);
         return `<tr>
-          <td><strong>${pr.nombre}</strong></td><td>${pr.contacto || '—'}</td><td>${pr.telefono || '—'}</td><td><span class="cat-pill">${cantProd} ítems</span></td><td>${pr.notas || '—'}</td>
-          <td><div class="action-group">${tel ? `<button class="btn-mini btn-wa-mini" onclick="abrirWhatsAppParaProveedor('${pr.nombre.replace(/'/g, "\\'")}', '${tel}')">Pedido WA</button>` : ''}<button class="btn-mini btn-edit" onclick="abrirModalProveedor('${pr.id}')">Editar</button><button class="btn-mini btn-del" onclick="eliminarProveedor('${pr.id}')">Borrar</button></div></td>
+          <td><strong>${escapeHtml(pr.nombre)}</strong></td><td>${escapeHtml(pr.contacto || '—')}</td><td>${escapeHtml(pr.telefono || '—')}</td><td><span class="cat-pill">${cantProd} ítems</span></td><td>${escapeHtml(pr.notas || '—')}</td>
+          <td><div class="action-group">${tel ? `<button class="btn-mini btn-wa-mini" onclick="abrirWhatsAppParaProveedor('${nomJs}', '${tel}')">Pedido WA</button>` : ''}<button class="btn-mini btn-edit" onclick="abrirModalProveedor('${idJs}')">Editar</button><button class="btn-mini btn-del" onclick="eliminarProveedor('${idJs}')">Borrar</button></div></td>
         </tr>`;
       }).join('');
       document.getElementById('kpiProvTotal').textContent = proveedores.length;
@@ -1710,11 +1894,14 @@
       document.getElementById('kpiProvProductos').textContent = productos.filter(p => (p.proveedor || '').trim().length > 0).length;
 
       document.getElementById('countUsuarios').textContent = `${usuarios.length} usuarios`;
-      document.getElementById('usuariosBody').innerHTML = usuarios.map(u => `<tr>
-        <td><strong>${u.nombre}</strong></td><td>@${u.usuario}</td><td><span class="prov-pill">${normalizarRol(u.rol)}</span></td><td>${u.pin ? '••••' : '—'}</td>
-        <td>${u.estado === 'Activo' ? '<span class="status-active">Activo</span>' : '<span class="status-inactive">Inactivo</span>'}</td>
-        <td><div class="action-group"><button class="btn-mini btn-edit" onclick="abrirModalUsuario('${u.id}')">Editar</button>${usuarios.length > 1 ? `<button class="btn-mini btn-del" onclick="eliminarUsuario('${u.id}')">Borrar</button>` : ''}</div></td>
-      </tr>`).join('');
+      document.getElementById('usuariosBody').innerHTML = usuarios.map(u => {
+        const idJs = escapeJsStr(u.id);
+        return `<tr>
+          <td><strong>${escapeHtml(u.nombre)}</strong></td><td>@${escapeHtml(u.usuario)}</td><td><span class="prov-pill">${normalizarRol(u.rol)}</span></td><td>${u.pin ? '••••' : '—'}</td>
+          <td>${u.estado === 'Activo' ? '<span class="status-active">Activo</span>' : '<span class="status-inactive">Inactivo</span>'}</td>
+          <td><div class="action-group"><button class="btn-mini btn-edit" onclick="abrirModalUsuario('${idJs}')">Editar</button>${usuarios.length > 1 ? `<button class="btn-mini btn-del" onclick="eliminarUsuario('${idJs}')">Borrar</button>` : ''}</div></td>
+        </tr>`;
+      }).join('');
       document.getElementById('kpiUsrTotal').textContent = usuarios.length;
       document.getElementById('kpiUsrActivos').textContent = usuarios.filter(u => u.estado === 'Activo').length;
       document.getElementById('kpiUsrAdmins').textContent = `${usuarios.filter(u => normalizarRol(u.rol) === 'Administrador').length} / ${usuarios.filter(u => normalizarRol(u.rol) === 'Ventas').length}`;
@@ -1722,7 +1909,7 @@
       let total = 0, cantTotal = 0;
       document.getElementById('ticketBody').innerHTML = carrito.map((item, idx) => {
         const sub = item.precio * item.cantidad; total += sub; cantTotal += item.cantidad;
-        return `<tr><td>${item.nombre}</td><td><div class="qty-controls"><button type="button" class="btn-qty" onclick="cambiarCantidadCarrito(${idx}, -1)">−</button><span class="qty-val">${item.cantidad}</span><button type="button" class="btn-qty" onclick="cambiarCantidadCarrito(${idx}, 1)">+</button></div></td><td>${fmtMoneda(sub)}</td><td><button type="button" class="btn-mini btn-del" onclick="quitarDelCarrito(${idx})">X</button></td></tr>`;
+        return `<tr><td>${escapeHtml(item.nombre)}</td><td><div class="qty-controls"><button type="button" class="btn-qty" onclick="cambiarCantidadCarrito(${idx}, -1)">−</button><span class="qty-val">${item.cantidad}</span><button type="button" class="btn-qty" onclick="cambiarCantidadCarrito(${idx}, 1)">+</button></div></td><td>${fmtMoneda(sub)}</td><td><button type="button" class="btn-mini btn-del" onclick="quitarDelCarrito(${idx})">X</button></td></tr>`;
       }).join('');
       document.getElementById('countTicket').textContent = `${cantTotal} artículos`;
       document.getElementById('totalVenta').textContent = fmtMoneda(total);
@@ -1731,7 +1918,7 @@
       document.getElementById('kpiProductos').textContent = productos.length;
       document.getElementById('countHistorialVentas').textContent = `${historialVentas.length} registros`;
       document.getElementById('historialVentasBody').innerHTML = historialVentas.slice().reverse().map(v => `<tr>
-        <td>${v.hora}</td><td><strong>${v.vendedorNombre}</strong> (@${v.vendedorUsuario})</td><td><span class="prov-pill">${v.vendedorRol}</span></td><td>${v.clienteNombre}</td><td>${v.articulos}</td><td><strong>${fmtMoneda(v.total)}</strong></td>
+        <td>${escapeHtml(v.hora)}</td><td><strong>${escapeHtml(v.vendedorNombre)}</strong> (@${escapeHtml(v.vendedorUsuario)})</td><td><span class="prov-pill">${escapeHtml(v.vendedorRol)}</span></td><td>${escapeHtml(v.clienteNombre)}</td><td>${v.articulos}</td><td><strong>${fmtMoneda(v.total)}</strong></td>
       </tr>`).join('');
     }
 
@@ -2174,6 +2361,7 @@
 
     cargarEstado();
     actualizarVistas();
+    setRolLoginVisual(document.getElementById('loginRolDeseado').value || 'Administrador');
     setTimeout(() => document.getElementById('loginUsuario').focus(), 60);
   </script>
 </body>
