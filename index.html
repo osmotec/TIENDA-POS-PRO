@@ -1561,7 +1561,7 @@
     /* TICKET FLOTANTE */
     function restaurarPosicionTicket() {
       const box = document.getElementById('floatingTicket');
-      if (!box) return;
+      if (!box || box.classList.contains('maximized')) return;
       try {
         const raw = localStorage.getItem(TICKET_POS_KEY);
         if (!raw) return;
@@ -1576,6 +1576,8 @@
         }
       } catch (_) {}
     }
+
+    window.addEventListener('resize', restaurarPosicionTicket);
 
     function toggleTicketFlotante() {
       const box = document.getElementById('floatingTicket');
@@ -1672,7 +1674,7 @@
     }
 
     function mostrarVistaPreviaProducto(event, codigo) {
-      if (esDispositivoTactil()) return;
+      if (esDispositivoTactil() || !sesionIniciada) return;
       const prod = productos.find(p => p.codigo === codigo);
       if (!prod) return;
       const card = document.getElementById('productHoverPreview');
@@ -2189,6 +2191,7 @@
 
     function cambiarModulo(mod, btn) {
       ocultarVistaPreviaProducto();
+      if (!sesionIniciada) { abrirModalLogin(); return; }
       const modulosAdmin = ['inventario', 'proveedores', 'reportes', 'usuarios', 'ajustes'];
       if (modulosAdmin.includes(mod) && !esAdministrador()) return alert('Acceso restringido: este módulo no está disponible en modo Ventas.');
       document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
@@ -2399,6 +2402,7 @@
 
     function agregarAlCarrito(codigo) {
       ocultarVistaPreviaProducto();
+      if (!sesionIniciada) { abrirModalLogin(); return; }
       const prod = productos.find(p => p.codigo === codigo);
       if (!prod || Number(prod.stock) <= 0) return alert('Producto sin existencia disponible.');
       const existente = carrito.find(c => c.codigo === codigo);
@@ -2425,7 +2429,11 @@
     }
 
     function quitarDelCarrito(idx) { carrito.splice(idx, 1); actualizarVistas(); }
-    function limpiarCarrito() { carrito = []; actualizarVistas(); }
+    function limpiarCarrito() {
+      if (carrito.length === 0) return;
+      carrito = [];
+      actualizarVistas();
+    }
 
     function procesarVenta() {
       const op = getOperadorActual();
@@ -2945,9 +2953,18 @@
         cerrarModalProveedor();
         cerrarModalUsuario();
         cerrarModalWhatsApp();
-        document.getElementById('barcodeInput').value = ''; paginaCaja = 1; actualizarVistas();
-      } else if (e.key === 'F2') { e.preventDefault(); document.getElementById('barcodeInput').focus(); }
-      else if (e.key === 'F9') { e.preventDefault(); procesarVenta(); }
+        if (sesionIniciada) {
+          document.getElementById('barcodeInput').value = '';
+          paginaCaja = 1;
+          actualizarVistas();
+        }
+      } else if (e.key === 'F2' && sesionIniciada) {
+        e.preventDefault();
+        document.getElementById('barcodeInput').focus();
+      } else if (e.key === 'F9' && sesionIniciada) {
+        e.preventDefault();
+        procesarVenta();
+      }
     });
 
     setInterval(() => { document.getElementById('clockDisplay').textContent = new Date().toLocaleString('es-GT'); }, 1000);
