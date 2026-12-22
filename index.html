@@ -134,7 +134,7 @@
     .btn-pager { padding: 4px 9px; font-size: 11.5px; }
     .btn-pager:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .scroll-area { flex: 1; overflow: auto; }
+    .scroll-area { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     thead th {
       position: sticky; top: 0; z-index: 2;
@@ -418,12 +418,13 @@
       @page { margin: 8mm; }
     }
 
-    /* LOGIN DIVIDIDO ESTILO REFERENCIA */
+    /* LOGIN DIVIDIDO ESTILO VIDRIO */
     #modalLogin.modal-backdrop {
       background:
-        radial-gradient(circle at 16% 52%, rgba(251, 146, 60, 0.34), transparent 46%),
-        linear-gradient(125deg, #fff7ed 0%, #ffedd5 45%, #f8fafc 100%);
-      padding: 20px;
+        radial-gradient(circle at 18% 45%, rgba(251, 146, 60, 0.42), transparent 48%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.25), transparent 42%),
+        linear-gradient(135deg, #0f172a 0%, #1e293b 48%, #431407 100%);
+      padding: 16px;
     }
     .login-stage {
       width: 100%; max-width: 900px; display: grid;
@@ -602,10 +603,15 @@
 
     .login-card {
       max-width: 420px; width: 100%; justify-self: center;
-      background: linear-gradient(180deg, #ffffff 0%, #fffaf5 100%);
-      border: 1px solid #fed7aa; border-radius: 26px;
-      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.14);
-      color: var(--text-main); overflow: hidden;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      border-radius: 26px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      color: #f8fafc; overflow: hidden;
     }
     .login-card .modal-body { padding: 24px 26px 14px; gap: 12px; }
     .login-head { text-align: center; margin-bottom: 2px; }
@@ -615,14 +621,15 @@
       color: #fff; font-weight: 900; font-size: 12px;
       display: flex; align-items: center; justify-content: center; letter-spacing: 0.6px;
     }
-    .login-title { font-size: 23px; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
-    .login-subtitle { font-size: 12.5px; color: #64748b; margin-top: 2px; }
+    .login-title { font-size: 23px; font-weight: 800; color: #ffffff; letter-spacing: -0.02em; }
+    .login-subtitle { font-size: 12.5px; color: #e2e8f0; margin-top: 2px; }
+    .login-card label { color: #f1f5f9; }
     .role-pills {
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: #f1f5f9; padding: 4px; border-radius: 999px; border: 1px solid #e2e8f0;
+      background: rgba(15, 23, 42, 0.32); padding: 4px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.2);
     }
     .role-pill-btn {
-      border: none; background: transparent; color: #475569;
+      border: none; background: transparent; color: #e2e8f0;
       padding: 7px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .role-pill-btn.active {
@@ -631,17 +638,17 @@
     }
     .login-quick-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
     .login-chip {
-      border: 1px solid #fed7aa; background: #fff; color: #9a3412;
+      border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.14); color: #fff;
       padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    .login-chip.active { background: #ffedd5; border-color: #f97316; color: #7c2d12; }
+    .login-chip.active { background: rgba(249, 115, 22, 0.85); border-color: #fdba74; color: #fff; }
     .pill-input-wrap { position: relative; display: flex; align-items: center; }
     .pill-input {
       width: 100%; padding: 11px 42px 11px 15px;
-      border: 1px solid #e2e8f0; border-radius: 999px;
-      background: #ffffff; color: #0f172a; font-size: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88); color: #0f172a; font-size: 13px;
     }
-    .pill-input:focus { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.16); outline: none; }
+    .pill-input:focus { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.22); outline: none; }
 
     .pill-eye-btn {
       position: absolute; right: 10px; width: 28px; height: 28px;
@@ -679,12 +686,48 @@
       box-shadow: 0 10px 22px rgba(234, 88, 12, 0.28);
     }
     .btn-login-grad:hover { filter: brightness(1.04); }
-    .login-card .modal-footer { background: transparent; border-top: 1px solid #ffedd5; padding: 12px 26px 22px; }
+    .login-card .modal-footer { background: rgba(255, 255, 255, 0.06); border-top: 1px solid rgba(255, 255, 255, 0.18); padding: 12px 26px 22px; }
     .login-shake { animation: loginShake 0.28s ease; }
     @keyframes loginShake {
       0%, 100% { transform: translateX(0); }
       25% { transform: translateX(-6px); }
       75% { transform: translateX(6px); }
+    }
+
+    /* CAPA DE ANIMACIÓN: VIDRIO QUE SE QUIEBRA AL ENTRAR */
+    .login-shatter-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1200;
+      overflow: hidden;
+    }
+    .login-shard {
+      position: absolute;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 237, 213, 0.22));
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      will-change: transform, opacity;
+      animation: shardExplode 0.78s cubic-bezier(0.22, 0.9, 0.32, 1) forwards;
+    }
+    @keyframes shardExplode {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(var(--tx), var(--ty), 0) rotate(var(--rot)) scale(0.65);
+        opacity: 0;
+      }
+    }
+    #modalLogin.is-breaking .login-stage {
+      animation: stageCrackFade 0.28s ease-out forwards;
+    }
+    @keyframes stageCrackFade {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.04); }
     }
 
     @media (max-width: 900px) {
@@ -700,26 +743,56 @@
       .floating-ticket.maximized { left: 10px; right: 10px; top: 96px; bottom: 32px; }
     }
     @media (max-width: 820px) {
-      .login-stage { grid-template-columns: 1fr; max-width: 420px; gap: 10px; }
-      .login-mascot-panel { min-height: 165px; }
-      .login-mascot-halo { width: 150px; height: 150px; }
-      .halo-eye-wrap { width: 104px; height: 68px; border-width: 4px; }
-      .halo-eye-iris { width: 44px; height: 44px; }
-      .halo-eye-pupil { width: 18px; height: 18px; }
+      .top-bar {
+        height: auto; min-height: 46px; padding: 6px 10px; gap: 6px; flex-wrap: wrap;
+      }
+      .brand { font-size: 13px; gap: 6px; }
+      .top-actions { gap: 4px; }
+      .btn-top { padding: 4px 8px; font-size: 11px; }
+      .main-area { padding: 6px; }
+      .toolbar { padding: 6px 8px; gap: 6px; }
+      .toolbar-left { width: 100%; }
+      #barcodeInput, #invSearchInput {
+        min-width: 0; width: 100%; max-width: 100%; font-size: 16px;
+      }
+      .input-desktop, .select-desktop,
+      .form-field input, .form-field select, .form-field textarea {
+        font-size: 16px;
+      }
+      table { min-width: 580px; }
+      #catalogoBody tr td, table thead th { padding: 7px 6px; }
+      .floating-ticket {
+        left: 8px !important; right: 8px !important; bottom: 28px !important; top: auto !important;
+        width: auto !important; max-width: none !important; height: 72vh; max-height: calc(100vh - 90px);
+      }
+      .floating-ticket.minimized { height: auto; }
+      .floating-ticket.maximized { top: 52px !important; bottom: 24px !important; height: auto; }
+      .status-bar { font-size: 10px; padding: 0 8px; white-space: nowrap; overflow: hidden; }
+      #clockDisplay { display: none; }
+
+      #modalLogin.modal-backdrop { align-items: center; padding: 12px; overflow-y: auto; }
+      .login-stage { grid-template-columns: 1fr; max-width: 380px; gap: 12px; margin: auto 0; }
+      .login-mascot-panel { min-height: 120px; }
+      .login-mascot-halo { width: 112px; height: 112px; }
+      .halo-eye-wrap { width: 78px; height: 50px; border-width: 3px; }
+      .halo-eye-iris { width: 32px; height: 32px; }
+      .halo-eye-pupil { width: 13px; height: 13px; }
       .halo-eye-tear { width: 11px; height: 17px; }
-      .halo-eye-tear.tear-left { left: 14px; }
-      .halo-eye-tear.tear-right { right: 14px; }
+      .halo-eye-tear.tear-left { left: 10px; }
+      .halo-eye-tear.tear-right { right: 10px; }
       .halo-eye-tear.tear-center { margin-left: -5.5px; }
-      .orbit-ring.ring-1 { width: 178px; height: 178px; }
-      .orbit-ring.ring-2 { width: 204px; height: 204px; }
-      .orbit-ring.ring-3 { width: 230px; height: 230px; }
+      .orbit-ring.ring-1 { width: 134px; height: 134px; }
+      .orbit-ring.ring-2 { width: 156px; height: 156px; }
+      .orbit-ring.ring-3 { width: 176px; height: 176px; }
       .orbit-ring.ring-1 span { width: 6px; height: 6px; }
       .orbit-ring.ring-2 span { width: 7px; height: 7px; }
       .orbit-ring.ring-3 span { width: 5px; height: 5px; }
+      .login-card .modal-body { padding: 18px 18px 12px; }
+      .login-card .modal-footer { padding: 10px 18px 18px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .login-mascot-halo, .halo-eye-wrap, .halo-eye-tear, .orbit-ring,
-      .stock-alert-anim, .pill-eye-btn, .pill-eye-btn .eye-pupil { animation: none !important; }
+      .stock-alert-anim, .pill-eye-btn, .pill-eye-btn .eye-pupil, .login-shard { animation: none !important; }
       .halo-eye-iris { transition: none !important; }
     }
   </style>
@@ -1987,6 +2060,7 @@
     let ingresosHoy = 0;
     let paginaCaja = 1;
     let paginaInv = 1;
+    let cobrandoVenta = false;
 
     function getOperadorActual() {
       return usuarios.find(u => u.id === operadorActivoId) || null;
@@ -2080,7 +2154,7 @@
       let pointerActive = false;
       let idleTimer = null;
       let cryTimer = null;
-      let startTs = performance.now();
+      const startTs = performance.now();
 
       function setIrisOffset(x, y) {
         iris.style.setProperty('--eye-x', `${x.toFixed(1)}px`);
@@ -2339,7 +2413,7 @@
 
     function restaurarPosicionTicket() {
       const box = document.getElementById('floatingTicket');
-      if (!box || box.classList.contains('maximized')) return;
+      if (!box || box.classList.contains('maximized') || window.innerWidth <= 820) return;
       try {
         const raw = localStorage.getItem(TICKET_POS_KEY);
         if (!raw) return;
@@ -2404,7 +2478,7 @@
       let dragging = false, offsetX = 0, offsetY = 0;
 
       handle.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button') || box.classList.contains('maximized')) return;
+        if (e.target.closest('button') || box.classList.contains('maximized') || window.innerWidth <= 820) return;
         dragging = true;
         const rect = box.getBoundingClientRect();
         offsetX = e.clientX - rect.left;
@@ -2580,7 +2654,7 @@
       guardarSnapshotIndexedDB(snapshot);
     }
 
-    /* LOGIN VISUAL + OJO ANIMADO */
+    /* LOGIN VISUAL + OJO ANIMADO + QUIEBRE DE VIDRIO */
     function renderLoginChips() {
       const rol = document.getElementById('loginRolDeseado').value;
       const usrActual = document.getElementById('loginUsuario').value.trim().toLowerCase();
@@ -2654,7 +2728,9 @@
       if (inpClave) { inpClave.value = ''; inpClave.type = 'password'; }
       if (ojoBtn) ojoBtn.classList.remove('is-visible', 'is-typing', 'is-enter-anim');
       setRolLoginVisual(rol);
-      document.getElementById('modalLogin').classList.add('open');
+      const modal = document.getElementById('modalLogin');
+      modal.classList.remove('is-breaking');
+      modal.classList.add('open');
       setTimeout(() => document.getElementById('loginUsuario').focus(), 50);
     }
 
@@ -2664,6 +2740,61 @@
       if (match) document.getElementById('loginUsuario').value = match.usuario;
       document.getElementById('loginClave').value = '';
       document.getElementById('loginErrorBox').classList.remove('show');
+    }
+
+    function animarQuiebreLogin(callback) {
+      const modal = document.getElementById('modalLogin');
+      const card = document.getElementById('loginCardBox');
+      if (!modal || !card) { callback(); return; }
+
+      const rect = card.getBoundingClientRect();
+      const layer = document.createElement('div');
+      layer.className = 'login-shatter-layer';
+
+      const cols = 4;
+      const rows = 5;
+      const sw = rect.width / cols;
+      const sh = rect.height / rows;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const shard = document.createElement('div');
+          shard.className = 'login-shard';
+          shard.style.left = `${rect.left + c * sw}px`;
+          shard.style.top = `${rect.top + r * sh}px`;
+          shard.style.width = `${sw + 2}px`;
+          shard.style.height = `${sh + 2}px`;
+
+          const p1 = `${(Math.random() * 14).toFixed(1)}% ${(Math.random() * 14).toFixed(1)}%`;
+          const p2 = `${(86 + Math.random() * 14).toFixed(1)}% ${(Math.random() * 18).toFixed(1)}%`;
+          const p3 = `${(84 + Math.random() * 16).toFixed(1)}% ${(84 + Math.random() * 16).toFixed(1)}%`;
+          const p4 = `${(Math.random() * 16).toFixed(1)}% ${(86 + Math.random() * 14).toFixed(1)}%`;
+          shard.style.clipPath = `polygon(${p1}, ${p2}, ${p3}, ${p4})`;
+
+          const cx = (c + 0.5) - cols / 2;
+          const cy = (r + 0.5) - rows / 2;
+          const tx = cx * (110 + Math.random() * 90) + (Math.random() - 0.5) * 60;
+          const ty = cy * (80 + Math.random() * 70) + 140 + Math.random() * 140;
+          const rot = (Math.random() - 0.5) * 140;
+
+          shard.style.setProperty('--tx', `${tx.toFixed(0)}px`);
+          shard.style.setProperty('--ty', `${ty.toFixed(0)}px`);
+          shard.style.setProperty('--rot', `${rot.toFixed(0)}deg`);
+          layer.appendChild(shard);
+        }
+      }
+
+      document.body.appendChild(layer);
+      modal.classList.add('is-breaking');
+
+      setTimeout(() => {
+        modal.classList.remove('open', 'is-breaking');
+        callback();
+      }, 240);
+
+      setTimeout(() => {
+        layer.remove();
+      }, 850);
     }
 
     function iniciarSesion(e) {
@@ -2698,11 +2829,12 @@
       operadorActivoId = encontrado.id;
       sesionIniciada = true;
       document.getElementById('loginErrorBox').classList.remove('show');
-      document.getElementById('modalLogin').classList.remove('open');
 
-      cambiarModulo('caja', document.querySelector('.nav-item[data-mod="caja"]'));
-      guardarEstado();
-      actualizarVistas();
+      animarQuiebreLogin(() => {
+        cambiarModulo('caja', document.querySelector('.nav-item[data-mod="caja"]'));
+        guardarEstado();
+        actualizarVistas();
+      });
     }
 
     function aplicarPermisosRol() {
@@ -3318,76 +3450,83 @@
     }
 
     function procesarVenta() {
+      if (cobrandoVenta) return;
       const op = getOperadorActual();
       if (!op || !sesionIniciada) { abrirModalLogin(); return alert('Inicia sesión para registrar la venta.'); }
       if (carrito.length === 0) return alert('Agrega productos al ticket antes de cobrar.');
 
-      let total = 0, articulosCount = 0;
-      const itemsSnap = carrito.map(item => {
-        const cant = Number(item.cantidad) || 0;
-        const precio = Number(item.precio) || 0;
-        const prodRef = productos.find(x => x.codigo === item.codigo);
-        const costo = typeof item.costo === 'number' ? item.costo : (prodRef ? Number(prodRef.costo) || 0 : 0);
-        total += precio * cant;
-        articulosCount += cant;
-        return { codigo: item.codigo, nombre: item.nombre, costo, precio, cantidad: cant };
-      });
+      cobrandoVenta = true;
+      try {
+        let total = 0, articulosCount = 0;
+        const itemsSnap = carrito.map(item => {
+          const cant = Number(item.cantidad) || 0;
+          const precio = Number(item.precio) || 0;
+          const prodRef = productos.find(x => x.codigo === item.codigo);
+          const costo = typeof item.costo === 'number' ? item.costo : (prodRef ? Number(prodRef.costo) || 0 : 0);
+          total += precio * cant;
+          articulosCount += cant;
+          return { codigo: item.codigo, nombre: item.nombre, costo, precio, cantidad: cant };
+        });
 
-      const efectivoRecibido = obtenerEfectivoCalculado(total);
-      if (!modoPagoExacto && efectivoRecibido + 0.009 < total) {
-        const box = document.getElementById('floatingTicket');
-        if (box) { box.classList.add('open'); box.classList.remove('minimized'); }
-        const inp = document.getElementById('ticketEfectivoInput');
-        if (inp) inp.focus();
-        return alert(`El efectivo recibido (${fmtMoneda(efectivoRecibido)}) es menor al total (${fmtMoneda(total)}).`);
+        const efectivoRecibido = obtenerEfectivoCalculado(total);
+        if (!modoPagoExacto && efectivoRecibido + 0.009 < total) {
+          const box = document.getElementById('floatingTicket');
+          if (box) { box.classList.add('open'); box.classList.remove('minimized'); }
+          const inp = document.getElementById('ticketEfectivoInput');
+          if (inp) inp.focus();
+          alert(`El efectivo recibido (${fmtMoneda(efectivoRecibido)}) es menor al total (${fmtMoneda(total)}).`);
+          return;
+        }
+
+        const cambio = modoPagoExacto ? 0 : Math.max(0, efectivoRecibido - total);
+
+        itemsSnap.forEach(item => {
+          const p = productos.find(x => x.codigo === item.codigo);
+          if (p) p.stock = Math.max(0, Number(p.stock) - item.cantidad);
+        });
+
+        const cliId = document.getElementById('ticketClienteSelect').value || '';
+        let clienteNombre = 'Consumidor Final (CF)';
+        if (cliId) {
+          const cli = clientes.find(c => c.id === cliId);
+          if (cli) { clienteNombre = cli.nombre; cli.comprasHoy = (Number(cli.comprasHoy) || 0) + total; }
+        }
+
+        const rolNorm = normalizarRol(op.rol);
+        const ahora = new Date();
+        const ventaObj = {
+          id: `vta-${Date.now()}`,
+          clientTxId: (crypto && crypto.randomUUID) ? crypto.randomUUID() : `tx-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          folio: `T-${String(historialVentas.length + 1).padStart(5, '0')}`,
+          fechaISO: obtenerFechaLocalISO(ahora),
+          hora: ahora.toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' }),
+          vendedorNombre: op.nombre,
+          vendedorUsuario: op.usuario,
+          vendedorRol: rolNorm,
+          clienteId: cliId,
+          clienteNombre,
+          articulos: articulosCount,
+          total,
+          efectivoRecibido,
+          cambio,
+          modoPago: modoPagoExacto ? 'Exacto' : (billeteSeleccionado ? `Efectivo Q${billeteSeleccionado}` : 'Efectivo'),
+          items: itemsSnap,
+          estado: 'Activa',
+          motivoAnulacion: ''
+        };
+
+        historialVentas.push(ventaObj);
+        carrito = [];
+        modoPagoExacto = true;
+        billeteSeleccionado = null;
+        efectivoRecibidoManual = 0;
+        recalcularTotalesDia(obtenerFechaLocalISO(ahora));
+        guardarEstado();
+        actualizarVistas();
+        reimprimirTicketVenta(ventaObj.id);
+      } finally {
+        cobrandoVenta = false;
       }
-
-      const cambio = modoPagoExacto ? 0 : Math.max(0, efectivoRecibido - total);
-
-      itemsSnap.forEach(item => {
-        const p = productos.find(x => x.codigo === item.codigo);
-        if (p) p.stock = Math.max(0, Number(p.stock) - item.cantidad);
-      });
-
-      const cliId = document.getElementById('ticketClienteSelect').value || '';
-      let clienteNombre = 'Consumidor Final (CF)';
-      if (cliId) {
-        const cli = clientes.find(c => c.id === cliId);
-        if (cli) { clienteNombre = cli.nombre; cli.comprasHoy = (Number(cli.comprasHoy) || 0) + total; }
-      }
-
-      const rolNorm = normalizarRol(op.rol);
-      const ahora = new Date();
-      const ventaObj = {
-        id: `vta-${Date.now()}`,
-        clientTxId: (crypto && crypto.randomUUID) ? crypto.randomUUID() : `tx-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-        folio: `T-${String(historialVentas.length + 1).padStart(5, '0')}`,
-        fechaISO: obtenerFechaLocalISO(ahora),
-        hora: ahora.toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' }),
-        vendedorNombre: op.nombre,
-        vendedorUsuario: op.usuario,
-        vendedorRol: rolNorm,
-        clienteId: cliId,
-        clienteNombre,
-        articulos: articulosCount,
-        total,
-        efectivoRecibido,
-        cambio,
-        modoPago: modoPagoExacto ? 'Exacto' : (billeteSeleccionado ? `Efectivo Q${billeteSeleccionado}` : 'Efectivo'),
-        items: itemsSnap,
-        estado: 'Activa',
-        motivoAnulacion: ''
-      };
-
-      historialVentas.push(ventaObj);
-      carrito = [];
-      modoPagoExacto = true;
-      billeteSeleccionado = null;
-      efectivoRecibidoManual = 0;
-      recalcularTotalesDia(obtenerFechaLocalISO(ahora));
-      guardarEstado();
-      actualizarVistas();
-      reimprimirTicketVenta(ventaObj.id);
     }
 
     function anularVenta(ventaId) {
