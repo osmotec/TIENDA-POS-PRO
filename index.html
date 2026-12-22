@@ -1278,7 +1278,7 @@
                   <input type="file" id="importarJsonFile" accept="application/json" style="display:none;" onchange="importarRespaldoJSON(event)" />
                 </label>
               </div>
-              <span class="photo-hint">El estado se guarda automáticamente en <code>localStorage</code> y en <code>IndexedDB</code>. Para 1,500+ productos, usa rutas locales (ej. <code>fotos/SKU-1001.webp</code>).</span>
+              <span class="photo-hint">El estado se guarda en <code>localStorage</code>, <code>IndexedDB</code> y se sincroniza en <strong>Firestore</strong>; las fotos subidas se alojan en <strong>Firebase Storage</strong> (o rutas como <code>fotos/SKU.webp</code>).</span>
             </div>
           </div>
         </section>
@@ -1289,6 +1289,7 @@
       <div>
         <span id="netStatusDot" class="status-dot"></span>
         <span id="netStatusText">Online</span> •
+        <span id="cloudSyncStatus">Nube: conectando...</span> •
         <span id="statusBarBrand">OSMOPOS PRO</span> • Listo para operar (F2: Buscar | F9: Cobrar)
       </div>
       <div id="clockDisplay"></div>
@@ -1486,7 +1487,7 @@
                 <button type="button" class="btn-secondary" onclick="quitarFotoProducto()">Quitar</button>
               </div>
               <input type="text" id="prodFotoUrl" placeholder="Ruta o URL recomendada (ej. fotos/SKU-1001.webp)" oninput="aplicarUrlFoto(this.value)" style="padding:6px 8px; border:1px solid var(--border); border-radius:4px; font-size:12px;" />
-              <span class="photo-hint">Recomendado para 1,500+ ítems: usar ruta <code>fotos/SKU.webp</code> o URL; en PC también admite <strong>Ctrl + V</strong>.</span>
+              <span class="photo-hint">Las fotos elegidas o pegadas (<strong>Ctrl + V</strong>) se suben a Firebase Storage si hay red; también admite URL o ruta <code>fotos/SKU.webp</code>.</span>
             </div>
           </div>
 
@@ -1778,10 +1779,20 @@
 
   <script>
     const STORAGE_KEY = 'osmopos_pro_state_v17';
+    const FIRESTORE_DOC_PATH = ['osmopos_pro_state', 'v17'];
     const IDB_NAME = 'osmopos_offline_db';
     const IDB_STORE = 'snapshots';
     const TICKET_POS_KEY = 'osmopos_pro_ticket_pos_v1';
     const ITEMS_POR_PAGINA = 60;
+
+    let silenciarSyncNube = false;
+    let ultimoHashNube = '';
+    let cloudSyncTimer = null;
+
+    function actualizarEstadoNube(texto) {
+      const el = document.getElementById('cloudSyncStatus');
+      if (el) el.textContent = `Nube: ${texto}`;
+    }
 
     function actualizarEstadoRed() {
       const online = navigator.onLine;
@@ -1789,9 +1800,15 @@
       const txt = document.getElementById('netStatusText');
       if (dot) dot.classList.toggle('offline', !online);
       if (txt) txt.textContent = online ? 'Online' : 'Offline (Local)';
+      if (!online) actualizarEstadoNube('offline');
     }
 
-    window.addEventListener('online', actualizarEstadoRed);
+    window.addEventListener('online', () => {
+      actualizarEstadoRed();
+      if (window.osmoposCloud && window.osmoposCloud.pushSnapshot) {
+        window.osmoposCloud.pushSnapshot(construirSnapshotActual());
+      }
+    });
     window.addEventListener('offline', actualizarEstadoRed);
 
     if ('serviceWorker' in navigator) {
@@ -1847,12 +1864,12 @@
     }
 
     async function forzarRespaldoIndexedDB() {
-      const snapshot = {
-        productos, proveedores, clientes, usuarios, historialVentas,
-        operadorActivoId, ajustes, ventasHoy, ingresosHoy
-      };
+      const snapshot = construirSnapshotActual();
       await guardarSnapshotIndexedDB(snapshot);
-      alert('Espejo local en IndexedDB actualizado.');
+      if (window.osmoposCloud && window.osmoposCloud.pushSnapshot) {
+        await window.osmoposCloud.pushSnapshot(snapshot);
+      }
+      alert('Espejo local en IndexedDB actualizado y sincronizado con la nube.');
     }
 
     let deferredPrompt;
@@ -2587,21 +2604,37 @@
       return Boolean(op && normalizarRol(op.rol) === 'Administrador');
     }
 
-    function aplicarDatosCargados(data) {
-      productos = Array.isArray(data.productos)
-        ? data.productos.map(p => ({ ...p, lote: p.lote || '', fechaVencimiento: normalizarFechaISO(p.fechaVencimiento) || (p.fechaVencimiento || '') }))
-        : PRODUCTOS_INICIALES.map(p => ({ ...p }));
-      proveedores = Array.isArray(data.proveedores) && data.proveedores.length > 0 ? data.proveedores : PROVEEDORES_INICIALES.map(p => ({ ...p }));
-      clientes = Array.isArray(data.clientes) && data.clientes.length > 0 ? data.clientes : CLIENTES_INICIALES.map(c => ({ ...c }));
-      usuarios = Array.isArray(data.usuarios) && data.usuarios.length > 0
-        ? data.usuarios.map(u => ({ ...u, rol: normalizarRol(u.rol) }))
-        : USUARIOS_INICIALES.map(u => ({ ...u }));
-      historialVentas = Array.isArray(data.historialVentas) ? data.historialVentas : [];
-      operadorActivoId = data.operadorActivoId || usuarios[0].id;
-      ajustes = { ...AJUSTES_INICIALES, ...(data.ajustes || {}) };
-      recalcularTotalesDia(obtenerFechaLocalISO());
-      sincronizarCatalogos();
-      cargarFormularioAjustes();
+    function construirSnapshotActual() {
+      return {
+        productos, proveedores, clientes, usuarios, historialVentas, operadorActivoId, ajustes, ventasHoy, ingresosHoy
+      };
+    }
+
+    function aplicarDatosCargados(data, desdeNube = false) {
+      silenciarSyncNube = true;
+      try {
+        productos = Array.isArray(data.productos)
+          ? data.productos.map(p => ({ ...p, lote: p.lote || '', fechaVencimiento: normalizarFechaISO(p.fechaVencimiento) || (p.fechaVencimiento || '') }))
+          : PRODUCTOS_INICIALES.map(p => ({ ...p }));
+        proveedores = Array.isArray(data.proveedores) && data.proveedores.length > 0 ? data.proveedores : PROVEEDORES_INICIALES.map(p => ({ ...p }));
+        clientes = Array.isArray(data.clientes) && data.clientes.length > 0 ? data.clientes : CLIENTES_INICIALES.map(c => ({ ...c }));
+        usuarios = Array.isArray(data.usuarios) && data.usuarios.length > 0
+          ? data.usuarios.map(u => ({ ...u, rol: normalizarRol(u.rol) }))
+          : USUARIOS_INICIALES.map(u => ({ ...u }));
+        historialVentas = Array.isArray(data.historialVentas) ? data.historialVentas : [];
+        operadorActivoId = data.operadorActivoId || usuarios[0].id;
+        ajustes = { ...AJUSTES_INICIALES, ...(data.ajustes || {}) };
+        recalcularTotalesDia(obtenerFechaLocalISO());
+        sincronizarCatalogos();
+        cargarFormularioAjustes();
+        if (desdeNube) {
+          ultimoHashNube = JSON.stringify(construirSnapshotActual());
+          try { localStorage.setItem(STORAGE_KEY, ultimoHashNube); } catch (_) {}
+          guardarSnapshotIndexedDB(construirSnapshotActual());
+        }
+      } finally {
+        silenciarSyncNube = false;
+      }
     }
 
     function cargarEstado() {
@@ -2614,7 +2647,8 @@
           localStorage.getItem('tienda_pos_pro_state_v13') ||
           localStorage.getItem('tienda_pos_pro_state_v12');
         if (raw) {
-          aplicarDatosCargados(JSON.parse(raw));
+          ultimoHashNube = raw;
+          aplicarDatosCargados(JSON.parse(raw), false);
           return;
         }
       } catch (err) {
@@ -2635,7 +2669,7 @@
 
       leerSnapshotIndexedDB().then((snap) => {
         if (snap && Array.isArray(snap.productos)) {
-          aplicarDatosCargados(snap);
+          aplicarDatosCargados(snap, false);
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snap)); } catch (_) {}
           actualizarVistas();
         }
@@ -2643,15 +2677,21 @@
     }
 
     function guardarEstado() {
-      const snapshot = {
-        productos, proveedores, clientes, usuarios, historialVentas, operadorActivoId, ajustes, ventasHoy, ingresosHoy
-      };
+      const snapshot = construirSnapshotActual();
+      const serial = JSON.stringify(snapshot);
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+        localStorage.setItem(STORAGE_KEY, serial);
       } catch (err) {
         alert('No se pudo guardar en localStorage (límite de espacio alcanzado). Usa rutas/URLs de fotos en lugar de imágenes pesadas en Base64.');
       }
       guardarSnapshotIndexedDB(snapshot);
+
+      if (!silenciarSyncNube && serial !== ultimoHashNube && window.osmoposCloud && window.osmoposCloud.pushSnapshot) {
+        clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(() => {
+          window.osmoposCloud.pushSnapshot(snapshot);
+        }, 250);
+      }
     }
 
     /* LOGIN VISUAL + OJO ANIMADO + QUIEBRE DE VIDRIO */
@@ -3897,6 +3937,27 @@
         reader.onerror = reject; reader.readAsDataURL(fileOrBlob);
       });
     }
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(',');
+      const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+      const bin = atob(parts[1] || '');
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+    async function resolverImagenParaGuardar(imagenActual, codigo) {
+      if (!imagenActual || !imagenActual.startsWith('data:')) return imagenActual;
+      if (navigator.onLine && window.osmoposCloud && window.osmoposCloud.uploadProductImage) {
+        try {
+          const blob = dataUrlToBlob(imagenActual);
+          const url = await window.osmoposCloud.uploadProductImage(codigo, blob);
+          if (url) return url;
+        } catch (err) {
+          console.warn('Fallback a data URL por error en Storage:', err);
+        }
+      }
+      return imagenActual;
+    }
     async function procesarArchivoFoto(event) {
       const file = event.target.files && event.target.files[0]; if (!file) return;
       try {
@@ -3990,7 +4051,7 @@
       productos.forEach(p => { const m = String(p.codigo).match(/(\d+)$/); if (m && parseInt(m[1], 10) > maxNum) maxNum = parseInt(m[1], 10); });
       return `SKU-${maxNum + 1}`;
     }
-    function guardarProducto(e) {
+    async function guardarProducto(e) {
       e.preventDefault();
       if (!esAdministrador()) return;
       const origCodigo = document.getElementById('prodEditCodigoOriginal').value.trim();
@@ -4007,10 +4068,11 @@
       const precio = parseFloat(document.getElementById('prodPrecio').value);
       const stock = parseFloat(document.getElementById('prodStock').value);
       const incluyeIva = document.getElementById('prodIncluyeIva').checked;
-      const imagen = document.getElementById('prodImagenData').value.trim();
+      const imagenRaw = document.getElementById('prodImagenData').value.trim();
       if (!codigo || !nombre || isNaN(precio) || precio < 0 || isNaN(stock) || stock < 0) return alert('Datos inválidos.');
       if (productos.find(p => p.codigo.toLowerCase() === codigo.toLowerCase() && p.codigo !== origCodigo)) return alert('Código/SKU duplicado.');
       if (!proveedores.some(p => p.nombre.toLowerCase() === proveedor.toLowerCase())) proveedores.push({ id: `prov-${Date.now()}`, nombre: proveedor, contacto: '', telefono: '', notas: '' });
+      const imagen = await resolverImagenParaGuardar(imagenRaw, codigo);
       const nuevoObj = { codigo, nombre, categoria, proveedor, lote, fechaVencimiento, unidad, costo, precio, stock, incluyeIva, imagen };
       if (origCodigo) {
         const idx = productos.findIndex(p => p.codigo === origCodigo);
@@ -4068,10 +4130,13 @@
     setTimeout(() => document.getElementById('loginUsuario').focus(), 60);
   </script>
 
-  <!-- Firebase Web SDK (osmopos-pro) -->
+  <!-- Firebase Web SDK (osmopos-pro: Auth + Firestore + Storage + Analytics) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
     import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-analytics.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBMXyuj_Ms1SBIGsJsCedllccy_SfWYpSQ",
@@ -4084,13 +4149,96 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
     window.firebaseApp = app;
+    window.firebaseAuth = auth;
+    window.firebaseDb = db;
+    window.firebaseStorage = storage;
 
     isSupported().then((supported) => {
-      if (supported) {
-        window.firebaseAnalytics = getAnalytics(app);
-      }
+      if (supported) window.firebaseAnalytics = getAnalytics(app);
     }).catch(() => {});
+
+    const stateDocRef = doc(db, FIRESTORE_DOC_PATH[0], FIRESTORE_DOC_PATH[1]);
+
+    async function pushSnapshot(snapshot) {
+      if (!navigator.onLine) {
+        actualizarEstadoNube('offline');
+        return;
+      }
+      try {
+        actualizarEstadoNube('subiendo...');
+        const payload = {
+          ...snapshot,
+          updatedAt: Date.now()
+        };
+        await setDoc(stateDocRef, payload, { merge: true });
+        ultimoHashNube = JSON.stringify(snapshot);
+        actualizarEstadoNube('lista');
+      } catch (err) {
+        console.warn('Error sincronizando Firestore:', err);
+        actualizarEstadoNube('sin permisos');
+      }
+    }
+
+    async function uploadProductImage(codigo, blob) {
+      const safeCode = String(codigo || 'item').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const ext = (blob.type && blob.type.includes('webp')) ? 'webp' : 'jpg';
+      const storageRef = ref(storage, `productos/${safeCode}.${ext}`);
+      await uploadBytes(storageRef, blob, { contentType: blob.type || 'image/jpeg' });
+      return await getDownloadURL(storageRef);
+    }
+
+    window.osmoposCloud = { pushSnapshot, uploadProductImage };
+
+    function iniciarEscuchaFirestore() {
+      onSnapshot(stateDocRef, (snap) => {
+        if (!snap.exists()) {
+          pushSnapshot(construirSnapshotActual());
+          return;
+        }
+        const remote = snap.data();
+        const limpio = {
+          productos: remote.productos,
+          proveedores: remote.proveedores,
+          clientes: remote.clientes,
+          usuarios: remote.usuarios,
+          historialVentas: remote.historialVentas,
+          operadorActivoId: remote.operadorActivoId,
+          ajustes: remote.ajustes,
+          ventasHoy: remote.ventasHoy,
+          ingresosHoy: remote.ingresosHoy
+        };
+        const serialRemoto = JSON.stringify(limpio);
+        if (serialRemoto !== ultimoHashNube && Array.isArray(limpio.productos)) {
+          aplicarDatosCargados(limpio, true);
+          actualizarVistas();
+        }
+        actualizarEstadoNube('lista');
+      }, (err) => {
+        console.warn('Listener Firestore:', err);
+        actualizarEstadoNube('sin permisos');
+      });
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        try {
+          const snap = await getDoc(stateDocRef);
+          if (!snap.exists() && productos.length > 0) {
+            await pushSnapshot(construirSnapshotActual());
+          }
+        } catch (_) {}
+        iniciarEscuchaFirestore();
+      } else {
+        signInAnonymously(auth).catch(() => {
+          iniciarEscuchaFirestore();
+        });
+      }
+    });
   </script>
 </body>
 </html>
