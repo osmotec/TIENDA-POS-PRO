@@ -69,6 +69,11 @@
     .nav-item.active { background: var(--primary); color: #fff; font-weight: 600; }
     .hidden-by-role { display: none !important; }
 
+    /* BARRA INFERIOR MÓVIL (OCULTA EN PC) */
+    .mobile-bottom-nav { display: none; }
+    .mobile-more-backdrop { display: none; }
+    .mobile-more-sheet { display: none; }
+
     /* ÁREA DE MÓDULOS */
     .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 10px; overflow: hidden; position: relative; }
     .module-screen { display: none; flex-direction: column; flex: 1; min-height: 0; gap: 10px; }
@@ -731,9 +736,6 @@
     }
 
     @media (max-width: 900px) {
-      .workspace { flex-direction: column; }
-      .sidebar { width: 100%; flex-direction: row; padding: 4px; overflow-x: auto; overflow-y: hidden; flex-shrink: 0; }
-      .nav-item { width: auto; white-space: nowrap; padding: 7px 10px; font-size: 12px; }
       .kpi-row { grid-template-columns: repeat(2, 1fr); }
       .kpi-row-3 { grid-template-columns: 1fr; }
       .reportes-split { grid-template-columns: 1fr; }
@@ -742,14 +744,31 @@
       .operator-pill { display: none; }
       .floating-ticket.maximized { left: 10px; right: 10px; top: 96px; bottom: 32px; }
     }
+
+    /* SOLO EN CELULAR: OCULTA SIDEBAR Y MUESTRA BARRA INFERIOR ESTILO IMAGEN */
     @media (max-width: 820px) {
+      html, body { height: auto; min-height: 100%; overflow: auto; }
+      .app-shell { height: auto; min-height: 100vh; width: 100vw; padding-bottom: 92px; }
+      .workspace { flex: 1; min-height: 0; overflow: visible; }
+      .sidebar { display: none !important; }
+
+      .main-area {
+        padding: 6px 6px 14px;
+        overflow: visible;
+        min-height: calc(100vh - 160px);
+      }
+      .module-screen.active { min-height: calc(100vh - 175px); }
+      .panel-box { overflow: visible; }
+      .scroll-area { max-height: 58vh; overflow: auto; -webkit-overflow-scrolling: touch; }
+      .settings-grid { overflow: visible; }
+
       .top-bar {
         height: auto; min-height: 46px; padding: 6px 10px; gap: 6px; flex-wrap: wrap;
+        position: sticky; top: 0; z-index: 400;
       }
       .brand { font-size: 13px; gap: 6px; }
       .top-actions { gap: 4px; }
       .btn-top { padding: 4px 8px; font-size: 11px; }
-      .main-area { padding: 6px; }
       .toolbar { padding: 6px 8px; gap: 6px; }
       .toolbar-left { width: 100%; }
       #barcodeInput, #invSearchInput {
@@ -761,12 +780,126 @@
       }
       table { min-width: 580px; }
       #catalogoBody tr td, table thead th { padding: 7px 6px; }
+
+      /* Barra inferior móvil estilo referencia */
+      .mobile-bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 68px;
+        background: #ffffff;
+        border-top: 1px solid #e2e8f0;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        align-items: end;
+        padding: 6px 4px calc(7px + env(safe-area-inset-bottom));
+        z-index: 820;
+        box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.1);
+      }
+      .mob-nav-btn {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        padding: 2px 2px 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 3px;
+        color: #64748b;
+        font-size: 10.5px;
+        line-height: 1.1;
+        font-weight: 500;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .mob-nav-btn svg { width: 21px; height: 21px; flex-shrink: 0; }
+      .mob-nav-btn.is-active { color: #d90429; font-weight: 700; }
+
+      .mob-nav-center {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        border: 0;
+        background: transparent;
+        padding: 0;
+        cursor: pointer;
+        color: #64748b;
+        font-size: 10.5px;
+        line-height: 1.1;
+        font-weight: 600;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .mob-nav-center__circle {
+        width: 56px;
+        height: 56px;
+        border-radius: 999px;
+        background: #0072ce;
+        color: #ffffff;
+        display: grid;
+        place-items: center;
+        margin-bottom: 4px;
+        transform: translateY(-15px);
+        border: 4px solid #7ec4f8;
+        box-shadow: 0 6px 14px rgba(0, 114, 206, 0.3);
+        position: relative;
+      }
+      .mob-nav-center__circle svg { width: 24px; height: 24px; }
+      .mob-nav-center__badge {
+        position: absolute;
+        top: -4px;
+        right: -5px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 4px;
+        border-radius: 999px;
+        background: #d90429;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #fff;
+      }
+      .mob-nav-center__label { margin-top: -11px; white-space: nowrap; }
+
+      /* Menú "Más" en celular */
+      .mobile-more-backdrop {
+        position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48);
+        z-index: 840; display: none;
+      }
+      .mobile-more-backdrop.open { display: block; }
+      .mobile-more-sheet {
+        position: fixed; left: 8px; right: 8px; bottom: 78px;
+        background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+        padding: 10px; z-index: 845; display: none; flex-direction: column; gap: 6px;
+      }
+      .mobile-more-sheet.open { display: flex; }
+      .mobile-more-title {
+        font-size: 11px; font-weight: 800; color: #64748b;
+        text-transform: uppercase; letter-spacing: 0.5px; padding: 2px 6px;
+      }
+      .mobile-more-item {
+        width: 100%; border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a;
+        border-radius: 10px; padding: 11px 12px; text-align: left;
+        font-size: 13px; font-weight: 600; cursor: pointer;
+        display: flex; justify-content: space-between; align-items: center;
+      }
+      .mobile-more-item.active { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+
       .floating-ticket {
-        left: 8px !important; right: 8px !important; bottom: 28px !important; top: auto !important;
-        width: auto !important; max-width: none !important; height: 72vh; max-height: calc(100vh - 90px);
+        left: 8px !important; right: 8px !important; bottom: 76px !important; top: auto !important;
+        width: auto !important; max-width: none !important; height: 70vh; max-height: calc(100vh - 140px);
+        z-index: 860;
       }
       .floating-ticket.minimized { height: auto; }
-      .floating-ticket.maximized { top: 52px !important; bottom: 24px !important; height: auto; }
+      .floating-ticket.maximized { top: 52px !important; bottom: 74px !important; height: auto; }
+
       .status-bar { font-size: 10px; padding: 0 8px; white-space: nowrap; overflow: hidden; }
       #clockDisplay { display: none; }
 
@@ -1295,6 +1428,72 @@
       <div id="clockDisplay"></div>
     </footer>
   </div>
+
+  <!-- MENÚ DESPLEGABLE "MÁS" SOLO EN CELULAR -->
+  <div id="mobileMoreBackdrop" class="mobile-more-backdrop" onclick="cerrarMenuMasMovil()"></div>
+  <div id="mobileMoreSheet" class="mobile-more-sheet" role="dialog" aria-label="Más módulos">
+    <div class="mobile-more-title">Más opciones</div>
+    <button type="button" class="mobile-more-item" data-admin-only="true" data-mob-mod="proveedores" onclick="irModuloDesdeMasMovil('proveedores')">
+      <span>Proveedores</span><span>→</span>
+    </button>
+    <button type="button" class="mobile-more-item" data-admin-only="true" data-mob-mod="reportes" onclick="irModuloDesdeMasMovil('reportes')">
+      <span>Reportes</span><span>→</span>
+    </button>
+    <button type="button" class="mobile-more-item" data-admin-only="true" data-mob-mod="usuarios" onclick="irModuloDesdeMasMovil('usuarios')">
+      <span>Usuarios</span><span>→</span>
+    </button>
+    <button type="button" class="mobile-more-item" data-admin-only="true" data-mob-mod="ajustes" onclick="irModuloDesdeMasMovil('ajustes')">
+      <span>Ajustes</span><span>→</span>
+    </button>
+    <button type="button" class="mobile-more-item" onclick="cerrarMenuMasMovil(); abrirModalLogin();">
+      <span>Cambiar Usuario</span><span>↻</span>
+    </button>
+  </div>
+
+  <!-- BARRA INFERIOR MÓVIL (SOLO CELULAR) -->
+  <nav class="mobile-bottom-nav" aria-label="Navegación móvil">
+    <button type="button" class="mob-nav-btn is-active" data-mob-tab="caja" onclick="activarPestanaMovil('caja')">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 3L3 10.5V21h6v-6h6v6h6V10.5L12 3z"/>
+      </svg>
+      <span>Inicio</span>
+    </button>
+
+    <button type="button" class="mob-nav-btn" data-admin-only="true" data-mob-tab="inventario" onclick="activarPestanaMovil('inventario')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="15" rx="2"/>
+        <path d="M3 10h18M8 3v4M16 3v4"/>
+      </svg>
+      <span>Inventario</span>
+    </button>
+
+    <button type="button" class="mob-nav-center" data-mob-tab="ticket" onclick="activarPestanaMovil('ticket')">
+      <span class="mob-nav-center__circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M7 8h10l-3-3M17 16H7l3 3"/>
+        </svg>
+        <span id="mobTicketBadge" class="mob-nav-center__badge">0</span>
+      </span>
+      <span class="mob-nav-center__label">Ticket / Cobrar</span>
+    </button>
+
+    <button type="button" class="mob-nav-btn" data-mob-tab="clientes" onclick="activarPestanaMovil('clientes')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M6 5v14M12 5v14M18 5v14"/>
+        <circle cx="6" cy="9" r="2" fill="currentColor"/>
+        <circle cx="12" cy="15" r="2" fill="currentColor"/>
+        <circle cx="18" cy="10" r="2" fill="currentColor"/>
+      </svg>
+      <span>Clientes</span>
+    </button>
+
+    <button type="button" class="mob-nav-btn" data-mob-tab="mas" onclick="toggleMenuMasMovil()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16"/>
+      </svg>
+      <span>Más</span>
+    </button>
+  </nav>
 
   <!-- VENTANA FLOTANTE DE TICKET -->
   <aside id="floatingTicket" class="floating-ticket" aria-label="Ticket de venta flotante">
@@ -2078,6 +2277,7 @@
     let paginaCaja = 1;
     let paginaInv = 1;
     let cobrandoVenta = false;
+    let moduloActual = 'caja';
 
     function getOperadorActual() {
       return usuarios.find(u => u.id === operadorActivoId) || null;
@@ -2159,6 +2359,69 @@
         valEl.textContent = fmtMoneda(Math.max(0, diff));
         row.classList.add('ok');
       }
+    }
+
+    /* NAVEGACIÓN MÓVIL INFERIOR (SOLO CELULAR) */
+    function sincronizarBarraMovil() {
+      const ticketAbierto = Boolean(document.getElementById('floatingTicket')?.classList.contains('open'));
+      const menuAbierto = Boolean(document.getElementById('mobileMoreSheet')?.classList.contains('open'));
+
+      document.querySelectorAll('.mobile-bottom-nav .mob-nav-btn[data-mob-tab]').forEach(btn => {
+        const tab = btn.dataset.mobTab;
+        if (tab === 'mas') {
+          btn.classList.toggle('is-active', menuAbierto || ['proveedores', 'reportes', 'usuarios', 'ajustes'].includes(moduloActual));
+        } else {
+          btn.classList.toggle('is-active', !menuAbierto && !ticketAbierto && moduloActual === tab);
+        }
+      });
+
+      document.querySelectorAll('.mobile-more-item[data-mob-mod]').forEach(item => {
+        item.classList.toggle('active', item.dataset.mobMod === moduloActual);
+      });
+    }
+
+    function toggleMenuMasMovil() {
+      const sheet = document.getElementById('mobileMoreSheet');
+      const backdrop = document.getElementById('mobileMoreBackdrop');
+      if (!sheet || !backdrop) return;
+      const abrir = !sheet.classList.contains('open');
+      sheet.classList.toggle('open', abrir);
+      backdrop.classList.toggle('open', abrir);
+      sincronizarBarraMovil();
+    }
+
+    function cerrarMenuMasMovil() {
+      const sheet = document.getElementById('mobileMoreSheet');
+      const backdrop = document.getElementById('mobileMoreBackdrop');
+      if (sheet) sheet.classList.remove('open');
+      if (backdrop) backdrop.classList.remove('open');
+      sincronizarBarraMovil();
+    }
+
+    function irModuloDesdeMasMovil(mod) {
+      cerrarMenuMasMovil();
+      const btn = document.querySelector(`.sidebar .nav-item[data-mod="${mod}"]`);
+      cambiarModulo(mod, btn);
+    }
+
+    function activarPestanaMovil(tab) {
+      cerrarMenuMasMovil();
+      if (tab === 'ticket') {
+        const box = document.getElementById('floatingTicket');
+        if (!box) return;
+        if (box.classList.contains('open') && !box.classList.contains('minimized')) {
+          ocultarTicketFlotante();
+        } else {
+          box.classList.add('open');
+          box.classList.remove('minimized');
+          restaurarPosicionTicket();
+        }
+        sincronizarBarraMovil();
+        return;
+      }
+      ocultarTicketFlotante();
+      const btn = document.querySelector(`.sidebar .nav-item[data-mod="${tab}"]`);
+      cambiarModulo(tab, btn);
     }
 
     (function initHaloEyeTracker() {
@@ -2458,6 +2721,7 @@
         box.classList.remove('minimized');
         restaurarPosicionTicket();
       }
+      sincronizarBarraMovil();
     }
 
     function minimizarTicketFlotante() {
@@ -2486,6 +2750,7 @@
       const box = document.getElementById('floatingTicket');
       if (!box) return;
       box.classList.remove('open', 'maximized', 'minimized');
+      sincronizarBarraMovil();
     }
 
     (function initTicketDrag() {
@@ -2756,6 +3021,7 @@
     }
 
     function abrirModalLogin() {
+      cerrarMenuMasMovil();
       ocultarVistaPreviaProducto();
       document.getElementById('loginErrorBox').classList.remove('show');
       document.getElementById('loginTitleText').textContent = (ajustes.nombreNegocio || 'OSMOPOS PRO').trim();
@@ -2871,7 +3137,7 @@
       document.getElementById('loginErrorBox').classList.remove('show');
 
       animarQuiebreLogin(() => {
-        cambiarModulo('caja', document.querySelector('.nav-item[data-mod="caja"]'));
+        cambiarModulo('caja', document.querySelector('.sidebar .nav-item[data-mod="caja"]'));
         guardarEstado();
         actualizarVistas();
       });
@@ -2888,10 +3154,12 @@
           if (sec) sec.classList.remove('active');
         });
         document.getElementById('mod-caja').classList.add('active');
-        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-        const btnCaja = document.querySelector('.nav-item[data-mod="caja"]');
+        moduloActual = 'caja';
+        document.querySelectorAll('.sidebar .nav-item').forEach(b => b.classList.remove('active'));
+        const btnCaja = document.querySelector('.sidebar .nav-item[data-mod="caja"]');
         if (btnCaja) btnCaja.classList.add('active');
       }
+      sincronizarBarraMovil();
     }
 
     function fmtMoneda(val) {
@@ -3212,16 +3480,19 @@
     }
 
     function cambiarModulo(mod, btn) {
+      cerrarMenuMasMovil();
       ocultarVistaPreviaProducto();
       if (!sesionIniciada) { abrirModalLogin(); return; }
       const modulosAdmin = ['inventario', 'proveedores', 'reportes', 'usuarios', 'ajustes'];
       if (modulosAdmin.includes(mod) && !esAdministrador()) return alert('Acceso restringido: este módulo no está disponible en modo Ventas.');
-      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      moduloActual = mod;
+      document.querySelectorAll('.sidebar .nav-item').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
       document.querySelectorAll('.module-screen').forEach(s => s.classList.remove('active'));
       document.getElementById('mod-' + mod).classList.add('active');
       if (mod !== 'caja') ocultarTicketFlotante();
       if (mod === 'ajustes') cargarFormularioAjustes();
+      sincronizarBarraMovil();
       actualizarVistas();
     }
 
@@ -3381,6 +3652,8 @@
       }).join('');
       document.getElementById('countTicket').textContent = `${cantTotal} artículos`;
       document.getElementById('countTicketBadge').textContent = cantTotal;
+      const mobBadge = document.getElementById('mobTicketBadge');
+      if (mobBadge) mobBadge.textContent = cantTotal;
       document.getElementById('totalVenta').textContent = fmtMoneda(total);
       resaltarBilleteActivo();
       actualizarCalculoVuelto(total);
@@ -3434,6 +3707,8 @@
           </div></td>
         </tr>`;
       }).join('');
+
+      sincronizarBarraMovil();
     }
 
     function filtrarCatalogo() { paginaCaja = 1; actualizarVistas(); }
@@ -4098,6 +4373,7 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        cerrarMenuMasMovil();
         ocultarVistaPreviaProducto();
         cerrarSelectorFormatoImpresion();
         cerrarModalTicketImpresion();
@@ -4130,115 +4406,126 @@
     setTimeout(() => document.getElementById('loginUsuario').focus(), 60);
   </script>
 
-  <!-- Firebase Web SDK (osmopos-pro: Auth + Firestore + Storage + Analytics) -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
-    import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-analytics.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
-    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-storage.js";
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import {
+      getFirestore, doc, getDoc, setDoc, onSnapshot,
+      enableIndexedDbPersistence
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+    import {
+      getStorage, ref, uploadBytes, getDownloadURL
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js';
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBMXyuj_Ms1SBIGsJsCedllccy_SfWYpSQ",
-      authDomain: "osmopos-pro.firebaseapp.com",
-      projectId: "osmopos-pro",
-      storageBucket: "osmopos-pro.firebasestorage.app",
-      messagingSenderId: "694790793145",
-      appId: "1:694790793145:web:4f20c5118cfcd81d033868",
-      measurementId: "G-E0FZ47694Q"
+    const firebaseConfig = window.OSMOPOS_FIREBASE_CONFIG || {
+      apiKey: 'TU_API_KEY',
+      authDomain: 'TU_PROYECTO.firebaseapp.com',
+      projectId: 'TU_PROYECTO',
+      storageBucket: 'TU_PROYECTO.firebasestorage.app',
+      messagingSenderId: 'TU_SENDER_ID',
+      appId: 'TU_APP_ID'
     };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const storage = getStorage(app);
+    const configurado = firebaseConfig.apiKey && !String(firebaseConfig.apiKey).startsWith('TU_');
+    let db = null;
+    let storage = null;
+    let docRef = null;
+    let guardandoEnNube = false;
 
-    window.firebaseApp = app;
-    window.firebaseAuth = auth;
-    window.firebaseDb = db;
-    window.firebaseStorage = storage;
-
-    isSupported().then((supported) => {
-      if (supported) window.firebaseAnalytics = getAnalytics(app);
-    }).catch(() => {});
-
-    const stateDocRef = doc(db, FIRESTORE_DOC_PATH[0], FIRESTORE_DOC_PATH[1]);
+    function esSnapshotVacio(data) {
+      if (!data) return true;
+      const sinProd = !Array.isArray(data.productos) || data.productos.length === 0;
+      const sinVentas = !Array.isArray(data.historialVentas) || data.historialVentas.length === 0;
+      return sinProd && sinVentas;
+    }
 
     async function pushSnapshot(snapshot) {
-      if (!navigator.onLine) {
-        actualizarEstadoNube('offline');
+      if (!docRef || !navigator.onLine) {
+        actualizarEstadoNube(navigator.onLine ? 'no config' : 'offline');
         return;
       }
+      if (esSnapshotVacio(snapshot) && Array.isArray(productos) && productos.length > 0) return;
+
+      const serial = JSON.stringify(snapshot);
+      if (serial === ultimoHashNube) return;
+
+      guardandoEnNube = true;
+      actualizarEstadoNube('guardando...');
       try {
-        actualizarEstadoNube('subiendo...');
-        const payload = {
-          ...snapshot,
-          updatedAt: Date.now()
-        };
-        await setDoc(stateDocRef, payload, { merge: true });
-        ultimoHashNube = JSON.stringify(snapshot);
-        actualizarEstadoNube('lista');
+        await setDoc(docRef, {
+          state: snapshot,
+          updatedAt: Date.now(),
+          device: navigator.userAgent.slice(0, 80)
+        }, { merge: true });
+        ultimoHashNube = serial;
+        actualizarEstadoNube('sincronizado');
       } catch (err) {
-        console.warn('Error sincronizando Firestore:', err);
-        actualizarEstadoNube('sin permisos');
+        console.error('Error guardando en Firestore:', err);
+        actualizarEstadoNube('error');
+      } finally {
+        setTimeout(() => { guardandoEnNube = false; }, 350);
       }
     }
 
     async function uploadProductImage(codigo, blob) {
-      const safeCode = String(codigo || 'item').replace(/[^a-zA-Z0-9_-]/g, '_');
+      if (!storage || !navigator.onLine) return null;
       const ext = (blob.type && blob.type.includes('webp')) ? 'webp' : 'jpg';
-      const storageRef = ref(storage, `productos/${safeCode}.${ext}`);
-      await uploadBytes(storageRef, blob, { contentType: blob.type || 'image/jpeg' });
-      return await getDownloadURL(storageRef);
+      const safeCode = String(codigo || 'item').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const imgRef = ref(storage, `osmopos_pro/productos/${safeCode}_${Date.now()}.${ext}`);
+      await uploadBytes(imgRef, blob, { contentType: blob.type || 'image/jpeg' });
+      return await getDownloadURL(imgRef);
     }
 
     window.osmoposCloud = { pushSnapshot, uploadProductImage };
 
-    function iniciarEscuchaFirestore() {
-      onSnapshot(stateDocRef, (snap) => {
-        if (!snap.exists()) {
-          pushSnapshot(construirSnapshotActual());
-          return;
-        }
-        const remote = snap.data();
-        const limpio = {
-          productos: remote.productos,
-          proveedores: remote.proveedores,
-          clientes: remote.clientes,
-          usuarios: remote.usuarios,
-          historialVentas: remote.historialVentas,
-          operadorActivoId: remote.operadorActivoId,
-          ajustes: remote.ajustes,
-          ventasHoy: remote.ventasHoy,
-          ingresosHoy: remote.ingresosHoy
-        };
-        const serialRemoto = JSON.stringify(limpio);
-        if (serialRemoto !== ultimoHashNube && Array.isArray(limpio.productos)) {
-          aplicarDatosCargados(limpio, true);
-          actualizarVistas();
-        }
-        actualizarEstadoNube('lista');
-      }, (err) => {
-        console.warn('Listener Firestore:', err);
-        actualizarEstadoNube('sin permisos');
-      });
-    }
+    if (!configurado) {
+      actualizarEstadoNube('solo local (configura Firebase)');
+    } else {
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        storage = getStorage(app);
+        enableIndexedDbPersistence(db).catch(() => {});
 
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        try {
-          const snap = await getDoc(stateDocRef);
-          if (!snap.exists() && productos.length > 0) {
-            await pushSnapshot(construirSnapshotActual());
+        docRef = doc(db, FIRESTORE_DOC_PATH[0], FIRESTORE_DOC_PATH[1]);
+        actualizarEstadoNube('conectando...');
+
+        const snapInicial = await getDoc(docRef);
+        if (snapInicial.exists() && snapInicial.data() && snapInicial.data().state) {
+          const nubeState = snapInicial.data().state;
+          const nubeSerial = JSON.stringify(nubeState);
+          const localActual = JSON.stringify(construirSnapshotActual());
+          const nubeEsMasReciente = (snapInicial.data().updatedAt || 0) >= 0;
+          if (!esSnapshotVacio(nubeState) && (nubeSerial !== localActual && nubeEsMasReciente)) {
+            aplicarDatosCargados(nubeState, true);
+            actualizarVistas();
+          } else {
+            ultimoHashNube = nubeSerial;
           }
-        } catch (_) {}
-        iniciarEscuchaFirestore();
-      } else {
-        signInAnonymously(auth).catch(() => {
-          iniciarEscuchaFirestore();
+        } else {
+          await pushSnapshot(construirSnapshotActual());
+        }
+
+        onSnapshot(docRef, (snap) => {
+          if (guardandoEnNube || !snap.exists()) return;
+          const cloudData = snap.data();
+          if (!cloudData || !cloudData.state || esSnapshotVacio(cloudData.state)) return;
+          const cloudSerial = JSON.stringify(cloudData.state);
+          if (cloudSerial === ultimoHashNube) {
+            actualizarEstadoNube('sincronizado');
+            return;
+          }
+          aplicarDatosCargados(cloudData.state, true);
+          actualizarVistas();
+          actualizarEstadoNube('sincronizado');
+        }, (err) => {
+          console.error('Error en listener Firestore:', err);
+          actualizarEstadoNube('error');
         });
+      } catch (err) {
+        console.error('Error inicializando Firebase:', err);
+        actualizarEstadoNube('error init');
       }
-    });
+    }
   </script>
 </body>
 </html>
