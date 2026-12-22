@@ -30,11 +30,21 @@
 
     .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
 
-    /* HEADER SUPERIOR */
+    /* HEADER SUPERIOR FIJO (PC Y MÓVIL) */
     .top-bar {
-      height: 46px; background: var(--bg-dark); color: #fff;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 12px; flex-shrink: 0; border-bottom: 1px solid #334155;
+      position: sticky;
+      top: 0;
+      z-index: 450;
+      height: 46px;
+      background: linear-gradient(90deg, var(--bg-dark) 0%, #172554 55%, var(--bg-dark) 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      flex-shrink: 0;
+      border-bottom: 1px solid #334155;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
     }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; letter-spacing: 0.3px; }
     .brand-badge { background: var(--primary); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
@@ -321,12 +331,49 @@
       padding: 8px 10px; font-size: 11.5px; color: #334155; display: flex; flex-direction: column; gap: 4px;
     }
 
-    /* BARRA DE ESTADO */
+    /* BARRA DE ESTADO MEJORADA */
     .status-bar {
-      height: 24px; background: var(--bg-dark); color: #94a3b8; font-size: 11px;
-      display: flex; align-items: center; justify-content: space-between; padding: 0 12px; flex-shrink: 0;
+      height: 26px;
+      background: linear-gradient(90deg, #0b1220 0%, #0f172a 50%, #0b1220 100%);
+      color: #cbd5e1;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 12px;
+      flex-shrink: 0;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      position: relative;
+      overflow: hidden;
     }
-    .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #22c55e; margin-right: 6px; }
+    .status-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.14), transparent);
+      transform: translateX(-100%);
+      animation: statusBarShimmer 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes statusBarShimmer {
+      0%, 100% { transform: translateX(-100%); }
+      50% { transform: translateX(100%); }
+    }
+    .status-bar-main {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+    .status-shortcuts { color: #94a3b8; }
+    .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #22c55e; margin-right: 2px; flex-shrink: 0; }
     .status-dot.offline { background: #f59e0b; }
 
     /* HOVER PREVIEW */
@@ -748,7 +795,7 @@
     /* SOLO EN CELULAR: OCULTA SIDEBAR Y MUESTRA BARRA INFERIOR ESTILO IMAGEN */
     @media (max-width: 820px) {
       html, body { height: auto; min-height: 100%; overflow: auto; }
-      .app-shell { height: auto; min-height: 100vh; width: 100vw; padding-bottom: 92px; }
+      .app-shell { height: auto; min-height: 100vh; width: 100vw; padding-bottom: 98px; }
       .workspace { flex: 1; min-height: 0; overflow: visible; }
       .sidebar { display: none !important; }
 
@@ -764,7 +811,7 @@
 
       .top-bar {
         height: auto; min-height: 46px; padding: 6px 10px; gap: 6px; flex-wrap: wrap;
-        position: sticky; top: 0; z-index: 400;
+        position: sticky; top: 0; z-index: 450;
       }
       .brand { font-size: 13px; gap: 6px; }
       .top-actions { gap: 4px; }
@@ -874,7 +921,7 @@
       }
       .mobile-more-backdrop.open { display: block; }
       .mobile-more-sheet {
-        position: fixed; left: 8px; right: 8px; bottom: 78px;
+        position: fixed; left: 8px; right: 8px; bottom: 104px;
         background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px;
         box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
         padding: 10px; z-index: 845; display: none; flex-direction: column; gap: 6px;
@@ -893,15 +940,24 @@
       .mobile-more-item.active { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
 
       .floating-ticket {
-        left: 8px !important; right: 8px !important; bottom: 76px !important; top: auto !important;
-        width: auto !important; max-width: none !important; height: 70vh; max-height: calc(100vh - 140px);
+        left: 8px !important; right: 8px !important; bottom: 100px !important; top: auto !important;
+        width: auto !important; max-width: none !important; height: 68vh; max-height: calc(100vh - 165px);
         z-index: 860;
       }
       .floating-ticket.minimized { height: auto; }
-      .floating-ticket.maximized { top: 52px !important; bottom: 74px !important; height: auto; }
+      .floating-ticket.maximized { top: 58px !important; bottom: 96px !important; height: auto; }
 
-      .status-bar { font-size: 10px; padding: 0 8px; white-space: nowrap; overflow: hidden; }
-      #clockDisplay { display: none; }
+      .status-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: calc(68px + env(safe-area-inset-bottom));
+        height: 24px;
+        font-size: 10.5px;
+        padding: 0 10px;
+        z-index: 815;
+      }
+      .status-shortcuts, #clockDisplay { display: none; }
 
       #modalLogin.modal-backdrop { align-items: center; padding: 12px; overflow-y: auto; }
       .login-stage { grid-template-columns: 1fr; max-width: 380px; gap: 12px; margin: auto 0; }
@@ -925,7 +981,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .login-mascot-halo, .halo-eye-wrap, .halo-eye-tear, .orbit-ring,
-      .stock-alert-anim, .pill-eye-btn, .pill-eye-btn .eye-pupil, .login-shard { animation: none !important; }
+      .stock-alert-anim, .pill-eye-btn, .pill-eye-btn .eye-pupil, .login-shard, .status-bar::after { animation: none !important; }
       .halo-eye-iris { transition: none !important; }
     }
   </style>
@@ -1419,11 +1475,12 @@
     </div>
 
     <footer class="status-bar">
-      <div>
+      <div class="status-bar-main">
         <span id="netStatusDot" class="status-dot"></span>
         <span id="netStatusText">Online</span> •
         <span id="cloudSyncStatus">Nube: conectando...</span> •
-        <span id="statusBarBrand">OSMOPOS PRO</span> • Listo para operar (F2: Buscar | F9: Cobrar)
+        <span id="statusBarBrand">OSMOPOS PRO</span>
+        <span class="status-shortcuts">• Listo para operar (F2: Buscar | F9: Cobrar)</span>
       </div>
       <div id="clockDisplay"></div>
     </footer>
@@ -4360,171 +4417,149 @@
     }
     function ajustarStock(codigo, delta) {
       if (!esAdministrador()) return;
-      const prod = productos.find(p => p.codigo === codigo); if (!prod || Number(prod.stock) + delta < 0) return;
-      prod.stock = Number(prod.stock) + delta; guardarEstado(); actualizarVistas();
+      const p = productos.find(x => x.codigo === codigo); if (!p) return;
+      p.stock = Math.max(0, (Number(p.stock) || 0) + delta);
+      guardarEstado(); actualizarVistas();
     }
     function eliminarProducto(codigo) {
-      ocultarVistaPreviaProducto();
-      if (!esAdministrador()) return;
-      const prod = productos.find(p => p.codigo === codigo); if (!prod || !confirm(`¿Eliminar "${prod.nombre}"?`)) return;
-      productos = productos.filter(p => p.codigo !== codigo); carrito = carrito.filter(c => c.codigo !== codigo);
+      if (!esAdministrador() || !confirm('¿Eliminar este producto?')) return;
+      productos = productos.filter(p => p.codigo !== codigo);
+      carrito = carrito.filter(c => c.codigo !== codigo);
       guardarEstado(); actualizarVistas();
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        cerrarMenuMasMovil();
-        ocultarVistaPreviaProducto();
-        cerrarSelectorFormatoImpresion();
-        cerrarModalTicketImpresion();
-        cerrarModalProducto();
-        cerrarModalCliente();
-        cerrarModalProveedor();
-        cerrarModalUsuario();
-        cerrarModalWhatsApp();
-        if (sesionIniciada) {
-          document.getElementById('barcodeInput').value = '';
-          paginaCaja = 1;
-          actualizarVistas();
-        }
-      } else if (e.key === 'F2' && sesionIniciada) {
+      if (e.key === 'F2') {
         e.preventDefault();
+        cambiarModulo('caja', document.querySelector('.sidebar .nav-item[data-mod="caja"]'));
         document.getElementById('barcodeInput').focus();
-      } else if (e.key === 'F9' && sesionIniciada) {
+      } else if (e.key === 'F9') {
         e.preventDefault();
         procesarVenta();
+      } else if (e.key === 'Escape') {
+        ocultarVistaPreviaProducto();
+        cerrarMenuMasMovil();
+        cerrarSelectorFormatoImpresion();
+        cerrarModalProducto(); cerrarModalCliente(); cerrarModalProveedor(); cerrarModalUsuario(); cerrarModalWhatsApp(); cerrarModalTicketImpresion();
       }
     });
 
-    setInterval(() => { document.getElementById('clockDisplay').textContent = new Date().toLocaleString('es-GT'); }, 1000);
-
+    function actualizarReloj() {
+      const el = document.getElementById('clockDisplay');
+      if (el) el.textContent = new Date().toLocaleString('es-GT', { dateStyle: 'medium', timeStyle: 'short' });
+    }
+    actualizarReloj(); setInterval(actualizarReloj, 15000);
     actualizarEstadoRed();
+
     cargarEstado();
     asegurarControlesReporte();
     actualizarVistas();
-    setRolLoginVisual(document.getElementById('loginRolDeseado').value || 'Administrador');
-    setTimeout(() => document.getElementById('loginUsuario').focus(), 60);
+    abrirModalLogin();
   </script>
 
   <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
     import {
-      getFirestore, doc, getDoc, setDoc, onSnapshot,
-      enableIndexedDbPersistence
-    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
     import {
-      getStorage, ref, uploadBytes, getDownloadURL
-    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js';
+      getStorage,
+      ref,
+      uploadBytes,
+      getDownloadURL
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 
-    const firebaseConfig = window.OSMOPOS_FIREBASE_CONFIG || {
+    const firebaseConfig = window.__OSMOPOS_FIREBASE_CONFIG__ || {
       apiKey: 'TU_API_KEY',
       authDomain: 'TU_PROYECTO.firebaseapp.com',
       projectId: 'TU_PROYECTO',
-      storageBucket: 'TU_PROYECTO.firebasestorage.app',
+      storageBucket: 'TU_PROYECTO.appspot.com',
       messagingSenderId: 'TU_SENDER_ID',
       appId: 'TU_APP_ID'
     };
 
-    const configurado = firebaseConfig.apiKey && !String(firebaseConfig.apiKey).startsWith('TU_');
-    let db = null;
-    let storage = null;
-    let docRef = null;
-    let guardandoEnNube = false;
-
-    function esSnapshotVacio(data) {
-      if (!data) return true;
-      const sinProd = !Array.isArray(data.productos) || data.productos.length === 0;
-      const sinVentas = !Array.isArray(data.historialVentas) || data.historialVentas.length === 0;
-      return sinProd && sinVentas;
-    }
-
-    async function pushSnapshot(snapshot) {
-      if (!docRef || !navigator.onLine) {
-        actualizarEstadoNube(navigator.onLine ? 'no config' : 'offline');
-        return;
-      }
-      if (esSnapshotVacio(snapshot) && Array.isArray(productos) && productos.length > 0) return;
-
-      const serial = JSON.stringify(snapshot);
-      if (serial === ultimoHashNube) return;
-
-      guardandoEnNube = true;
-      actualizarEstadoNube('guardando...');
-      try {
-        await setDoc(docRef, {
-          state: snapshot,
-          updatedAt: Date.now(),
-          device: navigator.userAgent.slice(0, 80)
-        }, { merge: true });
-        ultimoHashNube = serial;
-        actualizarEstadoNube('sincronizado');
-      } catch (err) {
-        console.error('Error guardando en Firestore:', err);
-        actualizarEstadoNube('error');
-      } finally {
-        setTimeout(() => { guardandoEnNube = false; }, 350);
-      }
-    }
-
-    async function uploadProductImage(codigo, blob) {
-      if (!storage || !navigator.onLine) return null;
-      const ext = (blob.type && blob.type.includes('webp')) ? 'webp' : 'jpg';
-      const safeCode = String(codigo || 'item').replace(/[^a-zA-Z0-9_-]/g, '_');
-      const imgRef = ref(storage, `osmopos_pro/productos/${safeCode}_${Date.now()}.${ext}`);
-      await uploadBytes(imgRef, blob, { contentType: blob.type || 'image/jpeg' });
-      return await getDownloadURL(imgRef);
-    }
-
-    window.osmoposCloud = { pushSnapshot, uploadProductImage };
+    const configurado = Boolean(
+      firebaseConfig &&
+      firebaseConfig.apiKey &&
+      !String(firebaseConfig.apiKey).startsWith('TU_') &&
+      firebaseConfig.projectId &&
+      !String(firebaseConfig.projectId).startsWith('TU_')
+    );
 
     if (!configurado) {
       actualizarEstadoNube('solo local (configura Firebase)');
     } else {
-      try {
-        const app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        storage = getStorage(app);
-        enableIndexedDbPersistence(db).catch(() => {});
+      const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const storage = getStorage(app);
+      const docRef = doc(db, FIRESTORE_DOC_PATH[0], FIRESTORE_DOC_PATH[1]);
 
-        docRef = doc(db, FIRESTORE_DOC_PATH[0], FIRESTORE_DOC_PATH[1]);
-        actualizarEstadoNube('conectando...');
-
-        const snapInicial = await getDoc(docRef);
-        if (snapInicial.exists() && snapInicial.data() && snapInicial.data().state) {
-          const nubeState = snapInicial.data().state;
-          const nubeSerial = JSON.stringify(nubeState);
-          const localActual = JSON.stringify(construirSnapshotActual());
-          const nubeEsMasReciente = (snapInicial.data().updatedAt || 0) >= 0;
-          if (!esSnapshotVacio(nubeState) && (nubeSerial !== localActual && nubeEsMasReciente)) {
-            aplicarDatosCargados(nubeState, true);
-            actualizarVistas();
-          } else {
-            ultimoHashNube = nubeSerial;
-          }
-        } else {
-          await pushSnapshot(construirSnapshotActual());
-        }
-
-        onSnapshot(docRef, (snap) => {
-          if (guardandoEnNube || !snap.exists()) return;
-          const cloudData = snap.data();
-          if (!cloudData || !cloudData.state || esSnapshotVacio(cloudData.state)) return;
-          const cloudSerial = JSON.stringify(cloudData.state);
-          if (cloudSerial === ultimoHashNube) {
-            actualizarEstadoNube('sincronizado');
+      window.osmoposCloud = {
+        async pushSnapshot(snapshot) {
+          if (!navigator.onLine) {
+            actualizarEstadoNube('pendiente offline');
             return;
           }
-          aplicarDatosCargados(cloudData.state, true);
-          actualizarVistas();
+          try {
+            const serial = JSON.stringify(snapshot);
+            if (serial === ultimoHashNube) return;
+            actualizarEstadoNube('guardando...');
+            await setDoc(docRef, {
+              updatedAt: Date.now(),
+              payload: snapshot
+            }, { merge: true });
+            ultimoHashNube = serial;
+            actualizarEstadoNube('sincronizado');
+          } catch (err) {
+            console.error('Error sincronizando Firestore:', err);
+            actualizarEstadoNube('error sync');
+          }
+        },
+        async uploadProductImage(codigo, blob) {
+          const safeCode = String(codigo || 'item').replace(/[^a-zA-Z0-9_-]/g, '_');
+          const ext = (blob.type && blob.type.includes('webp')) ? 'webp' : 'jpg';
+          const storageRef = ref(storage, `osmopos_pro/productos/${safeCode}_${Date.now()}.${ext}`);
+          await uploadBytes(storageRef, blob, { contentType: blob.type || 'image/jpeg' });
+          return await getDownloadURL(storageRef);
+        }
+      };
+
+      (async () => {
+        try {
+          actualizarEstadoNube('conectando...');
+          const snap = await getDoc(docRef);
+          if (snap.exists() && snap.data() && snap.data().payload) {
+            const remoteData = snap.data().payload;
+            const remoteSerial = JSON.stringify(remoteData);
+            if (remoteSerial !== ultimoHashNube) {
+              aplicarDatosCargados(remoteData, true);
+              actualizarVistas();
+            }
+          } else {
+            await window.osmoposCloud.pushSnapshot(construirSnapshotActual());
+          }
           actualizarEstadoNube('sincronizado');
-        }, (err) => {
-          console.error('Error en listener Firestore:', err);
-          actualizarEstadoNube('error');
-        });
-      } catch (err) {
-        console.error('Error inicializando Firebase:', err);
-        actualizarEstadoNube('error init');
-      }
+
+          onSnapshot(docRef, (snapshotDoc) => {
+            if (!snapshotDoc.exists() || snapshotDoc.metadata.hasPendingWrites) return;
+            const remoteData = snapshotDoc.data()?.payload;
+            if (!remoteData) return;
+            const remoteSerial = JSON.stringify(remoteData);
+            if (remoteSerial && remoteSerial !== ultimoHashNube) {
+              aplicarDatosCargados(remoteData, true);
+              actualizarVistas();
+              actualizarEstadoNube('sincronizado');
+            }
+          });
+        } catch (err) {
+          console.error('Error inicializando nube:', err);
+          actualizarEstadoNube('offline / error');
+        }
+      })();
     }
   </script>
 </body>
