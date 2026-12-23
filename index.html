@@ -390,22 +390,46 @@
     .hover-preview-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-light); }
     .hover-preview-price { font-weight: 800; font-size: 15px; color: var(--primary); }
 
-    /* MODALES */
+    /* MODALES (SCROLL CORREGIDO EN FORMULARIOS LARGOS) */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); display: none;
-      align-items: center; justify-content: center; z-index: 1000; padding: 12px; overflow-y: auto;
+      align-items: center; justify-content: center; z-index: 1000; padding: 12px;
+      overflow: hidden;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
       background: #fff; width: 100%; max-width: 520px; border-radius: 8px;
-      overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.3); max-height: 92vh; display: flex; flex-direction: column;
+      overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      max-height: calc(100dvh - 24px);
+      display: flex; flex-direction: column;
+    }
+    .modal-card > form {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
     }
     .modal-header {
       background: var(--bg-dark); color: #fff; padding: 10px 14px;
       display: flex; justify-content: space-between; align-items: center; font-weight: 700;
+      flex-shrink: 0;
     }
-    .modal-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-    .modal-footer { padding: 10px 14px; background: #f8fafc; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; gap: 8px; }
+    .modal-body {
+      padding: 14px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-footer {
+      padding: 10px 14px; background: #f8fafc; border-top: 1px solid var(--border-light);
+      display: flex; justify-content: flex-end; gap: 8px;
+      flex-shrink: 0;
+    }
     .form-field { display: flex; flex-direction: column; gap: 4px; }
     .form-field label { font-size: 12px; font-weight: 600; color: #334155; }
     .form-field input, .form-field select, .form-field textarea {
@@ -477,6 +501,7 @@
         radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.25), transparent 42%),
         linear-gradient(135deg, #0f172a 0%, #1e293b 48%, #431407 100%);
       padding: 16px;
+      overflow-y: auto;
     }
     .login-stage {
       width: 100%; max-width: 900px; display: grid;
@@ -4371,7 +4396,10 @@
         mostrarPreviewFoto('');
       }
       actualizarVistaMargenModal();
-      document.getElementById('modalProducto').classList.add('open');
+      const modal = document.getElementById('modalProducto');
+      modal.classList.add('open');
+      const body = modal.querySelector('.modal-body');
+      if (body) body.scrollTop = 0;
       setTimeout(() => document.getElementById('prodNombre').focus(), 50);
     }
     function cerrarModalProducto() { document.getElementById('modalProducto').classList.remove('open'); }
@@ -4398,132 +4426,151 @@
       const stock = parseFloat(document.getElementById('prodStock').value);
       const incluyeIva = document.getElementById('prodIncluyeIva').checked;
       const imagenRaw = document.getElementById('prodImagenData').value.trim();
-      if (!codigo || !nombre || isNaN(precio) || precio < 0 || isNaN(stock) || stock < 0) return alert('Datos inválidos.');
-      if (productos.find(p => p.codigo.toLowerCase() === codigo.toLowerCase() && p.codigo !== origCodigo)) return alert('Código/SKU duplicado.');
-      if (!proveedores.some(p => p.nombre.toLowerCase() === proveedor.toLowerCase())) proveedores.push({ id: `prov-${Date.now()}`, nombre: proveedor, contacto: '', telefono: '', notas: '' });
+      if (!codigo || !nombre || isNaN(precio) || precio < 0 || isNaN(stock) || stock < 0) return alert('Verifica los datos.');
+      if (productos.some(p => p.codigo.toLowerCase() === codigo.toLowerCase() && p.codigo !== origCodigo)) return alert('Ya existe un producto con ese código.');
+      if (!proveedores.some(pr => pr.nombre.toLowerCase() === proveedor.toLowerCase())) {
+        proveedores.push({ id: `prov-${Date.now()}`, nombre: proveedor, contacto: '', telefono: '', notas: '' });
+      }
       const imagen = await resolverImagenParaGuardar(imagenRaw, codigo);
       const nuevoObj = { codigo, nombre, categoria, proveedor, lote, fechaVencimiento, unidad, costo, precio, stock, incluyeIva, imagen };
-      if (origCodigo) {
-        const idx = productos.findIndex(p => p.codigo === origCodigo);
-        if (idx !== -1) productos[idx] = nuevoObj;
-      } else productos.unshift(nuevoObj);
+      if (origCodigo) { const idx = productos.findIndex(p => p.codigo === origCodigo); if (idx !== -1) productos[idx] = nuevoObj; }
+      else productos.push(nuevoObj);
       guardarEstado(); cerrarModalProducto(); actualizarVistas();
     }
     function ajustarStock(codigo, delta) {
       if (!esAdministrador()) return;
-      const p = productos.find(x => x.codigo === codigo); if (!p) return;
-      p.stock = Math.max(0, Number(p.stock) + delta);
+      const prod = productos.find(p => p.codigo === codigo); if (!prod) return;
+      prod.stock = Math.max(0, (Number(prod.stock) || 0) + delta);
       guardarEstado(); actualizarVistas();
     }
     function eliminarProducto(codigo) {
-      if (!esAdministrador() || !confirm(`¿Eliminar el producto ${codigo}?`)) return;
-      productos = productos.filter(x => x.codigo !== codigo);
+      if (!esAdministrador() || !confirm('¿Eliminar este producto?')) return;
+      productos = productos.filter(p => p.codigo !== codigo);
       carrito = carrito.filter(c => c.codigo !== codigo);
       guardarEstado(); actualizarVistas();
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        ocultarVistaPreviaProducto(); cerrarModalProducto(); cerrarModalCliente(); cerrarModalProveedor(); cerrarModalUsuario(); cerrarModalWhatsApp(); cerrarSelectorFormatoImpresion(); cerrarModalTicketImpresion(); cerrarMenuMasMovil();
-      }
-      if (!sesionIniciada) return;
       if (e.key === 'F2') { e.preventDefault(); cambiarModulo('caja', document.querySelector('.sidebar .nav-item[data-mod="caja"]')); document.getElementById('barcodeInput').focus(); }
-      if (e.key === 'F9') { e.preventDefault(); procesarVenta(); }
+      else if (e.key === 'F9') { e.preventDefault(); procesarVenta(); }
+      else if (e.key === 'Escape') {
+        cerrarMenuMasMovil();
+        cerrarSelectorFormatoImpresion(); cerrarModalTicketImpresion(); cerrarModalProducto(); cerrarModalCliente(); cerrarModalProveedor(); cerrarModalUsuario(); cerrarModalWhatsApp(); ocultarTicketFlotante(); ocultarVistaPreviaProducto();
+      }
     });
 
-    setInterval(() => {
-      const clock = document.getElementById('clockDisplay');
-      if (clock) clock.textContent = new Date().toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    }, 1000);
-
+    function actualizarReloj() {
+      const el = document.getElementById('clockDisplay');
+      if (el) el.textContent = new Date().toLocaleTimeString('es-GT');
+    }
+    setInterval(actualizarReloj, 1000);
+    actualizarReloj();
     actualizarEstadoRed();
-    asegurarControlesReporte();
     cargarEstado();
+    asegurarControlesReporte();
     actualizarVistas();
     abrirModalLogin();
   </script>
 
+  <!-- SINCRONIZACIÓN EN TIEMPO REAL CON FIREBASE FIRESTORE + STORAGE -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import {
+      getFirestore, doc, getDoc, setDoc, onSnapshot,
+      enableIndexedDbPersistence, serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+    import {
+      getStorage, ref, uploadBytes, getDownloadURL
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js';
 
     const firebaseConfig = window.OSMOPOS_FIREBASE_CONFIG || null;
-    if (!firebaseConfig || !firebaseConfig.projectId) {
+
+    if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
       actualizarEstadoNube('solo local (configura Firebase)');
     } else {
       const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
       const db = getFirestore(app);
       const storage = getStorage(app);
-      const stateRef = doc(db, FIRESTORE_DOC_PATH[0], FIRESTORE_DOC_PATH[1]);
+      enableIndexedDbPersistence(db).catch(() => {});
 
-      let cloudReady = false;
-      let pendingSnapshot = null;
+      const docRef = doc(db, FIRESTORE_DOC_PATH[0], FIRESTORE_DOC_PATH[1]);
+      let suscripcionActiva = false;
 
-      async function pushSnapshot(snapshotObj) {
+      async function pushSnapshot(snapshot) {
         if (!navigator.onLine) {
-          actualizarEstadoNube('offline (en cola)');
-          return;
-        }
-        if (!cloudReady) {
-          pendingSnapshot = snapshotObj;
+          actualizarEstadoNube('pendiente (offline)');
           return;
         }
         try {
-          actualizarEstadoNube('guardando...');
-          await setDoc(stateRef, {
-            snapshot: snapshotObj,
+          const serial = JSON.stringify(snapshot);
+          await setDoc(docRef, {
+            snapshot: serial,
             updatedAt: serverTimestamp(),
-            updatedBy: snapshotObj.operadorActivoId || 'anon'
+            updatedAtMs: Date.now()
           }, { merge: true });
-          ultimoHashNube = JSON.stringify(snapshotObj);
-          actualizarEstadoNube('sincronizado');
+          ultimoHashNube = serial;
+          actualizarEstadoNube('sincronizada');
         } catch (err) {
-          console.error('Error al guardar en Firestore:', err);
-          actualizarEstadoNube('error al guardar');
+          console.error('Error subiendo a Firestore:', err);
+          actualizarEstadoNube('error de escritura');
         }
       }
 
       async function uploadProductImage(codigo, blob) {
         const safeCode = String(codigo || 'item').replace(/[^a-zA-Z0-9_-]/g, '_');
         const ext = (blob.type && blob.type.includes('webp')) ? 'webp' : 'jpg';
-        const storageRef = ref(storage, `osmopos_productos/${safeCode}_${Date.now()}.${ext}`);
-        await uploadBytes(storageRef, blob, { contentType: blob.type || 'image/jpeg' });
-        return await getDownloadURL(storageRef);
+        const fileRef = ref(storage, `osmopos_pro/productos/${safeCode}_${Date.now()}.${ext}`);
+        await uploadBytes(fileRef, blob, { contentType: blob.type || 'image/jpeg' });
+        return await getDownloadURL(fileRef);
       }
 
       window.osmoposCloud = { pushSnapshot, uploadProductImage };
 
-      onAuthStateChanged(auth, (user) => {
-        if (!user) return;
-        cloudReady = true;
-        actualizarEstadoNube('conectado');
-        if (pendingSnapshot) {
-          const snap = pendingSnapshot;
-          pendingSnapshot = null;
-          pushSnapshot(snap);
+      (async () => {
+        try {
+          actualizarEstadoNube('conectando...');
+          const snap = await getDoc(docRef);
+          if (snap.exists() && snap.data().snapshot) {
+            const cloudSerial = snap.data().snapshot;
+            const localSerial = JSON.stringify(construirSnapshotActual());
+            if (cloudSerial !== localSerial) {
+              aplicarDatosCargados(JSON.parse(cloudSerial), true);
+              actualizarVistas();
+            } else {
+              ultimoHashNube = cloudSerial;
+            }
+          } else {
+            await pushSnapshot(construirSnapshotActual());
+          }
+          actualizarEstadoNube('en vivo');
+        } catch (err) {
+          console.warn('Lectura inicial Firestore:', err);
+          actualizarEstadoNube('modo local');
         }
-        onSnapshot(stateRef, (docSnap) => {
-          if (!docSnap.exists()) return;
-          const payload = docSnap.data();
-          if (!payload || !payload.snapshot) return;
-          const remoteSerial = JSON.stringify(payload.snapshot);
-          if (remoteSerial === ultimoHashNube) return;
-          aplicarDatosCargados(payload.snapshot, true);
-          actualizarVistas();
-          actualizarEstadoNube('sincronizado');
-        }, (err) => {
-          console.error('Error escuchando Firestore:', err);
-          actualizarEstadoNube('sin permiso / offline');
-        });
-      });
 
-      signInAnonymously(auth).catch((err) => {
-        console.error('Auth anónimo falló:', err);
-        actualizarEstadoNube('error auth');
-      });
+        if (!suscripcionActiva) {
+          suscripcionActiva = true;
+          onSnapshot(docRef, (snap) => {
+            if (!snap.exists() || !snap.data().snapshot) return;
+            const cloudSerial = snap.data().snapshot;
+            if (cloudSerial === ultimoHashNube) {
+              actualizarEstadoNube('en vivo');
+              return;
+            }
+            if (cobrandoVenta) return;
+            try {
+              const parsed = JSON.parse(cloudSerial);
+              aplicarDatosCargados(parsed, true);
+              actualizarVistas();
+              actualizarEstadoNube('en vivo');
+            } catch (err) {
+              console.error('Error aplicando snapshot remoto:', err);
+            }
+          }, () => {
+            actualizarEstadoNube('reconectando...');
+          });
+        }
+      })();
     }
   </script>
 </body>
