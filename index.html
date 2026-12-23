@@ -165,13 +165,6 @@
     .profit-neg { color: var(--danger); font-weight: 800; }
     .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-weight: 600; }
 
-    /* MINIATURAS */
-    .prod-thumb { width: 34px; height: 34px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border); display: block; background: #f8fafc; }
-    .prod-thumb-placeholder {
-      width: 34px; height: 34px; border-radius: 4px; border: 1px dashed var(--border);
-      background: #f8fafc; color: #94a3b8; font-size: 9px; display: flex; align-items: center; justify-content: center; text-align: center;
-    }
-
     /* BADGES, VENCIMIENTO Y ALERTA DE STOCK */
     .stock-ok { color: var(--success); font-weight: 600; }
     .stock-low { color: var(--danger); font-weight: 700; }
@@ -376,20 +369,6 @@
     .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #22c55e; margin-right: 2px; flex-shrink: 0; }
     .status-dot.offline { background: #f59e0b; }
 
-    /* HOVER PREVIEW */
-    .hover-preview-card {
-      position: fixed; z-index: 900; width: 250px; background: #fff; border: 1px solid var(--border);
-      border-radius: 8px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22); padding: 10px;
-      pointer-events: none; opacity: 0; transform: scale(0.96); transition: opacity 0.12s ease, transform 0.12s ease;
-    }
-    .hover-preview-card.visible { opacity: 1; transform: scale(1); }
-    .hover-preview-img-wrap { width: 100%; height: 150px; border-radius: 6px; background: #f8fafc; border: 1px solid var(--border-light); display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 8px; }
-    .hover-preview-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
-    .hover-preview-no-img { font-size: 11px; color: #94a3b8; }
-    .hover-preview-title { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
-    .hover-preview-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-light); }
-    .hover-preview-price { font-weight: 800; font-size: 15px; color: var(--primary); }
-
     /* MODALES (SCROLL CORREGIDO EN FORMULARIOS LARGOS) */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); display: none;
@@ -437,11 +416,7 @@
     }
     .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .checkbox-row { display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
-    .photo-box { display: flex; gap: 10px; align-items: center; background: #f8fafc; border: 1px solid var(--border-light); padding: 8px; border-radius: 6px; }
-    .photo-preview { width: 72px; height: 72px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border); }
-    .photo-controls { flex: 1; display: flex; flex-direction: column; gap: 6px; }
-    .photo-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
-    .photo-hint { font-size: 11px; color: var(--text-muted); line-height: 1.3; }
+    .hint-text { font-size: 11px; color: var(--text-muted); line-height: 1.3; }
     .input-with-btn { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .margin-preview { display: flex; justify-content: space-between; background: #f8fafc; padding: 7px 10px; border-radius: 4px; border: 1px solid var(--border-light); font-size: 12.5px; }
     .login-error { display: none; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 8px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; text-align: center; }
@@ -851,7 +826,7 @@
       .form-field input, .form-field select, .form-field textarea {
         font-size: 16px;
       }
-      table { min-width: 580px; }
+      table { min-width: 540px; }
       #catalogoBody tr td, table thead th { padding: 7px 6px; }
 
       /* Barra inferior móvil estilo referencia */
@@ -1053,7 +1028,6 @@
                 <table>
                   <thead>
                     <tr>
-                      <th>Foto</th>
                       <th>Código / SKU</th>
                       <th>Producto</th>
                       <th>Unidad</th>
@@ -1125,7 +1099,6 @@
               <table>
                 <thead>
                   <tr>
-                    <th>Foto</th>
                     <th>Código / SKU</th>
                     <th>Producto</th>
                     <th>Categoría</th>
@@ -1469,7 +1442,7 @@
                   <input type="file" id="importarInventarioExcelFile" accept=".csv,.xls,.xlsx,text/csv,application/vnd.ms-excel" style="display:none;" onchange="importarInventarioDesdeExcel(event)" />
                 </label>
               </div>
-              <span class="photo-hint">Columnas admitidas: Código / SKU, Producto, Categoría, Proveedor, Lote, Vencimiento, Unidad, Stock, Costo, Venta, Incluye IVA.</span>
+              <span class="hint-text">Columnas admitidas: Código / SKU, Producto, Categoría, Proveedor, Lote, Vencimiento, Unidad, Stock, Costo, Venta, Incluye IVA.</span>
             </div>
 
             <div class="settings-card">
@@ -1482,7 +1455,7 @@
                   <input type="file" id="importarJsonFile" accept="application/json" style="display:none;" onchange="importarRespaldoJSON(event)" />
                 </label>
               </div>
-              <span class="photo-hint">El estado se guarda en <code>localStorage</code>, <code>IndexedDB</code> y se sincroniza en <strong>Firestore</strong>; cada venta se guarda en <code>osmopos_ventas</code> y el stock se descuenta/devuelve con transacciones en <code>osmopos_productos</code>.</span>
+              <span class="hint-text">El estado se guarda en <code>localStorage</code>, <code>IndexedDB</code> y se sincroniza en <strong>Firestore</strong>; cada venta se guarda en <code>osmopos_ventas</code> y el stock se descuenta/devuelve con transacciones en <code>osmopos_productos</code>.</span>
             </div>
           </div>
         </section>
@@ -1636,20 +1609,6 @@
     </div>
   </aside>
 
-  <!-- VISTA PREVIA EN GRANDE AL PASAR EL PUNTERO SOBRE UN PRODUCTO -->
-  <div id="productHoverPreview" class="hover-preview-card" aria-hidden="true">
-    <div class="hover-preview-img-wrap">
-      <img id="hoverPreviewImg" alt="Vista previa" loading="lazy" style="display:none;" />
-      <div id="hoverPreviewNoImg" class="hover-preview-no-img">Sin fotografía registrada</div>
-    </div>
-    <div id="hoverPreviewTitle" class="hover-preview-title">Producto</div>
-    <div id="hoverPreviewSub" style="font-size:11.5px; color:#64748b;">SKU • Categoría</div>
-    <div class="hover-preview-meta">
-      <span id="hoverPreviewStock">Stock: 0</span>
-      <span id="hoverPreviewPrice" class="hover-preview-price">Q 0.00</span>
-    </div>
-  </div>
-
   <!-- MODAL INICIO DE SESIÓN -->
   <div id="modalLogin" class="modal-backdrop open">
     <div class="login-stage">
@@ -1744,23 +1703,6 @@
       <form id="formProducto" onsubmit="guardarProducto(event)">
         <div class="modal-body">
           <input type="hidden" id="prodEditCodigoOriginal" />
-          <input type="hidden" id="prodImagenData" />
-
-          <div class="photo-box">
-            <img id="prodImagenPreview" class="photo-preview" alt="Vista previa" style="display:none;" />
-            <div id="prodImagenVacia" class="prod-thumb-placeholder" style="width:72px;height:72px;font-size:11px;">Sin foto</div>
-            <div class="photo-controls">
-              <div class="photo-buttons">
-                <label class="btn-primary" style="cursor:pointer; display:inline-block;">
-                  Tomar / Elegir Foto
-                  <input type="file" id="prodFotoFile" accept="image/*" capture="environment" style="display:none;" onchange="procesarArchivoFoto(event)" />
-                </label>
-                <button type="button" class="btn-secondary" onclick="quitarFotoProducto()">Quitar</button>
-              </div>
-              <input type="text" id="prodFotoUrl" placeholder="Ruta o URL recomendada (ej. fotos/SKU-1001.webp)" oninput="aplicarUrlFoto(this.value)" style="padding:6px 8px; border:1px solid var(--border); border-radius:4px; font-size:12px;" />
-              <span class="photo-hint">Las fotos elegidas o pegadas (<strong>Ctrl + V</strong>) se suben a Firebase Storage si hay red; también admite URL o ruta <code>fotos/SKU.webp</code>.</span>
-            </div>
-          </div>
 
           <div class="form-field">
             <label for="prodNombre">Nombre del producto (marca, modelo o presentación)</label>
@@ -2336,10 +2278,10 @@
     ];
 
     const PRODUCTOS_INICIALES = [
-      { codigo: 'TEC-1001', nombre: 'Mouse Inalámbrico Óptico Logitech M170', categoria: 'Tecnología', proveedor: 'Importadora Tech GT', lote: '', fechaVencimiento: '', unidad: 'Pieza', costo: 48.00, precio: 85.00, stock: 15, incluyeIva: true, imagen: '' },
-      { codigo: 'TEC-1002', nombre: 'Teclado USB Español Genius KB-110', categoria: 'Tecnología', proveedor: 'Importadora Tech GT', lote: '', fechaVencimiento: '', unidad: 'Pieza', costo: 65.00, precio: 110.00, stock: 10, incluyeIva: true, imagen: '' },
-      { codigo: 'TEC-1003', nombre: 'Cable HDMI 2.0 Mallado 2 Metros', categoria: 'Tecnología', proveedor: 'Distribuidora Central', lote: '', fechaVencimiento: '', unidad: 'Pieza', costo: 22.00, precio: 45.00, stock: 0, incluyeIva: true, imagen: '' },
-      { codigo: 'ABR-2001', nombre: 'Azúcar Blanca Refinada Bolsa', categoria: 'Abarrotes', proveedor: 'Abarrotera Mayorista', lote: 'AZ-2026-01', fechaVencimiento: '2027-06-30', unidad: 'Libra', costo: 3.50, precio: 5.50, stock: 4, incluyeIva: true, imagen: '' }
+      { codigo: 'TEC-1001', nombre: 'Mouse Inalámbrico Óptico Logitech M170', categoria: 'Tecnología', proveedor: 'Importadora Tech GT', lote: '', fechaVencimiento: '', unidad: 'Pieza', costo: 48.00, precio: 85.00, stock: 15, incluyeIva: true },
+      { codigo: 'TEC-1002', nombre: 'Teclado USB Español Genius KB-110', categoria: 'Tecnología', proveedor: 'Importadora Tech GT', lote: '', fechaVencimiento: '', unidad: 'Pieza', costo: 65.00, precio: 110.00, stock: 10, incluyeIva: true },
+      { codigo: 'TEC-1003', nombre: 'Cable HDMI 2.0 Mallado 2 Metros', categoria: 'Tecnología', proveedor: 'Distribuidora Central', lote: '', fechaVencimiento: '', unidad: 'Pieza', costo: 22.00, precio: 45.00, stock: 0, incluyeIva: true },
+      { codigo: 'ABR-2001', nombre: 'Azúcar Blanca Refinada Bolsa', categoria: 'Abarrotes', proveedor: 'Abarrotera Mayorista', lote: 'AZ-2026-01', fechaVencimiento: '2027-06-30', unidad: 'Libra', costo: 3.50, precio: 5.50, stock: 4, incluyeIva: true }
     ];
 
     let productos = [];
@@ -2882,62 +2824,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    function esDispositivoTactil() {
-      return window.matchMedia && !window.matchMedia('(hover: hover)').matches;
-    }
-
-    function mostrarVistaPreviaProducto(event, codigo) {
-      if (esDispositivoTactil() || !sesionIniciada) return;
-      const prod = productos.find(p => p.codigo === codigo);
-      if (!prod) return;
-      const card = document.getElementById('productHoverPreview');
-      const img = document.getElementById('hoverPreviewImg');
-      const noImg = document.getElementById('hoverPreviewNoImg');
-      const title = document.getElementById('hoverPreviewTitle');
-      const sub = document.getElementById('hoverPreviewSub');
-      const stockEl = document.getElementById('hoverPreviewStock');
-      const priceEl = document.getElementById('hoverPreviewPrice');
-
-      if (prod.imagen) {
-        img.src = prod.imagen; img.style.display = 'block'; noImg.style.display = 'none';
-      } else {
-        img.src = ''; img.style.display = 'none'; noImg.style.display = 'block';
-      }
-
-      title.textContent = prod.nombre;
-      const vencNorm = normalizarFechaISO(prod.fechaVencimiento);
-      const loteTxt = (usaLoteYVencimiento() && (prod.lote || vencNorm))
-        ? ` • Lote: ${prod.lote || '—'}${vencNorm ? ` / Vence: ${vencNorm}` : ''}`
-        : '';
-      sub.textContent = `${prod.codigo} • ${prod.categoria || 'General'}${prod.proveedor ? ' • ' + prod.proveedor : ''}${loteTxt}`;
-      stockEl.textContent = `Stock: ${formatStock(prod.stock, prod.unidad)}`;
-      stockEl.className = Number(prod.stock) <= getUmbralStock() ? 'stock-low' : 'stock-ok';
-      priceEl.textContent = fmtMoneda(prod.precio);
-
-      card.classList.add('visible');
-      moverVistaPreviaProducto(event);
-    }
-
-    function moverVistaPreviaProducto(event) {
-      if (esDispositivoTactil()) return;
-      const card = document.getElementById('productHoverPreview');
-      if (!card.classList.contains('visible')) return;
-      const offset = 18;
-      const cardW = card.offsetWidth || 250;
-      const cardH = card.offsetHeight || 270;
-      let left = event.clientX + offset;
-      let top = event.clientY + offset;
-      if (left + cardW > window.innerWidth - 10) left = Math.max(10, event.clientX - cardW - offset);
-      if (top + cardH > window.innerHeight - 10) top = Math.max(10, event.clientY - cardH - 10);
-      card.style.left = left + 'px';
-      card.style.top = top + 'px';
-    }
-
-    function ocultarVistaPreviaProducto() {
-      const card = document.getElementById('productHoverPreview');
-      if (card) card.classList.remove('visible');
-    }
-
     function normalizarRol(rol) {
       const r = String(rol || '').trim().toLowerCase();
       return (r === 'administrador' || r === 'admin') ? 'Administrador' : 'Ventas';
@@ -2958,7 +2844,19 @@
       silenciarSyncNube = true;
       try {
         productos = Array.isArray(data.productos)
-          ? data.productos.map(p => ({ ...p, lote: p.lote || '', fechaVencimiento: normalizarFechaISO(p.fechaVencimiento) || (p.fechaVencimiento || '') }))
+          ? data.productos.map(p => ({
+              codigo: p.codigo,
+              nombre: p.nombre,
+              categoria: p.categoria || 'General',
+              proveedor: p.proveedor || '',
+              lote: p.lote || '',
+              fechaVencimiento: normalizarFechaISO(p.fechaVencimiento) || (p.fechaVencimiento || ''),
+              unidad: p.unidad || 'Pieza',
+              costo: Number(p.costo) || 0,
+              precio: Number(p.precio) || 0,
+              stock: Number(p.stock) || 0,
+              incluyeIva: p.incluyeIva !== false
+            }))
           : PRODUCTOS_INICIALES.map(p => ({ ...p }));
         proveedores = Array.isArray(data.proveedores) && data.proveedores.length > 0 ? data.proveedores : PROVEEDORES_INICIALES.map(p => ({ ...p }));
         clientes = Array.isArray(data.clientes) && data.clientes.length > 0 ? data.clientes : CLIENTES_INICIALES.map(c => ({ ...c }));
@@ -3026,7 +2924,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, serial);
       } catch (err) {
-        alert('No se pudo guardar en localStorage (límite de espacio alcanzado). Usa rutas/URLs de fotos en lugar de imágenes pesadas en Base64.');
+        alert('No se pudo guardar en localStorage (límite de espacio alcanzado).');
       }
       guardarSnapshotIndexedDB(snapshot);
 
@@ -3101,7 +2999,6 @@
 
     function abrirModalLogin() {
       cerrarMenuMasMovil();
-      ocultarVistaPreviaProducto();
       document.getElementById('loginErrorBox').classList.remove('show');
       document.getElementById('loginTitleText').textContent = (ajustes.nombreNegocio || 'OSMOPOS PRO').trim();
       const op = getOperadorActual();
@@ -3426,8 +3323,7 @@
           stock: Math.max(0, limpiarNumeroExcel(f[colStock])),
           costo: Math.max(0, limpiarNumeroExcel(f[colCosto])),
           precio: Math.max(0, limpiarNumeroExcel(f[colPrecio])),
-          incluyeIva: !['no', 'false', '0', 'siniva', 'noiva'].includes(ivaRaw),
-          imagen: ''
+          incluyeIva: !['no', 'false', '0', 'siniva', 'noiva'].includes(ivaRaw)
         });
       }
       return items;
@@ -3460,7 +3356,6 @@
                 ...item,
                 lote: item.lote || actual.lote || '',
                 fechaVencimiento: item.fechaVencimiento || actual.fechaVencimiento || '',
-                imagen: actual.imagen || item.imagen,
                 stock: modo === 'sumar' ? (Number(actual.stock) || 0) + item.stock : item.stock
               };
               actualizados++;
@@ -3560,7 +3455,6 @@
 
     function cambiarModulo(mod, btn) {
       cerrarMenuMasMovil();
-      ocultarVistaPreviaProducto();
       if (!sesionIniciada) { abrirModalLogin(); return; }
       const modulosAdmin = ['inventario', 'proveedores', 'reportes', 'usuarios', 'ajustes'];
       if (modulosAdmin.includes(mod) && !esAdministrador()) return alert('Acceso restringido: este módulo no está disponible en modo Ventas.');
@@ -3588,17 +3482,9 @@
       return `${qtyStr} ${unidad || 'Pieza'}`;
     }
 
-    function renderMiniatura(imagen, nombre) {
-      if (imagen) {
-        return `<img src="${escapeHtml(imagen)}" alt="${escapeHtml(nombre)}" class="prod-thumb" loading="lazy" decoding="async" onerror="this.style.display='none'" />`;
-      }
-      return `<div class="prod-thumb-placeholder">Sin foto</div>`;
-    }
-
     function limpiarTelefonoWA(tel) { return String(tel || '').replace(/\D/g, ''); }
 
     function actualizarVistas() {
-      ocultarVistaPreviaProducto();
       sincronizarCatalogos();
       const umbral = getUmbralStock();
 
@@ -3629,8 +3515,7 @@
         const stockNum = Number(p.stock) || 0;
         const stockCls = obtenerClaseStockCaja(stockNum, umbral);
         const alertaTxt = (stockNum > 0 && stockNum <= umbral) ? ' ¡Bajo!' : '';
-        return `<tr onclick="agregarAlCarrito('${codJs}')" onmouseenter="mostrarVistaPreviaProducto(event, '${codJs}')" onmousemove="moverVistaPreviaProducto(event)" onmouseleave="ocultarVistaPreviaProducto()">
-          <td>${renderMiniatura(p.imagen, p.nombre)}</td>
+        return `<tr onclick="agregarAlCarrito('${codJs}')">
           <td><strong>${escapeHtml(p.codigo)}</strong></td>
           <td>${escapeHtml(p.nombre)}</td>
           <td>${escapeHtml(p.unidad || 'Pieza')}</td>
@@ -3650,8 +3535,7 @@
       document.getElementById('inventarioBody').innerHTML = pagInv.items.map(p => {
         const margen = calcularMargenPct(p.costo, p.precio);
         const codJs = escapeJsStr(p.codigo);
-        return `<tr onmouseenter="mostrarVistaPreviaProducto(event, '${codJs}')" onmousemove="moverVistaPreviaProducto(event)" onmouseleave="ocultarVistaPreviaProducto()">
-          <td>${renderMiniatura(p.imagen, p.nombre)}</td>
+        return `<tr>
           <td><strong>${escapeHtml(p.codigo)}</strong></td>
           <td>${escapeHtml(p.nombre)}</td>
           <td><span class="cat-pill">${escapeHtml(p.categoria || 'General')}</span></td>
@@ -3806,7 +3690,6 @@
     }
 
     function agregarAlCarrito(codigo) {
-      ocultarVistaPreviaProducto();
       if (!sesionIniciada) { abrirModalLogin(); return; }
       const prod = productos.find(p => p.codigo === codigo);
       if (!prod || Number(prod.stock) <= 0) return alert('Producto sin existencia disponible.');
@@ -3903,7 +3786,6 @@
           motivoAnulacion: ''
         };
 
-        // Transacción atómica en Firestore (osmopos_ventas + osmopos_productos)
         if (navigator.onLine && window.osmoposCloud && window.osmoposCloud.registrarVentaEnNube) {
           await window.osmoposCloud.registrarVentaEnNube(ventaObj);
         }
@@ -4288,80 +4170,6 @@
       window.open(tel ? `https://wa.me/${tel}?text=${encodeURIComponent(texto)}` : `https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`, '_blank');
     }
 
-    function mostrarPreviewFoto(src) {
-      const prev = document.getElementById('prodImagenPreview'), vacia = document.getElementById('prodImagenVacia');
-      if (src) { prev.src = src; prev.style.display = 'block'; vacia.style.display = 'none'; }
-      else { prev.src = ''; prev.style.display = 'none'; vacia.style.display = 'flex'; }
-    }
-    function comprimirImagenBlob(fileOrBlob, maxDim = 400, calidad = 0.75) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            let w = img.width, h = img.height;
-            if (w > maxDim || h > maxDim) { if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; } else { w = Math.round((w * maxDim) / h); h = maxDim; } }
-            const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            let dataUrl = canvas.toDataURL('image/webp', calidad);
-            if (!dataUrl.startsWith('data:image/webp')) dataUrl = canvas.toDataURL('image/jpeg', calidad);
-            resolve(dataUrl);
-          };
-          img.onerror = reject; img.src = ev.target.result;
-        };
-        reader.onerror = reject; reader.readAsDataURL(fileOrBlob);
-      });
-    }
-    function dataUrlToBlob(dataUrl) {
-      const parts = dataUrl.split(',');
-      const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
-      const bin = atob(parts[1] || '');
-      const arr = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      return new Blob([arr], { type: mime });
-    }
-    async function resolverImagenParaGuardar(imagenActual, codigo) {
-      if (!imagenActual || !imagenActual.startsWith('data:')) return imagenActual;
-      if (navigator.onLine && window.osmoposCloud && window.osmoposCloud.uploadProductImage) {
-        try {
-          const blob = dataUrlToBlob(imagenActual);
-          const url = await window.osmoposCloud.uploadProductImage(codigo, blob);
-          if (url) return url;
-        } catch (err) {
-          console.warn('Fallback a data URL por error en Storage:', err);
-        }
-      }
-      return imagenActual;
-    }
-    async function procesarArchivoFoto(event) {
-      const file = event.target.files && event.target.files[0]; if (!file) return;
-      try {
-        const comprimida = await comprimirImagenBlob(file);
-        document.getElementById('prodImagenData').value = comprimida;
-        document.getElementById('prodFotoUrl').value = '';
-        mostrarPreviewFoto(comprimida);
-      } catch (err) { alert('No se pudo procesar la imagen.'); }
-    }
-    function aplicarUrlFoto(url) { const limpia = url.trim(); document.getElementById('prodImagenData').value = limpia; mostrarPreviewFoto(limpia); }
-    function quitarFotoProducto() { document.getElementById('prodImagenData').value = ''; document.getElementById('prodFotoUrl').value = ''; document.getElementById('prodFotoFile').value = ''; mostrarPreviewFoto(''); }
-
-    document.addEventListener('paste', async (e) => {
-      if (!document.getElementById('modalProducto').classList.contains('open') || !e.clipboardData) return;
-      for (const item of e.clipboardData.items) {
-        if (item.type.startsWith('image/')) {
-          e.preventDefault();
-          const blob = item.getAsFile();
-          if (blob) {
-            const comprimida = await comprimirImagenBlob(blob);
-            document.getElementById('prodImagenData').value = comprimida;
-            document.getElementById('prodFotoUrl').value = '';
-            mostrarPreviewFoto(comprimida);
-          }
-          break;
-        }
-      }
-    });
-
     function actualizarVistaMargenModal() {
       const costo = parseFloat(document.getElementById('prodCosto').value) || 0;
       const precio = parseFloat(document.getElementById('prodPrecio').value) || 0;
@@ -4372,10 +4180,8 @@
     }
 
     function abrirModalProducto(codigoExistente = null) {
-      ocultarVistaPreviaProducto();
       if (!esAdministrador()) return alert('Solo el Administrador puede gestionar productos.');
       sincronizarCatalogos();
-      document.getElementById('prodFotoFile').value = '';
       const cfg = getRubroConfig(ajustes.tipoNegocio);
       if (codigoExistente) {
         const prod = productos.find(p => p.codigo === codigoExistente); if (!prod) return;
@@ -4393,10 +4199,6 @@
         document.getElementById('prodPrecio').value = Number(prod.precio).toFixed(2);
         document.getElementById('prodStock').value = Number(prod.stock);
         document.getElementById('prodIncluyeIva').checked = prod.incluyeIva !== false;
-        const img = prod.imagen || '';
-        document.getElementById('prodImagenData').value = img;
-        document.getElementById('prodFotoUrl').value = img.startsWith('data:') ? '' : img;
-        mostrarPreviewFoto(img);
       } else {
         document.getElementById('modalProductoTitulo').textContent = 'Nuevo Producto';
         document.getElementById('prodEditCodigoOriginal').value = '';
@@ -4412,9 +4214,6 @@
         document.getElementById('prodPrecio').value = '';
         document.getElementById('prodStock').value = '1';
         document.getElementById('prodIncluyeIva').checked = true;
-        document.getElementById('prodImagenData').value = '';
-        document.getElementById('prodFotoUrl').value = '';
-        mostrarPreviewFoto('');
       }
       actualizarVistaMargenModal();
       document.getElementById('modalProducto').classList.add('open');
@@ -4438,13 +4237,11 @@
       const precio = parseFloat(document.getElementById('prodPrecio').value);
       const stock = parseFloat(document.getElementById('prodStock').value);
       const incluyeIva = document.getElementById('prodIncluyeIva').checked;
-      const imagenRaw = document.getElementById('prodImagenData').value || '';
       if (!codigo || !nombre || isNaN(precio) || isNaN(stock) || precio < 0 || stock < 0 || costo < 0) return alert('Revisa los datos.');
       if (proveedor && !proveedores.some(pr => pr.nombre.toLowerCase() === proveedor.toLowerCase())) {
         proveedores.push({ id: `prov-${Date.now()}`, nombre: proveedor, contacto: '', telefono: '', notas: '' });
       }
-      const imagen = await resolverImagenParaGuardar(imagenRaw, codigo);
-      const datosProducto = { codigo, nombre, categoria, unidad, lote, fechaVencimiento, proveedor, costo, precio, stock, incluyeIva, imagen };
+      const datosProducto = { codigo, nombre, categoria, unidad, lote, fechaVencimiento, proveedor, costo, precio, stock, incluyeIva };
       if (codigoOriginal) {
         if (codigo !== codigoOriginal && productos.some(p => p.codigo === codigo)) return alert('Código ya en uso.');
         const idx = productos.findIndex(p => p.codigo === codigoOriginal);
@@ -4530,7 +4327,7 @@
     // };
   </script>
 
-  <!-- MÓDULO FIREBASE: FIRESTORE (VENTAS Y TRANSACCIONES DE STOCK) + STORAGE -->
+  <!-- MÓDULO FIREBASE: FIRESTORE (VENTAS Y TRANSACCIONES DE STOCK) -->
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
     import {
@@ -4545,12 +4342,6 @@
       query,
       where
     } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
-    import {
-      getStorage,
-      ref,
-      uploadBytes,
-      getDownloadURL
-    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js';
 
     const firebaseConfig = window.OSMOPOS_FIREBASE_CONFIG || null;
 
@@ -4562,7 +4353,6 @@
         const db = initializeFirestore(app, {
           localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
         });
-        const storage = getStorage(app);
         const stateRef = doc(db, FIRESTORE_DOC_PATH[0], FIRESTORE_DOC_PATH[1]);
 
         window.osmoposCloud = {
@@ -4652,13 +4442,6 @@
               });
             });
             actualizarEstadoNube('anulación sincronizada');
-          },
-
-          async uploadProductImage(codigo, blob) {
-            const ext = (blob.type || '').includes('webp') ? 'webp' : 'jpg';
-            const fileRef = ref(storage, `osmopos_pro/productos/${encodeURIComponent(codigo)}-${Date.now()}.${ext}`);
-            await uploadBytes(fileRef, blob, { contentType: blob.type || 'image/jpeg' });
-            return await getDownloadURL(fileRef);
           }
         };
 
@@ -4681,7 +4464,6 @@
           actualizarEstadoNube('error de conexión');
         });
 
-        // Escucha en tiempo real de ventas del día en osmopos_ventas
         const hoyIso = obtenerFechaLocalISO();
         const qVentasHoy = query(collection(db, 'osmopos_ventas'), where('fechaISO', '==', hoyIso));
         onSnapshot(qVentasHoy, (snap) => {
