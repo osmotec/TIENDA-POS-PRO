@@ -1482,7 +1482,7 @@
                   <input type="file" id="importarJsonFile" accept="application/json" style="display:none;" onchange="importarRespaldoJSON(event)" />
                 </label>
               </div>
-              <span class="photo-hint">El estado se guarda en <code>localStorage</code>, <code>IndexedDB</code> y se sincroniza en <strong>Firestore</strong>; las fotos subidas se alojan en <strong>Firebase Storage</strong> (o rutas como <code>fotos/SKU.webp</code>).</span>
+              <span class="photo-hint">El estado se guarda en <code>localStorage</code>, <code>IndexedDB</code> y se sincroniza en <strong>Firestore</strong>; cada venta se guarda en <code>osmopos_ventas</code> y el stock se descuenta/devuelve con transacciones en <code>osmopos_productos</code>.</span>
             </div>
           </div>
         </section>
@@ -3843,7 +3843,7 @@
       actualizarVistas();
     }
 
-    function procesarVenta() {
+    async function procesarVenta() {
       if (cobrandoVenta) return;
       const op = getOperadorActual();
       if (!op || !sesionIniciada) { abrirModalLogin(); return alert('Inicia sesión para registrar la venta.'); }
@@ -3873,17 +3873,11 @@
         }
 
         const cambio = modoPagoExacto ? 0 : Math.max(0, efectivoRecibido - total);
-
-        itemsSnap.forEach(item => {
-          const p = productos.find(x => x.codigo === item.codigo);
-          if (p) p.stock = Math.max(0, Number(p.stock) - item.cantidad);
-        });
-
         const cliId = document.getElementById('ticketClienteSelect').value || '';
         let clienteNombre = 'Consumidor Final (CF)';
         if (cliId) {
           const cli = clientes.find(c => c.id === cliId);
-          if (cli) { clienteNombre = cli.nombre; cli.comprasHoy = (Number(cli.comprasHoy) || 0) + total; }
+          if (cli) clienteNombre = cli.nombre;
         }
 
         const rolNorm = normalizarRol(op.rol);
@@ -3909,6 +3903,21 @@
           motivoAnulacion: ''
         };
 
+        // Transacción atómica en Firestore (osmopos_ventas + osmopos_productos)
+        if (navigator.onLine && window.osmoposCloud && window.osmoposCloud.registrarVentaEnNube) {
+          await window.osmoposCloud.registrarVentaEnNube(ventaObj);
+        }
+
+        itemsSnap.forEach(item => {
+          const p = productos.find(x => x.codigo === item.codigo);
+          if (p) p.stock = Math.max(0, Number(p.stock) - item.cantidad);
+        });
+
+        if (cliId) {
+          const cli = clientes.find(c => c.id === cliId);
+          if (cli) cli.comprasHoy = (Number(cli.comprasHoy) || 0) + total;
+        }
+
         historialVentas.push(ventaObj);
         carrito = [];
         modoPagoExacto = true;
@@ -3918,12 +3927,14 @@
         guardarEstado();
         actualizarVistas();
         reimprimirTicketVenta(ventaObj.id);
+      } catch (err) {
+        alert('No se pudo cobrar en la nube: ' + (err.message || err));
       } finally {
         cobrandoVenta = false;
       }
     }
 
-    function anularVenta(ventaId) {
+    async function anularVenta(ventaId) {
       if (!esAdministrador()) return alert('Solo el Administrador puede anular ventas.');
       const v = historialVentas.find(x => x.id === ventaId);
       if (!v || v.estado === 'Anulada') return;
@@ -3931,25 +3942,35 @@
       const motivo = prompt(`Motivo para anular el ticket ${v.folio || v.id}:`, 'Error de cobro / devolución');
       if (motivo === null) return;
 
-      (v.items || []).forEach(it => {
-        const p = productos.find(x => x.codigo === it.codigo);
-        if (p) p.stock = Number(p.stock || 0) + (Number(it.cantidad) || 0);
-      });
-
-      if (v.clienteId) {
-        const cli = clientes.find(c => c.id === v.clienteId);
-        if (cli) cli.comprasHoy = Math.max(0, (Number(cli.comprasHoy) || 0) - (Number(v.total) || 0));
-      }
-
       const op = getOperadorActual();
-      v.estado = 'Anulada';
-      v.motivoAnulacion = motivo.trim() || 'Anulada por administrador';
-      v.anuladaEn = new Date().toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' });
-      v.anuladaPor = op ? op.usuario : 'admin';
+      const usuarioAnula = op ? op.usuario : 'admin';
 
-      recalcularTotalesDia(v.fechaISO || obtenerFechaLocalISO());
-      guardarEstado();
-      actualizarVistas();
+      try {
+        if (navigator.onLine && window.osmoposCloud && window.osmoposCloud.anularVentaEnNube) {
+          await window.osmoposCloud.anularVentaEnNube(ventaId, motivo.trim(), usuarioAnula);
+        }
+
+        (v.items || []).forEach(it => {
+          const p = productos.find(x => x.codigo === it.codigo);
+          if (p) p.stock = Number(p.stock || 0) + (Number(it.cantidad) || 0);
+        });
+
+        if (v.clienteId) {
+          const cli = clientes.find(c => c.id === v.clienteId);
+          if (cli) cli.comprasHoy = Math.max(0, (Number(cli.comprasHoy) || 0) - (Number(v.total) || 0));
+        }
+
+        v.estado = 'Anulada';
+        v.motivoAnulacion = motivo.trim() || 'Anulada por administrador';
+        v.anuladaEn = new Date().toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' });
+        v.anuladaPor = usuarioAnula;
+
+        recalcularTotalesDia(v.fechaISO || obtenerFechaLocalISO());
+        guardarEstado();
+        actualizarVistas();
+      } catch (err) {
+        alert('No se pudo anular: ' + (err.message || err));
+      }
     }
 
     function reimprimirTicketVenta(ventaId) {
@@ -4396,53 +4417,66 @@
         mostrarPreviewFoto('');
       }
       actualizarVistaMargenModal();
-      const modal = document.getElementById('modalProducto');
-      modal.classList.add('open');
-      const body = modal.querySelector('.modal-body');
-      if (body) body.scrollTop = 0;
-      setTimeout(() => document.getElementById('prodNombre').focus(), 50);
+      document.getElementById('modalProducto').classList.add('open');
+      setTimeout(() => document.getElementById('prodNombre').focus(), 40);
     }
     function cerrarModalProducto() { document.getElementById('modalProducto').classList.remove('open'); }
-    function generarSiguienteCodigo() {
-      let maxNum = 1000;
-      productos.forEach(p => { const m = String(p.codigo).match(/(\d+)$/); if (m && parseInt(m[1], 10) > maxNum) maxNum = parseInt(m[1], 10); });
-      return `SKU-${maxNum + 1}`;
-    }
+    function generarSiguienteCodigo() { let n = productos.length + 1; while (productos.some(p => p.codigo === `SKU-${1000 + n}`)) n++; return `SKU-${1000 + n}`; }
+
     async function guardarProducto(e) {
       e.preventDefault();
       if (!esAdministrador()) return;
-      const origCodigo = document.getElementById('prodEditCodigoOriginal').value.trim();
+      const codigoOriginal = document.getElementById('prodEditCodigoOriginal').value;
       const codigo = document.getElementById('prodCodigo').value.trim();
       const nombre = document.getElementById('prodNombre').value.trim();
       const categoria = document.getElementById('prodCategoria').value;
       const unidad = document.getElementById('prodUnidad').value;
-      const incluyeLote = usaLoteYVencimiento(ajustes.tipoNegocio);
-      const anterior = origCodigo ? productos.find(p => p.codigo === origCodigo) : null;
-      const lote = incluyeLote ? document.getElementById('prodLote').value.trim() : (anterior?.lote || '');
-      const fechaVencimiento = incluyeLote ? normalizarFechaISO(document.getElementById('prodVencimiento').value) : (anterior?.fechaVencimiento || '');
-      const proveedor = (document.getElementById('prodProveedor').value || document.getElementById('prodProveedorSelect').value || '').trim() || 'Distribuidora Central';
+      const lote = usaLoteYVencimiento() ? document.getElementById('prodLote').value.trim() : '';
+      const fechaVencimiento = usaLoteYVencimiento() ? normalizarFechaISO(document.getElementById('prodVencimiento').value) : '';
+      const proveedor = document.getElementById('prodProveedor').value.trim();
       const costo = parseFloat(document.getElementById('prodCosto').value) || 0;
       const precio = parseFloat(document.getElementById('prodPrecio').value);
       const stock = parseFloat(document.getElementById('prodStock').value);
       const incluyeIva = document.getElementById('prodIncluyeIva').checked;
-      const imagenRaw = document.getElementById('prodImagenData').value.trim();
-      if (!codigo || !nombre || isNaN(precio) || precio < 0 || isNaN(stock) || stock < 0) return alert('Verifica los datos.');
-      if (productos.some(p => p.codigo.toLowerCase() === codigo.toLowerCase() && p.codigo !== origCodigo)) return alert('Ya existe un producto con ese código.');
-      if (!proveedores.some(pr => pr.nombre.toLowerCase() === proveedor.toLowerCase())) {
+      const imagenRaw = document.getElementById('prodImagenData').value || '';
+      if (!codigo || !nombre || isNaN(precio) || isNaN(stock) || precio < 0 || stock < 0 || costo < 0) return alert('Revisa los datos.');
+      if (proveedor && !proveedores.some(pr => pr.nombre.toLowerCase() === proveedor.toLowerCase())) {
         proveedores.push({ id: `prov-${Date.now()}`, nombre: proveedor, contacto: '', telefono: '', notas: '' });
       }
       const imagen = await resolverImagenParaGuardar(imagenRaw, codigo);
-      const nuevoObj = { codigo, nombre, categoria, proveedor, lote, fechaVencimiento, unidad, costo, precio, stock, incluyeIva, imagen };
-      if (origCodigo) { const idx = productos.findIndex(p => p.codigo === origCodigo); if (idx !== -1) productos[idx] = nuevoObj; }
-      else productos.push(nuevoObj);
+      const datosProducto = { codigo, nombre, categoria, unidad, lote, fechaVencimiento, proveedor, costo, precio, stock, incluyeIva, imagen };
+      if (codigoOriginal) {
+        if (codigo !== codigoOriginal && productos.some(p => p.codigo === codigo)) return alert('Código ya en uso.');
+        const idx = productos.findIndex(p => p.codigo === codigoOriginal);
+        if (idx !== -1) productos[idx] = datosProducto;
+        const itemCar = carrito.find(c => c.codigo === codigoOriginal);
+        if (itemCar) { itemCar.codigo = codigo; itemCar.nombre = nombre; itemCar.costo = costo; itemCar.precio = precio; }
+      } else {
+        if (productos.some(p => p.codigo === codigo)) return alert('Código ya registrado.');
+        productos.push(datosProducto);
+      }
+
+      if (navigator.onLine && window.osmoposCloud && window.osmoposCloud.guardarProductoEnNube) {
+        try {
+          await window.osmoposCloud.guardarProductoEnNube(datosProducto);
+        } catch (err) {
+          console.warn('Error guardando producto individual en Firestore:', err);
+        }
+      }
+
       guardarEstado(); cerrarModalProducto(); actualizarVistas();
     }
-    function ajustarStock(codigo, delta) {
+
+    async function ajustarStock(codigo, delta) {
       if (!esAdministrador()) return;
       const prod = productos.find(p => p.codigo === codigo); if (!prod) return;
-      prod.stock = Math.max(0, (Number(prod.stock) || 0) + delta);
+      prod.stock = Math.max(0, Number((Number(prod.stock) + delta).toFixed(2)));
+      if (navigator.onLine && window.osmoposCloud && window.osmoposCloud.guardarProductoEnNube) {
+        try { await window.osmoposCloud.guardarProductoEnNube(prod); } catch (_) {}
+      }
       guardarEstado(); actualizarVistas();
     }
+
     function eliminarProducto(codigo) {
       if (!esAdministrador() || !confirm('¿Eliminar este producto?')) return;
       productos = productos.filter(p => p.codigo !== codigo);
@@ -4451,17 +4485,29 @@
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'F2') { e.preventDefault(); cambiarModulo('caja', document.querySelector('.sidebar .nav-item[data-mod="caja"]')); document.getElementById('barcodeInput').focus(); }
-      else if (e.key === 'F9') { e.preventDefault(); procesarVenta(); }
-      else if (e.key === 'Escape') {
+      if (!sesionIniciada) return;
+      if (e.key === 'F2') {
+        e.preventDefault();
+        cambiarModulo('caja', document.querySelector('.sidebar .nav-item[data-mod="caja"]'));
+        document.getElementById('barcodeInput').focus();
+      } else if (e.key === 'F9') {
+        e.preventDefault();
+        procesarVenta();
+      } else if (e.key === 'Escape') {
         cerrarMenuMasMovil();
-        cerrarSelectorFormatoImpresion(); cerrarModalTicketImpresion(); cerrarModalProducto(); cerrarModalCliente(); cerrarModalProveedor(); cerrarModalUsuario(); cerrarModalWhatsApp(); ocultarTicketFlotante(); ocultarVistaPreviaProducto();
+        cerrarModalProducto();
+        cerrarModalWhatsApp();
+        cerrarModalCliente();
+        cerrarModalProveedor();
+        cerrarModalUsuario();
+        cerrarSelectorFormatoImpresion();
+        cerrarModalTicketImpresion();
       }
     });
 
     function actualizarReloj() {
       const el = document.getElementById('clockDisplay');
-      if (el) el.textContent = new Date().toLocaleTimeString('es-GT');
+      if (el) el.textContent = new Date().toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
     setInterval(actualizarReloj, 1000);
     actualizarReloj();
@@ -4472,105 +4518,194 @@
     abrirModalLogin();
   </script>
 
-  <!-- SINCRONIZACIÓN EN TIEMPO REAL CON FIREBASE FIRESTORE + STORAGE -->
+  <!-- FIREBASE CONFIG: PEGA TUS LLAVES AQUÍ ANTES DEL MÓDULO -->
+  <script>
+    // window.OSMOPOS_FIREBASE_CONFIG = {
+    //   apiKey: "TU_API_KEY",
+    //   authDomain: "TU_PROYECTO.firebaseapp.com",
+    //   projectId: "TU_PROYECTO",
+    //   storageBucket: "TU_PROYECTO.firebasestorage.app",
+    //   messagingSenderId: "TU_SENDER_ID",
+    //   appId: "TU_APP_ID"
+    // };
+  </script>
+
+  <!-- MÓDULO FIREBASE: FIRESTORE (VENTAS Y TRANSACCIONES DE STOCK) + STORAGE -->
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
     import {
-      getFirestore, doc, getDoc, setDoc, onSnapshot,
-      enableIndexedDbPersistence, serverTimestamp
+      initializeFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
+      collection,
+      doc,
+      setDoc,
+      runTransaction,
+      onSnapshot,
+      query,
+      where
     } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
     import {
-      getStorage, ref, uploadBytes, getDownloadURL
+      getStorage,
+      ref,
+      uploadBytes,
+      getDownloadURL
     } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js';
 
     const firebaseConfig = window.OSMOPOS_FIREBASE_CONFIG || null;
 
-    if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
+    if (!firebaseConfig) {
       actualizarEstadoNube('solo local (configura Firebase)');
     } else {
-      const app = initializeApp(firebaseConfig);
-      const db = getFirestore(app);
-      const storage = getStorage(app);
-      enableIndexedDbPersistence(db).catch(() => {});
+      try {
+        const app = initializeApp(firebaseConfig);
+        const db = initializeFirestore(app, {
+          localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+        });
+        const storage = getStorage(app);
+        const stateRef = doc(db, FIRESTORE_DOC_PATH[0], FIRESTORE_DOC_PATH[1]);
 
-      const docRef = doc(db, FIRESTORE_DOC_PATH[0], FIRESTORE_DOC_PATH[1]);
-      let suscripcionActiva = false;
+        window.osmoposCloud = {
+          async pushSnapshot(snapshot) {
+            try {
+              const serial = JSON.stringify(snapshot);
+              await setDoc(stateRef, {
+                snapshot,
+                updatedAtMs: Date.now()
+              }, { merge: true });
+              ultimoHashNube = serial;
+              actualizarEstadoNube('sincronizada');
+            } catch (err) {
+              console.error('Error subiendo snapshot a Firestore:', err);
+              actualizarEstadoNube('error de escritura');
+            }
+          },
 
-      async function pushSnapshot(snapshot) {
-        if (!navigator.onLine) {
-          actualizarEstadoNube('pendiente (offline)');
-          return;
-        }
-        try {
-          const serial = JSON.stringify(snapshot);
-          await setDoc(docRef, {
-            snapshot: serial,
-            updatedAt: serverTimestamp(),
-            updatedAtMs: Date.now()
-          }, { merge: true });
-          ultimoHashNube = serial;
-          actualizarEstadoNube('sincronizada');
-        } catch (err) {
-          console.error('Error subiendo a Firestore:', err);
-          actualizarEstadoNube('error de escritura');
-        }
-      }
+          async guardarProductoEnNube(prodObj) {
+            const refProd = doc(db, 'osmopos_productos', String(prodObj.codigo));
+            await setDoc(refProd, { ...prodObj, updatedAtMs: Date.now() }, { merge: true });
+          },
 
-      async function uploadProductImage(codigo, blob) {
-        const safeCode = String(codigo || 'item').replace(/[^a-zA-Z0-9_-]/g, '_');
-        const ext = (blob.type && blob.type.includes('webp')) ? 'webp' : 'jpg';
-        const fileRef = ref(storage, `osmopos_pro/productos/${safeCode}_${Date.now()}.${ext}`);
-        await uploadBytes(fileRef, blob, { contentType: blob.type || 'image/jpeg' });
-        return await getDownloadURL(fileRef);
-      }
+          async registrarVentaEnNube(ventaObj) {
+            await runTransaction(db, async (tx) => {
+              const lecturas = [];
+              for (const item of ventaObj.items || []) {
+                const refProd = doc(db, 'osmopos_productos', String(item.codigo));
+                const snapProd = await tx.get(refProd);
+                const stockActual = snapProd.exists() ? Number(snapProd.data().stock || 0) : 0;
+                const cant = Number(item.cantidad || 0);
+                if (stockActual < cant) {
+                  throw new Error(`Stock insuficiente para ${item.codigo}`);
+                }
+                lecturas.push({ refProd, nuevoStock: stockActual - cant });
+              }
+              lecturas.forEach(({ refProd, nuevoStock }) => {
+                tx.update(refProd, { stock: nuevoStock, updatedAtMs: Date.now() });
+              });
+            });
 
-      window.osmoposCloud = { pushSnapshot, uploadProductImage };
+            await setDoc(doc(db, 'osmopos_ventas', ventaObj.id), ventaObj, { merge: true });
+            actualizarEstadoNube('venta sincronizada');
+          },
 
-      (async () => {
-        try {
-          actualizarEstadoNube('conectando...');
-          const snap = await getDoc(docRef);
-          if (snap.exists() && snap.data().snapshot) {
-            const cloudSerial = snap.data().snapshot;
-            const localSerial = JSON.stringify(construirSnapshotActual());
-            if (cloudSerial !== localSerial) {
-              aplicarDatosCargados(JSON.parse(cloudSerial), true);
-              actualizarVistas();
-            } else {
-              ultimoHashNube = cloudSerial;
+          async anularVentaEnNube(ventaId, motivo, usuarioAnula) {
+            const refVenta = doc(db, 'osmopos_ventas', ventaId);
+
+            await runTransaction(db, async (tx) => {
+              const snapVenta = await tx.get(refVenta);
+              if (!snapVenta.exists()) {
+                throw new Error('La venta no existe en la nube.');
+              }
+
+              const venta = snapVenta.data();
+              if (venta.estado === 'Anulada') {
+                throw new Error('Esta venta ya estaba anulada.');
+              }
+
+              const ajustesStock = [];
+              for (const item of venta.items || []) {
+                const refProd = doc(db, 'osmopos_productos', String(item.codigo));
+                const snapProd = await tx.get(refProd);
+                if (snapProd.exists()) {
+                  const stockActual = Number(snapProd.data().stock || 0);
+                  const devolver = Number(item.cantidad || 0);
+                  ajustesStock.push({
+                    refProd,
+                    nuevoStock: stockActual + devolver
+                  });
+                }
+              }
+
+              for (const { refProd, nuevoStock } of ajustesStock) {
+                tx.update(refProd, {
+                  stock: nuevoStock,
+                  updatedAtMs: Date.now()
+                });
+              }
+
+              tx.update(refVenta, {
+                estado: 'Anulada',
+                motivoAnulacion: motivo || 'Anulada por administrador',
+                anuladaPor: usuarioAnula || 'admin',
+                anuladaEn: new Date().toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' }),
+                anuladaAtMs: Date.now()
+              });
+            });
+            actualizarEstadoNube('anulación sincronizada');
+          },
+
+          async uploadProductImage(codigo, blob) {
+            const ext = (blob.type || '').includes('webp') ? 'webp' : 'jpg';
+            const fileRef = ref(storage, `osmopos_pro/productos/${encodeURIComponent(codigo)}-${Date.now()}.${ext}`);
+            await uploadBytes(fileRef, blob, { contentType: blob.type || 'image/jpeg' });
+            return await getDownloadURL(fileRef);
+          }
+        };
+
+        onSnapshot(stateRef, { includeMetadataChanges: true }, (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data && data.snapshot && !snap.metadata.hasPendingWrites) {
+              const incomingHash = JSON.stringify(data.snapshot);
+              if (incomingHash !== ultimoHashNube) {
+                aplicarDatosCargados(data.snapshot, true);
+                actualizarVistas();
+              }
             }
           } else {
-            await pushSnapshot(construirSnapshotActual());
+            window.osmoposCloud.pushSnapshot(construirSnapshotActual());
           }
-          actualizarEstadoNube('en vivo');
-        } catch (err) {
-          console.warn('Lectura inicial Firestore:', err);
-          actualizarEstadoNube('modo local');
-        }
+          actualizarEstadoNube(snap.metadata.fromCache ? 'caché local' : 'en vivo');
+        }, (err) => {
+          console.error('Error escuchando Firestore:', err);
+          actualizarEstadoNube('error de conexión');
+        });
 
-        if (!suscripcionActiva) {
-          suscripcionActiva = true;
-          onSnapshot(docRef, (snap) => {
-            if (!snap.exists() || !snap.data().snapshot) return;
-            const cloudSerial = snap.data().snapshot;
-            if (cloudSerial === ultimoHashNube) {
-              actualizarEstadoNube('en vivo');
-              return;
+        // Escucha en tiempo real de ventas del día en osmopos_ventas
+        const hoyIso = obtenerFechaLocalISO();
+        const qVentasHoy = query(collection(db, 'osmopos_ventas'), where('fechaISO', '==', hoyIso));
+        onSnapshot(qVentasHoy, (snap) => {
+          let huboCambio = false;
+          snap.docs.forEach(d => {
+            const vNube = d.data();
+            const idx = historialVentas.findIndex(x => x.id === vNube.id);
+            if (idx === -1) {
+              historialVentas.push(vNube);
+              huboCambio = true;
+            } else if (historialVentas[idx].estado !== vNube.estado) {
+              historialVentas[idx] = { ...historialVentas[idx], ...vNube };
+              huboCambio = true;
             }
-            if (cobrandoVenta) return;
-            try {
-              const parsed = JSON.parse(cloudSerial);
-              aplicarDatosCargados(parsed, true);
-              actualizarVistas();
-              actualizarEstadoNube('en vivo');
-            } catch (err) {
-              console.error('Error aplicando snapshot remoto:', err);
-            }
-          }, () => {
-            actualizarEstadoNube('reconectando...');
           });
-        }
-      })();
+          if (huboCambio) {
+            recalcularTotalesDia(hoyIso);
+            actualizarVistas();
+          }
+        });
+      } catch (err) {
+        console.error('Error inicializando Firebase:', err);
+        actualizarEstadoNube('solo local');
+      }
     }
   </script>
 </body>
