@@ -86,7 +86,7 @@
 
     /* ÁREA DE MÓDULOS */
     .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 10px; overflow: hidden; position: relative; }
-    .module-screen { display: none; flex-direction: column; flex: 1; min-height: 0; gap: 10px; }
+    .module-screen { display: none; flex-direction: column; flex: 1; min-height: 0; gap: 10px; overflow-y: auto; }
     .module-screen.active { display: flex; }
 
     /* TOOLBAR */
@@ -160,7 +160,7 @@
     tbody tr:hover { background: #eff6ff; }
     #catalogoBody tr { cursor: pointer; }
 
-    .reportes-split { display: grid; grid-template-columns: 360px 1fr; gap: 10px; flex: 1; min-height: 0; }
+    .reportes-split { display: grid; grid-template-columns: 360px 1fr; gap: 10px; flex: 1; min-height: 240px; }
     .profit-pos { color: var(--success); font-weight: 800; }
     .profit-neg { color: var(--danger); font-weight: 800; }
     .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-weight: 600; }
@@ -369,7 +369,7 @@
     .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #22c55e; margin-right: 2px; flex-shrink: 0; }
     .status-dot.offline { background: #f59e0b; }
 
-    /* MODALES (SCROLL CORREGIDO EN FORMULARIOS LARGOS) */
+    /* MODALES */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); display: none;
       align-items: center; justify-content: center; z-index: 1000; padding: 12px;
@@ -1264,6 +1264,47 @@
               <div class="kpi-label">Anuladas / Catálogo</div>
               <div class="kpi-value" id="kpiProductos">0</div>
               <div class="kpi-sub" id="kpiTicketPromedio">Prom/venta: Q 0.00</div>
+            </div>
+          </div>
+
+          <!-- RESUMEN: MÁS VENDIDO, MAYOR Y MENOR GANANCIA -->
+          <div class="kpi-row kpi-row-3">
+            <div class="kpi-card">
+              <div class="kpi-label">Producto Más Vendido</div>
+              <div class="kpi-value" id="kpiRepMasVendido" style="font-size:15px;">Sin datos</div>
+              <div class="kpi-sub" id="kpiRepMasVendidoSub">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Mayor Ganancia</div>
+              <div class="kpi-value profit-pos" id="kpiRepMayorGanancia" style="font-size:15px;">Sin datos</div>
+              <div class="kpi-sub" id="kpiRepMayorGananciaSub">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Menor Ganancia</div>
+              <div class="kpi-value profit-neg" id="kpiRepMenorGanancia" style="font-size:15px;">Sin datos</div>
+              <div class="kpi-sub" id="kpiRepMenorGananciaSub">—</div>
+            </div>
+          </div>
+
+          <!-- TABLA TOP PRODUCTOS DEL PERÍODO -->
+          <div class="panel-box" style="max-height: 210px; flex-shrink: 0;">
+            <div class="panel-header">
+              <span>Top Productos del Período</span>
+              <span id="countTopProductosReporte">0 productos</span>
+            </div>
+            <div class="scroll-area">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Producto</th>
+                    <th>Unidades</th>
+                    <th>Ingresos</th>
+                    <th>Ganancia</th>
+                  </tr>
+                </thead>
+                <tbody id="topProductosReporteBody"></tbody>
+              </table>
             </div>
           </div>
 
@@ -2657,6 +2698,7 @@
       let ingresos = 0;
       let costoTotal = 0;
       let gananciaNeta = 0;
+      const mapaProductos = new Map();
 
       activas.forEach(v => {
         const f = v.fechaISO || obtenerFechaLocalISO();
@@ -2675,7 +2717,41 @@
           b.costo += costo;
           b.ganancia += gan;
         }
+
+        if (Array.isArray(v.items)) {
+          v.items.forEach(it => {
+            const key = String(it.codigo || it.nombre || '').trim().toLowerCase();
+            if (!key) return;
+            const cant = Number(it.cantidad) || 0;
+            const precioUnit = Number(it.precio) || 0;
+            let costoUnit = typeof it.costo === 'number' ? it.costo : NaN;
+            if (isNaN(costoUnit)) {
+              const prodRef = productos.find(p => p.codigo === it.codigo);
+              costoUnit = prodRef ? (Number(prodRef.costo) || 0) : 0;
+            }
+            const ingresoItem = precioUnit * cant;
+            const gananciaItem = (precioUnit - costoUnit) * cant;
+
+            if (!mapaProductos.has(key)) {
+              mapaProductos.set(key, {
+                codigo: it.codigo || '',
+                nombre: it.nombre || 'Sin nombre',
+                cantidad: 0,
+                ingresos: 0,
+                ganancia: 0
+              });
+            }
+            const acc = mapaProductos.get(key);
+            acc.cantidad += cant;
+            acc.ingresos += ingresoItem;
+            acc.ganancia += gananciaItem;
+          });
+        }
       });
+
+      const listaProductosPeriodo = Array.from(mapaProductos.values());
+      const porCantidad = [...listaProductosPeriodo].sort((a, b) => b.cantidad - a.cantidad);
+      const porGanancia = [...listaProductosPeriodo].sort((a, b) => b.ganancia - a.ganancia);
 
       const ventasTabla = ventasPeriodo.filter(v => {
         const est = v.estado || 'Activa';
@@ -2693,7 +2769,12 @@
         margenPct: ingresos > 0 ? (gananciaNeta / ingresos) * 100 : 0,
         promedioVenta: activas.length > 0 ? ingresos / activas.length : 0,
         buckets: Array.from(buckets.values()),
-        ventasTabla
+        ventasTabla,
+        topProductos: porCantidad.slice(0, 10),
+        totalProductosVendidosUnicos: listaProductosPeriodo.length,
+        masVendido: porCantidad[0] || null,
+        mayorGanancia: porGanancia[0] || null,
+        menorGanancia: porGanancia.length > 0 ? porGanancia[porGanancia.length - 1] : null
       };
     }
 
@@ -3637,6 +3718,67 @@
       document.getElementById('kpiProductos').textContent = `${rep.anuladasCount} / ${productos.length}`;
       document.getElementById('kpiTicketPromedio').textContent = `Prom/venta: ${fmtMoneda(rep.promedioVenta)}`;
 
+      // Renderizar Más vendido, Mayor y Menor ganancia
+      const elMasV = document.getElementById('kpiRepMasVendido');
+      const elMasVSub = document.getElementById('kpiRepMasVendidoSub');
+      const elMayG = document.getElementById('kpiRepMayorGanancia');
+      const elMayGSub = document.getElementById('kpiRepMayorGananciaSub');
+      const elMenG = document.getElementById('kpiRepMenorGanancia');
+      const elMenGSub = document.getElementById('kpiRepMenorGananciaSub');
+
+      if (elMasV && elMasVSub) {
+        if (rep.masVendido) {
+          elMasV.textContent = rep.masVendido.nombre;
+          elMasVSub.textContent = `${rep.masVendido.cantidad} uds • ${fmtMoneda(rep.masVendido.ingresos)}`;
+        } else {
+          elMasV.textContent = 'Sin datos';
+          elMasVSub.textContent = '—';
+        }
+      }
+
+      if (elMayG && elMayGSub) {
+        if (rep.mayorGanancia) {
+          elMayG.textContent = rep.mayorGanancia.nombre;
+          elMayG.className = `kpi-value ${rep.mayorGanancia.ganancia < 0 ? 'profit-neg' : 'profit-pos'}`;
+          elMayGSub.textContent = `Ganancia: ${fmtMoneda(rep.mayorGanancia.ganancia)} (${rep.mayorGanancia.cantidad} uds)`;
+        } else {
+          elMayG.textContent = 'Sin datos';
+          elMayG.className = 'kpi-value';
+          elMayGSub.textContent = '—';
+        }
+      }
+
+      if (elMenG && elMenGSub) {
+        if (rep.menorGanancia) {
+          elMenG.textContent = rep.menorGanancia.nombre;
+          elMenG.className = `kpi-value ${rep.menorGanancia.ganancia < 0 ? 'profit-neg' : 'profit-pos'}`;
+          elMenGSub.textContent = `Ganancia: ${fmtMoneda(rep.menorGanancia.ganancia)} (${rep.menorGanancia.cantidad} uds)`;
+        } else {
+          elMenG.textContent = 'Sin datos';
+          elMenG.className = 'kpi-value';
+          elMenGSub.textContent = '—';
+        }
+      }
+
+      const elCountTop = document.getElementById('countTopProductosReporte');
+      const elBodyTop = document.getElementById('topProductosReporteBody');
+      if (elCountTop) {
+        elCountTop.textContent = `${rep.totalProductosVendidosUnicos} productos`;
+      }
+      if (elBodyTop) {
+        elBodyTop.innerHTML = rep.topProductos.length > 0
+          ? rep.topProductos.map((p, idx) => `
+            <tr>
+              <td><strong>${idx + 1}</strong></td>
+              <td>${escapeHtml(p.nombre)}</td>
+              <td>${p.cantidad}</td>
+              <td>${fmtMoneda(p.ingresos)}</td>
+              <td class="${p.ganancia < 0 ? 'profit-neg' : 'profit-pos'}">${fmtMoneda(p.ganancia)}</td>
+            </tr>
+          `).join('')
+          : '<tr><td colspan="5" style="text-align:center; color:#64748b;">Sin ventas válidas en este período.</td></tr>';
+      }
+
       document.getElementById('desgloseTitulo').textContent = `Desglose (${rep.tituloPeriodo})`;
       document.getElementById('desgloseReporteBody').innerHTML = rep.buckets.map(b => `
         <tr>
@@ -4387,50 +4529,45 @@
                 if (stockActual < cant) {
                   throw new Error(`Stock insuficiente para ${item.codigo}`);
                 }
-                lecturas.push({ refProd, nuevoStock: stockActual - cant });
-              }
-              lecturas.forEach(({ refProd, nuevoStock }) => {
-                tx.update(refProd, { stock: nuevoStock, updatedAtMs: Date.now() });
-              });
-            });
-
-            await setDoc(doc(db, 'osmopos_ventas', ventaObj.id), ventaObj, { merge: true });
-            actualizarEstadoNube('venta sincronizada');
-          },
-
-          async anularVentaEnNube(ventaId, motivo, usuarioAnula) {
-            const refVenta = doc(db, 'osmopos_ventas', ventaId);
-
-            await runTransaction(db, async (tx) => {
-              const snapVenta = await tx.get(refVenta);
-              if (!snapVenta.exists()) {
-                throw new Error('La venta no existe en la nube.');
+                lecturas.push({ refProd, stockActual, cant, exists: snapProd.exists() });
               }
 
-              const venta = snapVenta.data();
-              if (venta.estado === 'Anulada') {
-                throw new Error('Esta venta ya estaba anulada.');
-              }
-
-              const ajustesStock = [];
-              for (const item of venta.items || []) {
-                const refProd = doc(db, 'osmopos_productos', String(item.codigo));
-                const snapProd = await tx.get(refProd);
-                if (snapProd.exists()) {
-                  const stockActual = Number(snapProd.data().stock || 0);
-                  const devolver = Number(item.cantidad || 0);
-                  ajustesStock.push({
-                    refProd,
-                    nuevoStock: stockActual + devolver
+              for (const l of lecturas) {
+                if (l.exists) {
+                  tx.update(l.refProd, {
+                    stock: l.stockActual - l.cant,
+                    updatedAtMs: Date.now()
                   });
                 }
               }
 
-              for (const { refProd, nuevoStock } of ajustesStock) {
-                tx.update(refProd, {
-                  stock: nuevoStock,
-                  updatedAtMs: Date.now()
-                });
+              const refVenta = doc(db, 'osmopos_ventas', ventaObj.id);
+              tx.set(refVenta, {
+                ...ventaObj,
+                createdAtMs: Date.now()
+              });
+            });
+            actualizarEstadoNube('venta guardada');
+          },
+
+          async anularVentaEnNube(ventaId, motivo, usuarioAnula) {
+            await runTransaction(db, async (tx) => {
+              const refVenta = doc(db, 'osmopos_ventas', ventaId);
+              const snapVenta = await tx.get(refVenta);
+              if (!snapVenta.exists()) return;
+              const vData = snapVenta.data();
+              if (vData.estado === 'Anulada') return;
+
+              for (const item of vData.items || []) {
+                const refProd = doc(db, 'osmopos_productos', String(item.codigo));
+                const snapProd = await tx.get(refProd);
+                if (snapProd.exists()) {
+                  const actual = Number(snapProd.data().stock || 0);
+                  tx.update(refProd, {
+                    stock: actual + Number(item.cantidad || 0),
+                    updatedAtMs: Date.now()
+                  });
+                }
               }
 
               tx.update(refVenta, {
@@ -4441,52 +4578,54 @@
                 anuladaAtMs: Date.now()
               });
             });
-            actualizarEstadoNube('anulación sincronizada');
+            actualizarEstadoNube('venta anulada');
           }
         };
 
-        onSnapshot(stateRef, { includeMetadataChanges: true }, (snap) => {
-          if (snap.exists()) {
-            const data = snap.data();
-            if (data && data.snapshot && !snap.metadata.hasPendingWrites) {
-              const incomingHash = JSON.stringify(data.snapshot);
-              if (incomingHash !== ultimoHashNube) {
-                aplicarDatosCargados(data.snapshot, true);
-                actualizarVistas();
-              }
-            }
-          } else {
-            window.osmoposCloud.pushSnapshot(construirSnapshotActual());
+        onSnapshot(stateRef, (snap) => {
+          if (!snap.exists()) {
+            actualizarEstadoNube('conectada');
+            return;
           }
-          actualizarEstadoNube(snap.metadata.fromCache ? 'caché local' : 'en vivo');
-        }, (err) => {
-          console.error('Error escuchando Firestore:', err);
-          actualizarEstadoNube('error de conexión');
-        });
-
-        const hoyIso = obtenerFechaLocalISO();
-        const qVentasHoy = query(collection(db, 'osmopos_ventas'), where('fechaISO', '==', hoyIso));
-        onSnapshot(qVentasHoy, (snap) => {
-          let huboCambio = false;
-          snap.docs.forEach(d => {
-            const vNube = d.data();
-            const idx = historialVentas.findIndex(x => x.id === vNube.id);
-            if (idx === -1) {
-              historialVentas.push(vNube);
-              huboCambio = true;
-            } else if (historialVentas[idx].estado !== vNube.estado) {
-              historialVentas[idx] = { ...historialVentas[idx], ...vNube };
-              huboCambio = true;
-            }
-          });
-          if (huboCambio) {
-            recalcularTotalesDia(hoyIso);
+          const remote = snap.data();
+          if (!remote || !remote.snapshot) return;
+          const serialRemoto = JSON.stringify(remote.snapshot);
+          const serialLocal = JSON.stringify(construirSnapshotActual());
+          if (serialRemoto !== serialLocal && serialRemoto !== ultimoHashNube) {
+            aplicarDatosCargados(remote.snapshot, true);
             actualizarVistas();
           }
+          ultimoHashNube = serialRemoto;
+          actualizarEstadoNube('sincronizada');
+        }, (err) => {
+          console.error('Error escuchando Firestore:', err);
+          actualizarEstadoNube('sin permiso / offline');
         });
+
+        const ventasRef = collection(db, 'osmopos_ventas');
+        const qVentasActivas = query(ventasRef, where('estado', '==', 'Activa'));
+        onSnapshot(qVentasActivas, (snap) => {
+          let cambios = false;
+          snap.docChanges().forEach((chg) => {
+            const data = chg.doc.data();
+            const idx = historialVentas.findIndex(v => v.id === data.id);
+            if (idx === -1 && data.id) {
+              historialVentas.push(data);
+              cambios = true;
+            } else if (idx !== -1) {
+              historialVentas[idx] = { ...historialVentas[idx], ...data };
+              cambios = true;
+            }
+          });
+          if (cambios) {
+            recalcularTotalesDia(obtenerFechaLocalISO());
+            guardarEstado();
+            actualizarVistas();
+          }
+        }, () => {});
       } catch (err) {
         console.error('Error inicializando Firebase:', err);
-        actualizarEstadoNube('solo local');
+        actualizarEstadoNube('error de inicio');
       }
     }
   </script>
