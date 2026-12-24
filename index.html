@@ -267,6 +267,9 @@
     .badge-estado { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge-activa { background: #dcfce7; color: #15803d; }
     .badge-anulada { background: #fee2e2; color: #b91c1c; }
+    .badge-pago { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; margin-top: 2px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-pago.transferencia { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+    .badge-pago.tarjeta { background: #faf5ff; color: #7e22ce; border-color: #e9d5ff; }
 
     /* TICKET FLOTANTE */
     .btn-ticket-float-trigger {
@@ -285,8 +288,8 @@
       bottom: 38px;
       width: 400px;
       max-width: calc(100vw - 24px);
-      height: 560px;
-      max-height: calc(100vh - 88px);
+      height: 590px;
+      max-height: calc(100vh - 82px);
       background: var(--bg-panel);
       border: 1px solid var(--primary);
       border-radius: 10px;
@@ -319,7 +322,7 @@
     .ticket-win-btn:hover { background: rgba(255,255,255,0.2); }
     .ticket-collapsible-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 
-    /* CHECKOUT Y VUELTOS */
+    /* CHECKOUT, MÉTODOS DE PAGO Y VUELTOS */
     .checkout-seller-bar, .checkout-client-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 6px 10px; border-bottom: 1px solid var(--border-light); font-size: 12px; background: #fff; flex-shrink: 0;
@@ -330,6 +333,15 @@
     .qty-val { min-width: 18px; text-align: center; font-weight: 700; }
     .checkout-footer { padding: 9px 10px; border-top: 1px solid var(--border); background: #f8fafc; flex-shrink: 0; display: flex; flex-direction: column; gap: 7px; }
     .total-row { display: flex; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 800; color: var(--bg-dark); }
+    .pay-method-pills {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      background: #f1f5f9; padding: 3px; border-radius: 6px; border: 1px solid var(--border-light);
+    }
+    .pay-method-btn {
+      border: none; background: transparent; color: #334155;
+      padding: 5px 6px; border-radius: 4px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .pay-method-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25); }
     .cash-box {
       background: #fff; border: 1px solid var(--border-light); border-radius: 6px; padding: 7px 8px;
       display: flex; flex-direction: column; gap: 6px;
@@ -343,9 +355,10 @@
     .cash-pill-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     .cash-input-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
     .cash-input-row input {
-      width: 128px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 4px;
+      width: 150px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 4px;
       font-size: 13px; font-weight: 700; text-align: right; color: var(--bg-dark);
     }
+    .cash-input-row input.ref-input { text-align: left; font-weight: 600; width: 170px; }
     .cash-input-row input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15); }
     .cambio-row {
       display: flex; justify-content: space-between; align-items: center;
@@ -366,6 +379,12 @@
     .kpi-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; }
     .kpi-label { font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px; }
     .kpi-value { font-size: 18px; font-weight: 800; color: var(--bg-dark); }
+
+    /* CORTE DE CAJA RESUMEN */
+    .corte-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .corte-box { background: #f8fafc; border: 1px solid var(--border-light); border-radius: 6px; padding: 9px 11px; }
+    .corte-box strong { display: block; font-size: 15px; color: var(--bg-dark); margin-top: 2px; }
+    .corte-box span { font-size: 11px; color: var(--text-muted); font-weight: 600; }
 
     /* AJUSTES */
     .settings-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; overflow-y: auto; }
@@ -839,6 +858,7 @@
       .kpi-row-3 { grid-template-columns: 1fr; }
       .reportes-split { grid-template-columns: 1fr; }
       .settings-grid { grid-template-columns: 1fr; }
+      .corte-grid { grid-template-columns: 1fr; }
       .form-grid-2, .input-with-btn, .print-choice-grid { grid-template-columns: 1fr; }
       .operator-pill { display: none; }
       .floating-ticket.maximized { left: 10px; right: 10px; top: 96px; bottom: 10px; }
@@ -999,7 +1019,7 @@
 
       .floating-ticket {
         left: 8px !important; right: 8px !important; bottom: 76px !important; top: auto !important;
-        width: auto !important; max-width: none !important; height: 68vh; max-height: calc(100vh - 140px);
+        width: auto !important; max-width: none !important; height: 72vh; max-height: calc(100vh - 134px);
         z-index: 860;
       }
       .floating-ticket.minimized { height: auto; }
@@ -1069,6 +1089,7 @@
               <input type="text" id="barcodeInput" class="input-desktop" placeholder="Escanea código o busca producto (F2)..." oninput="filtrarCatalogo()" onkeydown="enterEscaner(event)" />
             </div>
             <div class="action-group">
+              <button type="button" class="btn-secondary" onclick="abrirModalCorteCaja()">Corte de Caja</button>
               <button type="button" class="btn-ticket-float-trigger" onclick="toggleTicketFlotante()">
                 <span>Ticket</span>
                 <span id="countTicketBadge" class="ticket-badge-num">0</span>
@@ -1124,6 +1145,11 @@
                 <input type="checkbox" id="soloBajoStock" onchange="resetPaginacionYActualizar()" />
                 Bajo stock
               </label>
+              <select class="select-desktop" id="invVenceFilter" onchange="resetPaginacionYActualizar()">
+                <option value="">Vencimiento: todos</option>
+                <option value="por_vencer">Por vencer (≤ 30 días)</option>
+                <option value="vencidos">Vencidos</option>
+              </select>
             </div>
             <div class="action-group">
               <button class="btn-excel" onclick="exportarInventarioExcel()"><span>Exportar a Excel</span></button>
@@ -1146,6 +1172,7 @@
             <div class="kpi-card">
               <div class="kpi-label">Bajo Stock / Total Ítems</div>
               <div class="kpi-value" id="kpiInvBajoStock">0 / 0</div>
+              <div class="kpi-sub" id="kpiInvVencSub">Vencidos: 0 • Por vencer: 0</div>
             </div>
           </div>
 
@@ -1301,6 +1328,10 @@
                 <option value="Anulada">Solo anuladas</option>
               </select>
             </div>
+            <div class="action-group">
+              <button type="button" class="btn-secondary" onclick="abrirModalCorteCaja()">Corte de Caja</button>
+              <button type="button" class="btn-excel" onclick="exportarReporteExcel()">Exportar Reporte (.xls)</button>
+            </div>
           </div>
 
           <div class="kpi-row">
@@ -1323,6 +1354,24 @@
               <div class="kpi-label">Anuladas / Catálogo</div>
               <div class="kpi-value" id="kpiProductos">0</div>
               <div class="kpi-sub" id="kpiTicketPromedio">Prom/venta: Q 0.00</div>
+            </div>
+          </div>
+
+          <div class="kpi-row kpi-row-3">
+            <div class="kpi-card">
+              <div class="kpi-label">Efectivo</div>
+              <div class="kpi-value" id="kpiPagoEfectivo">Q 0.00</div>
+              <div class="kpi-sub" id="kpiPagoEfectivoSub">0 tickets</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Transferencia</div>
+              <div class="kpi-value" id="kpiPagoTransferencia">Q 0.00</div>
+              <div class="kpi-sub" id="kpiPagoTransferenciaSub">0 tickets</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Tarjeta</div>
+              <div class="kpi-value" id="kpiPagoTarjeta">Q 0.00</div>
+              <div class="kpi-sub" id="kpiPagoTarjetaSub">0 tickets</div>
             </div>
           </div>
 
@@ -1398,7 +1447,7 @@
                       <th>Folio / Fecha</th>
                       <th>Vendedor</th>
                       <th>Cliente</th>
-                      <th>Total</th>
+                      <th>Total / Pago</th>
                       <th>Ganancia</th>
                       <th>Estado</th>
                       <th>Acciones</th>
@@ -1554,6 +1603,7 @@
                   <input type="file" id="importarJsonFile" accept="application/json" style="display:none;" onchange="importarRespaldoJSON(event)" />
                 </label>
               </div>
+              <span id="idbLastMirrorInfo" class="hint-text">Último espejo IndexedDB: sin registro aún.</span>
               <span class="hint-text">Sincronizado en tiempo real con Firebase Firestore proyecto <code>osmopos-pro</code> + respaldo local en <code>localStorage</code> y <code>IndexedDB</code>.</span>
             </div>
           </div>
@@ -1683,8 +1733,14 @@
           <span id="totalVenta">Q 0.00</span>
         </div>
 
+        <div class="pay-method-pills" role="group" aria-label="Método de pago">
+          <button type="button" id="btnPayEfectivo" class="pay-method-btn active" onclick="seleccionarMetodoPago('Efectivo')">Efectivo</button>
+          <button type="button" id="btnPayTransferencia" class="pay-method-btn" onclick="seleccionarMetodoPago('Transferencia')">Transferencia</button>
+          <button type="button" id="btnPayTarjeta" class="pay-method-btn" onclick="seleccionarMetodoPago('Tarjeta')">Tarjeta</button>
+        </div>
+
         <div class="cash-box">
-          <div class="cash-pills" role="group" aria-label="Billetes rápidos">
+          <div id="cashQuickPillsRow" class="cash-pills" role="group" aria-label="Billetes rápidos">
             <button type="button" id="btnCashExacto" class="cash-pill-btn active" onclick="seleccionarBilleteTicket('exacto')">Exacto</button>
             <button type="button" class="cash-pill-btn" data-billete="5" onclick="seleccionarBilleteTicket(5)">Q5</button>
             <button type="button" class="cash-pill-btn" data-billete="10" onclick="seleccionarBilleteTicket(10)">Q10</button>
@@ -1693,9 +1749,13 @@
             <button type="button" class="cash-pill-btn" data-billete="100" onclick="seleccionarBilleteTicket(100)">Q100</button>
             <button type="button" class="cash-pill-btn" data-billete="200" onclick="seleccionarBilleteTicket(200)">Q200</button>
           </div>
-          <div class="cash-input-row">
+          <div id="cashInputRow" class="cash-input-row">
             <label for="ticketEfectivoInput"><strong>Efectivo recibido:</strong></label>
             <input type="number" id="ticketEfectivoInput" min="0" step="0.01" placeholder="0.00" oninput="onEfectivoManualInput()" />
+          </div>
+          <div id="refPagoRow" class="cash-input-row" style="display:none;">
+            <label for="ticketReferenciaInput"><strong>Referencia / Boleta:</strong></label>
+            <input type="text" id="ticketReferenciaInput" class="ref-input" maxlength="40" placeholder="Ej. 4821 o TRF-992" oninput="referenciaPagoActual = this.value" />
           </div>
           <div id="ticketCambioRow" class="cambio-row ok">
             <span id="ticketCambioLabel">CAMBIO / VUELTO:</span>
@@ -1707,6 +1767,35 @@
       </div>
     </div>
   </aside>
+
+  <!-- MODAL CORTE DE CAJA -->
+  <div id="modalCorteCaja" class="modal-backdrop">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-header">
+        <span>Corte de Caja (Cierre del Día)</span>
+        <button type="button" class="btn-top" onclick="cerrarModalCorteCaja()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label for="corteFechaInput">Fecha de corte</label>
+          <input type="date" id="corteFechaInput" onchange="renderizarCorteCaja()" />
+        </div>
+        <div id="corteResumenGrid" class="corte-grid"></div>
+        <div class="form-field">
+          <label for="corteEfectivoContadoInput">Efectivo contado en gaveta (opcional)</label>
+          <input type="number" id="corteEfectivoContadoInput" min="0" step="0.01" placeholder="0.00" oninput="renderizarCorteCaja()" />
+        </div>
+        <div id="corteDiferenciaBox" class="cambio-row ok">
+          <span>DIFERENCIA GAVETA:</span>
+          <span>Q 0.00</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="cerrarModalCorteCaja()">Cerrar</button>
+        <button type="button" class="btn-primary" onclick="imprimirCorteCaja()">Imprimir Corte</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL INICIO DE SESIÓN -->
   <div id="modalLogin" class="modal-backdrop open">
@@ -2305,15 +2394,28 @@
       });
     }
 
+    function actualizarEtiquetaEspejoIDB(ts) {
+      const el = document.getElementById('idbLastMirrorInfo');
+      if (!el) return;
+      if (!ts) {
+        el.textContent = 'Último espejo IndexedDB: sin registro aún.';
+        return;
+      }
+      const d = new Date(Number(ts));
+      el.textContent = `Último espejo IndexedDB: ${d.toLocaleDateString('es-GT')} ${d.toLocaleTimeString('es-GT')}`;
+    }
+
     async function guardarSnapshotIndexedDB(payloadObj) {
       try {
         const db = await openOfflineSnapshotDB();
         const tx = db.transaction(IDB_STORE, 'readwrite');
+        const ts = payloadObj.updatedAt || Date.now();
         tx.objectStore(IDB_STORE).put({
           key: STORAGE_KEY,
-          updatedAt: payloadObj.updatedAt || Date.now(),
+          updatedAt: ts,
           data: payloadObj
         });
+        actualizarEtiquetaEspejoIDB(ts);
       } catch (_) {}
     }
 
@@ -2324,7 +2426,10 @@
         const store = tx.objectStore(IDB_STORE);
         return await new Promise((resolve) => {
           const r = store.get(STORAGE_KEY);
-          r.onsuccess = () => resolve(r.result ? r.result.data : null);
+          r.onsuccess = () => {
+            if (r.result && r.result.updatedAt) actualizarEtiquetaEspejoIDB(r.result.updatedAt);
+            resolve(r.result ? r.result.data : null);
+          };
           r.onerror = () => resolve(null);
         });
       } catch (_) {
@@ -2428,33 +2533,43 @@
       return '';
     }
 
+    function obtenerEstadoVencimiento(prod) {
+      const venc = normalizarFechaISO(prod.fechaVencimiento);
+      if (!venc) return { estado: 'ninguno', diffDias: null, fecha: '' };
+      const hoyDate = parseFechaLocal(obtenerFechaLocalISO());
+      const vencDate = parseFechaLocal(venc);
+      const diffDias = Math.round((vencDate - hoyDate) / 86400000);
+      if (diffDias < 0) return { estado: 'vencido', diffDias, fecha: venc };
+      if (diffDias <= 30) return { estado: 'por_vencer', diffDias, fecha: venc };
+      return { estado: 'vigente', diffDias, fecha: venc };
+    }
+
     function sincronizarVisibilidadLoteVencimiento() {
       const activo = usaLoteYVencimiento(ajustes.tipoNegocio);
       const grid = document.getElementById('prodLoteVencimientoGrid');
       if (grid) grid.style.display = activo ? '' : 'none';
       const th = document.getElementById('thInvLoteVence');
       if (th) th.style.display = activo ? '' : 'none';
+      const selVence = document.getElementById('invVenceFilter');
+      if (selVence) {
+        selVence.style.display = activo ? '' : 'none';
+        if (!activo) selVence.value = '';
+      }
     }
 
     function renderCeldaLoteVencimiento(prod) {
       if (!usaLoteYVencimiento(ajustes.tipoNegocio)) return '';
       const lote = String(prod.lote || '').trim();
-      const venc = normalizarFechaISO(prod.fechaVencimiento);
-      if (!lote && !venc) return `<td><span class="vence-meta" style="color:#94a3b8;">—</span></td>`;
+      const info = obtenerEstadoVencimiento(prod);
+      if (!lote && info.estado === 'ninguno') return `<td><span class="vence-meta" style="color:#94a3b8;">—</span></td>`;
 
       let badge = '';
-      if (venc) {
-        const hoyIso = obtenerFechaLocalISO();
-        const hoyDate = parseFechaLocal(hoyIso);
-        const vencDate = parseFechaLocal(venc);
-        const diffDias = Math.round((vencDate - hoyDate) / 86400000);
-        if (diffDias < 0) {
-          badge = `<span class="vence-expired">Vencido (${escapeHtml(venc)})</span>`;
-        } else if (diffDias <= 30) {
-          badge = `<span class="vence-soon">Vence ${escapeHtml(venc)} (${diffDias}d)</span>`;
-        } else {
-          badge = `<span class="vence-ok">Vence: ${escapeHtml(venc)}</span>`;
-        }
+      if (info.estado === 'vencido') {
+        badge = `<span class="vence-expired">Vencido (${escapeHtml(info.fecha)})</span>`;
+      } else if (info.estado === 'por_vencer') {
+        badge = `<span class="vence-soon">Vence ${escapeHtml(info.fecha)} (${info.diffDias}d)</span>`;
+      } else if (info.estado === 'vigente') {
+        badge = `<span class="vence-ok">Vence: ${escapeHtml(info.fecha)}</span>`;
       }
       return `<td><div class="vence-meta">${lote ? `<span><strong>Lote:</strong> ${escapeHtml(lote)}</span>` : ''}${badge}</div></td>`;
     }
@@ -2547,6 +2662,7 @@
     let ajustes = { ...AJUSTES_INICIALES };
     let carrito = [];
     let historialVentas = [];
+    let movimientosStock = [];
     let ventasHoy = 0;
     let ingresosHoy = 0;
     let paginaCaja = 1;
@@ -2559,9 +2675,40 @@
     }
 
     let periodoReporte = 'dia';
+    let metodoPagoActual = 'Efectivo';
+    let referenciaPagoActual = '';
     let modoPagoExacto = true;
     let billeteSeleccionado = null;
     let efectivoRecibidoManual = 0;
+
+    function normalizarMetodoPago(v) {
+      const m = String(v?.metodoPago || '').trim().toLowerCase();
+      if (m === 'transferencia') return 'Transferencia';
+      if (m === 'tarjeta') return 'Tarjeta';
+      return 'Efectivo';
+    }
+
+    function seleccionarMetodoPago(metodo) {
+      metodoPagoActual = (metodo === 'Transferencia' || metodo === 'Tarjeta') ? metodo : 'Efectivo';
+      document.getElementById('btnPayEfectivo')?.classList.toggle('active', metodoPagoActual === 'Efectivo');
+      document.getElementById('btnPayTransferencia')?.classList.toggle('active', metodoPagoActual === 'Transferencia');
+      document.getElementById('btnPayTarjeta')?.classList.toggle('active', metodoPagoActual === 'Tarjeta');
+
+      const esEfectivo = metodoPagoActual === 'Efectivo';
+      const pillsRow = document.getElementById('cashQuickPillsRow');
+      const cashRow = document.getElementById('cashInputRow');
+      const refRow = document.getElementById('refPagoRow');
+      if (pillsRow) pillsRow.style.display = esEfectivo ? '' : 'none';
+      if (cashRow) cashRow.style.display = esEfectivo ? '' : 'none';
+      if (refRow) refRow.style.display = esEfectivo ? 'none' : '';
+
+      if (!esEfectivo) {
+        modoPagoExacto = true;
+        billeteSeleccionado = null;
+        efectivoRecibidoManual = calcularTotalCarrito();
+      }
+      actualizarCalculoVuelto(calcularTotalCarrito());
+    }
 
     function calcularTotalCarrito() {
       return carrito.reduce((acc, item) => acc + (Number(item.precio) || 0) * (Number(item.cantidad) || 0), 0);
@@ -2569,6 +2716,7 @@
 
     function obtenerEfectivoCalculado(total = calcularTotalCarrito()) {
       if (carrito.length === 0) return 0;
+      if (metodoPagoActual !== 'Efectivo') return total;
       if (modoPagoExacto) return total;
       return Math.max(0, Number(efectivoRecibidoManual) || 0);
     }
@@ -2619,8 +2767,15 @@
         inp.value = carrito.length === 0 ? '' : efectivo.toFixed(2);
       }
 
-      const diff = efectivo - total;
       row.classList.remove('ok', 'faltante');
+      if (metodoPagoActual !== 'Efectivo') {
+        lbl.textContent = `PAGO ${metodoPagoActual.toUpperCase()}:`;
+        valEl.textContent = fmtMoneda(carrito.length === 0 ? 0 : total);
+        row.classList.add('ok');
+        return;
+      }
+
+      const diff = efectivo - total;
       if (carrito.length === 0) {
         lbl.textContent = 'CAMBIO / VUELTO:';
         valEl.textContent = fmtMoneda(0);
@@ -2634,6 +2789,21 @@
         valEl.textContent = fmtMoneda(Math.max(0, diff));
         row.classList.add('ok');
       }
+    }
+
+    function registrarMovimientoStock(codigo, nombre, delta, motivo) {
+      const op = getOperadorActual();
+      movimientosStock.push({
+        id: `mov-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        fechaISO: obtenerFechaLocalISO(),
+        hora: new Date().toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' }),
+        codigo,
+        nombre,
+        delta: Number(delta) || 0,
+        motivo: motivo || 'Ajuste',
+        usuario: op ? op.usuario : 'sistema'
+      });
+      if (movimientosStock.length > 500) movimientosStock = movimientosStock.slice(-500);
     }
 
     function sincronizarBarraMovil() {
@@ -2910,6 +3080,11 @@
       let ingresos = 0;
       let costoTotal = 0;
       let gananciaNeta = 0;
+      const pagos = {
+        Efectivo: { total: 0, count: 0 },
+        Transferencia: { total: 0, count: 0 },
+        Tarjeta: { total: 0, count: 0 }
+      };
       const mapaProductos = new Map();
 
       activas.forEach(v => {
@@ -2917,9 +3092,12 @@
         const total = Number(v.total) || 0;
         const costo = calcularCostoVenta(v);
         const gan = total - costo;
+        const metodo = normalizarMetodoPago(v);
         ingresos += total;
         costoTotal += costo;
         gananciaNeta += gan;
+        pagos[metodo].total += total;
+        pagos[metodo].count += 1;
 
         const bucketKey = periodoReporte === 'anio' ? f.slice(0, 7) : f;
         if (buckets.has(bucketKey)) {
@@ -2978,6 +3156,7 @@
         ingresos,
         costoTotal,
         gananciaNeta,
+        pagos,
         margenPct: ingresos > 0 ? (gananciaNeta / ingresos) * 100 : 0,
         promedioVenta: activas.length > 0 ? ingresos / activas.length : 0,
         buckets: Array.from(buckets.values()),
@@ -3003,6 +3182,147 @@
         anuladasCount: ventasDia.length - activas.length,
         ingresosDia: activas.reduce((acc, v) => acc + (Number(v.total) || 0), 0)
       };
+    }
+
+    function exportarReporteExcel() {
+      if (!esAdministrador()) return mostrarToast('Solo el Administrador puede exportar reportes.', 'warn', 'Permisos');
+      const rep = obtenerDatosPeriodoReporte();
+      if (rep.ventasTabla.length === 0) return mostrarToast('No hay ventas en el período seleccionado para exportar.', 'warn', 'Excel');
+      const sim = (ajustes.moneda || 'Q').trim();
+      const negocio = escapeHtml(ajustes.nombreNegocio || 'OSMOPOS PRO');
+      const filas = rep.ventasTabla.map(v => {
+        const est = v.estado || 'Activa';
+        const costo = calcularCostoVenta(v);
+        const total = Number(v.total) || 0;
+        const gan = est === 'Anulada' ? 0 : total - costo;
+        return `<tr>
+          <td>${escapeHtml(v.folio || v.id)}</td>
+          <td>${escapeHtml(v.fechaISO || '')}</td>
+          <td>${escapeHtml(v.hora || '')}</td>
+          <td>${escapeHtml(v.vendedorNombre)} (@${escapeHtml(v.vendedorUsuario)})</td>
+          <td>${escapeHtml(v.clienteNombre || 'CF')}</td>
+          <td>${escapeHtml(normalizarMetodoPago(v))}</td>
+          <td>${escapeHtml(v.referenciaPago || '')}</td>
+          <td>${sim} ${costo.toFixed(2)}</td>
+          <td>${sim} ${total.toFixed(2)}</td>
+          <td>${sim} ${gan.toFixed(2)}</td>
+          <td>${escapeHtml(est)}</td>
+        </tr>`;
+      }).join('');
+      const htmlExcel = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /></head><body><h3>${negocio} — Reporte (${escapeHtml(rep.tituloPeriodo)}: ${escapeHtml(rep.rangoTexto)})</h3><p>Efectivo: ${sim} ${rep.pagos.Efectivo.total.toFixed(2)} | Transferencia: ${sim} ${rep.pagos.Transferencia.total.toFixed(2)} | Tarjeta: ${sim} ${rep.pagos.Tarjeta.total.toFixed(2)}</p><table border="1"><thead><tr><th>Folio</th><th>Fecha</th><th>Hora</th><th>Vendedor</th><th>Cliente</th><th>Método Pago</th><th>Referencia</th><th>Costo</th><th>Total</th><th>Ganancia</th><th>Estado</th></tr></thead><tbody>${filas}</tbody></table></body></html>`;
+      const blob = new Blob(['\uFEFF' + htmlExcel], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `reporte-ventas-${rep.rangoTexto.replace(/[^a-zA-Z0-9_-]/g, '_')}.xls`;
+      a.click();
+      URL.revokeObjectURL(url);
+      mostrarToast('Reporte exportado a Excel.', 'success', 'Excel');
+    }
+
+    function calcularCorteDia(fechaISO) {
+      const ventasDia = historialVentas.filter(v => (v.fechaISO || '') === fechaISO);
+      const activas = ventasDia.filter(v => (v.estado || 'Activa') !== 'Anulada');
+      const anuladas = ventasDia.length - activas.length;
+      const res = {
+        fechaISO,
+        tickets: activas.length,
+        anuladas,
+        efectivo: 0,
+        transferencia: 0,
+        tarjeta: 0,
+        total: 0
+      };
+      activas.forEach(v => {
+        const t = Number(v.total) || 0;
+        const m = normalizarMetodoPago(v);
+        res.total += t;
+        if (m === 'Transferencia') res.transferencia += t;
+        else if (m === 'Tarjeta') res.tarjeta += t;
+        else res.efectivo += t;
+      });
+      return res;
+    }
+
+    function abrirModalCorteCaja() {
+      if (!sesionIniciada) { abrirModalLogin(); return; }
+      const inpFecha = document.getElementById('corteFechaInput');
+      const inpContado = document.getElementById('corteEfectivoContadoInput');
+      if (inpFecha) inpFecha.value = document.getElementById('reporteFechaDia')?.value || obtenerFechaLocalISO();
+      if (inpContado) inpContado.value = '';
+      renderizarCorteCaja();
+      document.getElementById('modalCorteCaja').classList.add('open');
+    }
+
+    function cerrarModalCorteCaja() {
+      document.getElementById('modalCorteCaja').classList.remove('open');
+    }
+
+    function renderizarCorteCaja() {
+      const fechaISO = document.getElementById('corteFechaInput')?.value || obtenerFechaLocalISO();
+      const c = calcularCorteDia(fechaISO);
+      const grid = document.getElementById('corteResumenGrid');
+      if (grid) {
+        grid.innerHTML = `
+          <div class="corte-box"><span>Efectivo (Gaveta)</span><strong>${fmtMoneda(c.efectivo)}</strong></div>
+          <div class="corte-box"><span>Transferencia</span><strong>${fmtMoneda(c.transferencia)}</strong></div>
+          <div class="corte-box"><span>Tarjeta</span><strong>${fmtMoneda(c.tarjeta)}</strong></div>
+          <div class="corte-box"><span>Total Válido (${c.tickets} tk / ${c.anuladas} anul.)</span><strong>${fmtMoneda(c.total)}</strong></div>
+        `;
+      }
+      const contadoRaw = parseFloat(document.getElementById('corteEfectivoContadoInput')?.value);
+      const diffBox = document.getElementById('corteDiferenciaBox');
+      if (!diffBox) return;
+      diffBox.classList.remove('ok', 'faltante');
+      if (isNaN(contadoRaw)) {
+        diffBox.classList.add('ok');
+        diffBox.innerHTML = '<span>DIFERENCIA GAVETA:</span><span>Sin contar</span>';
+        return;
+      }
+      const diff = contadoRaw - c.efectivo;
+      if (diff < -0.009) {
+        diffBox.classList.add('faltante');
+        diffBox.innerHTML = `<span>FALTANTE GAVETA:</span><span>-${fmtMoneda(Math.abs(diff))}</span>`;
+      } else {
+        diffBox.classList.add('ok');
+        diffBox.innerHTML = `<span>${diff > 0.009 ? 'SOBRANTE GAVETA:' : 'CUADRE EXACTO:'}</span><span>${fmtMoneda(diff)}</span>`;
+      }
+    }
+
+    function imprimirCorteCaja() {
+      const fechaISO = document.getElementById('corteFechaInput')?.value || obtenerFechaLocalISO();
+      const c = calcularCorteDia(fechaISO);
+      const contadoRaw = parseFloat(document.getElementById('corteEfectivoContadoInput')?.value);
+      const diffHtml = isNaN(contadoRaw)
+        ? ''
+        : `<div class="ticket-print-row"><span>Efectivo contado</span><span>${fmtMoneda(contadoRaw)}</span></div>
+           <div class="ticket-print-row"><span>Diferencia</span><strong>${fmtMoneda(contadoRaw - c.efectivo)}</strong></div>`;
+
+      ventaPendienteCobro = null;
+      const paper = document.getElementById('ticketImpresionContenido');
+      paper.classList.remove('formato-carta');
+      paper.innerHTML = `
+        <div class="ticket-print-head">
+          <strong>${escapeHtml(ajustes.nombreNegocio || 'OSMOPOS PRO')}</strong><br>
+          <div>CORTE DE CAJA • ${escapeHtml(c.fechaISO)}</div>
+        </div>
+        <div class="ticket-print-row"><span>Tickets válidos</span><span>${c.tickets}</span></div>
+        <div class="ticket-print-row"><span>Tickets anulados</span><span>${c.anuladas}</span></div>
+        <hr style="border:none;border-top:1px dashed #cbd5e1;margin:6px 0;" />
+        <div class="ticket-print-row"><span>Efectivo</span><span>${fmtMoneda(c.efectivo)}</span></div>
+        <div class="ticket-print-row"><span>Transferencia</span><span>${fmtMoneda(c.transferencia)}</span></div>
+        <div class="ticket-print-row"><span>Tarjeta</span><span>${fmtMoneda(c.tarjeta)}</span></div>
+        ${diffHtml}
+        <div class="ticket-print-total"><span>TOTAL GENERAL</span><span>${fmtMoneda(c.total)}</span></div>
+      `;
+      const aviso = document.getElementById('ventaPendienteAviso');
+      const titulo = document.getElementById('modalTicketTitulo');
+      const btnCerrar = document.getElementById('btnCerrarModalTicket');
+      if (aviso) aviso.style.display = 'none';
+      if (titulo) titulo.textContent = 'Comprobante de Corte de Caja';
+      if (btnCerrar) btnCerrar.textContent = 'Cerrar';
+      cerrarModalCorteCaja();
+      document.getElementById('modalTicketImpresion').classList.add('open');
     }
 
     function restaurarPosicionTicket() {
@@ -3129,7 +3449,7 @@
 
     function construirSnapshotActual() {
       return {
-        productos, proveedores, clientes, usuarios, historialVentas, operadorActivoId, ajustes, ventasHoy, ingresosHoy,
+        productos, proveedores, clientes, usuarios, historialVentas, movimientosStock, operadorActivoId, ajustes, ventasHoy, ingresosHoy,
         updatedAt: Date.now()
       };
     }
@@ -3158,6 +3478,7 @@
           ? data.usuarios.map(u => ({ ...u, rol: normalizarRol(u.rol) }))
           : USUARIOS_INICIALES.map(u => ({ ...u }));
         historialVentas = Array.isArray(data.historialVentas) ? data.historialVentas : [];
+        movimientosStock = Array.isArray(data.movimientosStock) ? data.movimientosStock : [];
         operadorActivoId = data.operadorActivoId || usuarios[0].id;
         ajustes = { ...AJUSTES_INICIALES, ...(data.ajustes || {}) };
         recalcularTotalesDia(obtenerFechaLocalISO());
@@ -3179,6 +3500,7 @@
           localStorage.getItem('tienda_pos_pro_state_v12');
         if (raw) {
           aplicarDatosCargados(JSON.parse(raw));
+          leerSnapshotIndexedDB();
           return;
         }
       } catch (err) {
@@ -3190,6 +3512,7 @@
       clientes = CLIENTES_INICIALES.map(c => ({ ...c }));
       usuarios = USUARIOS_INICIALES.map(u => ({ ...u }));
       historialVentas = [];
+      movimientosStock = [];
       operadorActivoId = usuarios[0].id;
       ajustes = { ...AJUSTES_INICIALES };
       ventasHoy = 0;
@@ -3471,6 +3794,7 @@
       const catFiltro = document.getElementById('invCategoriaFilter').value;
       const provFiltro = document.getElementById('invProveedorFilter').value;
       const soloBajo = document.getElementById('soloBajoStock').checked;
+      const venceFiltro = usaLoteYVencimiento() ? (document.getElementById('invVenceFilter')?.value || '') : '';
 
       return productos.filter(p => {
         const coincideTexto =
@@ -3483,7 +3807,11 @@
         const coincideCat = !catFiltro || (p.categoria || 'General') === catFiltro;
         const coincideProv = !provFiltro || (p.proveedor || 'Sin proveedor') === provFiltro;
         const cumpleStock = soloBajo ? Number(p.stock) <= umbral : true;
-        return coincideTexto && coincideCat && coincideProv && cumpleStock;
+        const vInfo = obtenerEstadoVencimiento(p);
+        const cumpleVence = !venceFiltro
+          ? true
+          : (venceFiltro === 'vencidos' ? vInfo.estado === 'vencido' : vInfo.estado === 'por_vencer');
+        return coincideTexto && coincideCat && coincideProv && cumpleStock && cumpleVence;
       });
     }
 
@@ -3638,16 +3966,20 @@
             const idx = productos.findIndex(p => p.codigo.toLowerCase() === item.codigo.toLowerCase());
             if (idx !== -1) {
               const actual = productos[idx];
+              const nuevoStock = modo === 'sumar' ? (Number(actual.stock) || 0) + item.stock : item.stock;
+              const delta = nuevoStock - (Number(actual.stock) || 0);
               productos[idx] = {
                 ...actual,
                 ...item,
                 lote: item.lote || actual.lote || '',
                 fechaVencimiento: item.fechaVencimiento || actual.fechaVencimiento || '',
-                stock: modo === 'sumar' ? (Number(actual.stock) || 0) + item.stock : item.stock
+                stock: nuevoStock
               };
+              if (delta !== 0) registrarMovimientoStock(item.codigo, item.nombre, delta, 'Importación Excel');
               actualizados++;
             } else {
               productos.push(item);
+              registrarMovimientoStock(item.codigo, item.nombre, item.stock, 'Alta Excel');
               creados++;
             }
           });
@@ -3848,9 +4180,13 @@
       const valorCostoTotal = productos.reduce((acc, p) => acc + ((Number(p.stock) || 0) * (Number(p.costo) || 0)), 0);
       const valorVentaTotal = productos.reduce((acc, p) => acc + ((Number(p.stock) || 0) * (Number(p.precio) || 0)), 0);
       const bajoStockCount = productos.filter(p => (Number(p.stock) || 0) <= umbral).length;
+      const vencidosCount = productos.filter(p => obtenerEstadoVencimiento(p).estado === 'vencido').length;
+      const porVencerCount = productos.filter(p => obtenerEstadoVencimiento(p).estado === 'por_vencer').length;
       document.getElementById('kpiInvValorCosto').textContent = fmtMoneda(valorCostoTotal);
       document.getElementById('kpiInvValorVenta').textContent = fmtMoneda(valorVentaTotal);
       document.getElementById('kpiInvBajoStock').textContent = `${bajoStockCount} / ${productos.length}`;
+      const invVenceSub = document.getElementById('kpiInvVencSub');
+      if (invVenceSub) invVenceSub.textContent = `Vencidos: ${vencidosCount} • Por vencer: ${porVencerCount}`;
       document.getElementById('countAgotadosBtn').textContent = bajoStockCount;
 
       const filtroCli = document.getElementById('cliSearchInput').value.trim().toLowerCase();
@@ -3919,6 +4255,13 @@
       document.getElementById('kpiVentasCount').textContent = rep.activasCount;
       document.getElementById('kpiTotalIngresos').textContent = fmtMoneda(rep.ingresos);
       document.getElementById('kpiCostoPeriodo').textContent = `Costo: ${fmtMoneda(rep.costoTotal)}`;
+
+      document.getElementById('kpiPagoEfectivo').textContent = fmtMoneda(rep.pagos.Efectivo.total);
+      document.getElementById('kpiPagoEfectivoSub').textContent = `${rep.pagos.Efectivo.count} tickets`;
+      document.getElementById('kpiPagoTransferencia').textContent = fmtMoneda(rep.pagos.Transferencia.total);
+      document.getElementById('kpiPagoTransferenciaSub').textContent = `${rep.pagos.Transferencia.count} tickets`;
+      document.getElementById('kpiPagoTarjeta').textContent = fmtMoneda(rep.pagos.Tarjeta.total);
+      document.getElementById('kpiPagoTarjetaSub').textContent = `${rep.pagos.Tarjeta.count} tickets`;
 
       const ganEl = document.getElementById('kpiGananciaNeta');
       ganEl.textContent = fmtMoneda(rep.gananciaNeta);
@@ -4003,6 +4346,8 @@
         const est = v.estado || 'Activa';
         const idJs = escapeJsStr(v.id);
         const gan = est === 'Anulada' ? 0 : calcularGananciaVenta(v);
+        const metodo = normalizarMetodoPago(v);
+        const badgePagoCls = metodo === 'Transferencia' ? 'transferencia' : (metodo === 'Tarjeta' ? 'tarjeta' : '');
         const badge = est === 'Anulada'
           ? `<span class="badge-estado badge-anulada" title="${escapeHtml(v.motivoAnulacion || '')}">Anulada</span>`
           : `<span class="badge-estado badge-activa">Válida</span>`;
@@ -4011,7 +4356,7 @@
           <td><strong>${escapeHtml(v.folio || '—')}</strong> <span style="color:#64748b;">${escapeHtml(v.fechaISO || '')} ${escapeHtml(v.hora || '')}</span></td>
           <td><strong>${escapeHtml(v.vendedorNombre)}</strong> (@${escapeHtml(v.vendedorUsuario)})</td>
           <td>${escapeHtml(v.clienteNombre)}</td>
-          <td><strong>${fmtMoneda(v.total)}</strong></td>
+          <td><strong>${fmtMoneda(v.total)}</strong><br><span class="badge-pago ${badgePagoCls}">${escapeHtml(metodo)}</span></td>
           <td class="${gan < 0 ? 'profit-neg' : 'profit-pos'}">${est === 'Anulada' ? '—' : fmtMoneda(gan)}</td>
           <td>${badge}</td>
           <td><div class="action-group">
@@ -4070,9 +4415,13 @@
     function limpiarCarrito() {
       if (carrito.length === 0) return;
       carrito = [];
+      referenciaPagoActual = '';
+      const refInp = document.getElementById('ticketReferenciaInput');
+      if (refInp) refInp.value = '';
       modoPagoExacto = true;
       billeteSeleccionado = null;
       efectivoRecibidoManual = 0;
+      seleccionarMetodoPago('Efectivo');
       actualizarVistas();
     }
 
@@ -4081,9 +4430,17 @@
         ? v.items.map(it => `<div class="ticket-print-row"><span>${it.cantidad}x ${escapeHtml(it.nombre)}</span><span>${fmtMoneda(it.precio * it.cantidad)}</span></div>`).join('')
         : `<div class="ticket-print-row"><span>${v.articulos} artículo(s)</span><span>${fmtMoneda(v.total)}</span></div>`;
 
+      const metodo = normalizarMetodoPago(v);
+      const refHtml = v.referenciaPago
+        ? `<div class="ticket-print-row"><span>Ref. / Boleta</span><span>${escapeHtml(v.referenciaPago)}</span></div>`
+        : '';
       const pagoHtml = typeof v.efectivoRecibido === 'number'
-        ? `<div class="ticket-print-row"><span>Pago (${escapeHtml(v.modoPago || 'Efectivo')})</span><span>${fmtMoneda(v.efectivoRecibido)}</span></div>
-           <div class="ticket-print-row"><span>Cambio / Vuelto</span><strong>${fmtMoneda(v.cambio || 0)}</strong></div>`
+        ? `<div class="ticket-print-row"><span>Método de pago</span><span>${escapeHtml(metodo)}</span></div>
+           ${refHtml}
+           ${metodo === 'Efectivo'
+             ? `<div class="ticket-print-row"><span>Efectivo recibido</span><span>${fmtMoneda(v.efectivoRecibido)}</span></div>
+                <div class="ticket-print-row"><span>Cambio / Vuelto</span><strong>${fmtMoneda(v.cambio || 0)}</strong></div>`
+             : ''}`
         : '';
 
       const estadoHtml = esPendiente
@@ -4134,7 +4491,7 @@
         });
 
         const efectivoRecibido = obtenerEfectivoCalculado(total);
-        if (!modoPagoExacto && efectivoRecibido + 0.009 < total) {
+        if (metodoPagoActual === 'Efectivo' && !modoPagoExacto && efectivoRecibido + 0.009 < total) {
           const box = document.getElementById('floatingTicket');
           if (box) { box.classList.add('open'); box.classList.remove('minimized'); }
           const inp = document.getElementById('ticketEfectivoInput');
@@ -4143,7 +4500,8 @@
           return;
         }
 
-        const cambio = modoPagoExacto ? 0 : Math.max(0, efectivoRecibido - total);
+        const cambio = metodoPagoActual === 'Efectivo' && !modoPagoExacto ? Math.max(0, efectivoRecibido - total) : 0;
+        const refInput = (document.getElementById('ticketReferenciaInput')?.value || referenciaPagoActual || '').trim();
         const cliId = document.getElementById('ticketClienteSelect').value || '';
         let clienteNombre = 'Consumidor Final (CF)';
         if (cliId) {
@@ -4156,483 +4514,227 @@
         const ventaObj = {
           id: `vta-${Date.now()}`,
           clientTxId: (crypto && crypto.randomUUID) ? crypto.randomUUID() : `tx-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-          folio: `T-${String(historialVentas.length + 1).padStart(5, '0')}`,
+          folio: `T-${String(historialVentas.length + 1).padStart(4, '0')}`,
           fechaISO: obtenerFechaLocalISO(ahora),
           hora: ahora.toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' }),
-          vendedorNombre: op.nombre,
-          vendedorUsuario: op.usuario,
-          vendedorRol: rolNorm,
-          clienteId: cliId,
-          clienteNombre,
-          articulos: articulosCount,
-          total,
-          efectivoRecibido,
-          cambio,
-          modoPago: modoPagoExacto ? 'Exacto' : (billeteSeleccionado ? `Efectivo Q${billeteSeleccionado}` : 'Efectivo'),
-          items: itemsSnap,
-          estado: 'Activa',
-          motivoAnulacion: ''
+          vendedorId: op.id, vendedorNombre: op.nombre, vendedorUsuario: op.usuario, vendedorRol: rolNorm,
+          clienteId: cliId, clienteNombre,
+          metodoPago: metodoPagoActual,
+          referenciaPago: metodoPagoActual === 'Efectivo' ? '' : refInput,
+          articulos: articulosCount, total, efectivoRecibido, cambio,
+          estado: 'Activa', items: itemsSnap
         };
 
         ventaPendienteCobro = ventaObj;
-
+        document.getElementById('modalTicketTitulo').textContent = 'Confirmar Cobro e Impresión';
+        document.getElementById('ventaPendienteAviso').style.display = 'block';
+        document.getElementById('btnCerrarModalTicket').textContent = 'Cancelar venta';
         const paper = document.getElementById('ticketImpresionContenido');
         paper.classList.remove('formato-carta');
         paper.innerHTML = construirHtmlComprobante(ventaObj, true);
-
-        const titulo = document.getElementById('modalTicketTitulo');
-        const aviso = document.getElementById('ventaPendienteAviso');
-        const btnCerrar = document.getElementById('btnCerrarModalTicket');
-        if (titulo) titulo.textContent = 'Confirmar Cobro e Impresión';
-        if (aviso) aviso.style.display = 'block';
-        if (btnCerrar) btnCerrar.textContent = 'Cancelar cobro';
-
         document.getElementById('modalTicketImpresion').classList.add('open');
-      } catch (err) {
-        mostrarToast('No se pudo preparar el cobro: ' + (err.message || err), 'error', 'Cobro');
       } finally {
         cobrandoVenta = false;
       }
     }
 
     function confirmarVentaPendiente() {
-      if (!ventaPendienteCobro) return null;
-      const ventaObj = ventaPendienteCobro;
+      if (!ventaPendienteCobro) return false;
+      const v = ventaPendienteCobro;
 
-      (ventaObj.items || []).forEach(item => {
-        const p = productos.find(x => x.codigo === item.codigo);
-        if (p) p.stock = Math.max(0, Number(p.stock) - Number(item.cantidad || 0));
-      });
-
-      if (ventaObj.clienteId) {
-        const cli = clientes.find(c => c.id === ventaObj.clienteId);
-        if (cli) cli.comprasHoy = (Number(cli.comprasHoy) || 0) + Number(ventaObj.total || 0);
+      // Revalidar existencias justo antes de descontar
+      for (const it of v.items) {
+        const prod = productos.find(p => p.codigo === it.codigo);
+        const disponible = prod ? Number(prod.stock) || 0 : 0;
+        if (!prod || disponible + 0.0001 < Number(it.cantidad)) {
+          mostrarToast(`Stock insuficiente para "${it.nombre}" (disponible: ${disponible}).`, 'error', 'Venta detenida');
+          return false;
+        }
       }
 
-      historialVentas.push(ventaObj);
-      carrito = [];
-      modoPagoExacto = true;
-      billeteSeleccionado = null;
-      efectivoRecibidoManual = 0;
-      ventaPendienteCobro = null;
-
-      recalcularTotalesDia(ventaObj.fechaISO || obtenerFechaLocalISO());
-      guardarEstado();
-      actualizarVistas();
-      mostrarToast(`Venta ${ventaObj.folio} registrada por ${fmtMoneda(ventaObj.total)}.`, 'success', 'Cobro');
-
-      const aviso = document.getElementById('ventaPendienteAviso');
-      const titulo = document.getElementById('modalTicketTitulo');
-      const btnCerrar = document.getElementById('btnCerrarModalTicket');
-      if (aviso) aviso.style.display = 'none';
-      if (titulo) titulo.textContent = 'Reimpresión de Ticket';
-      if (btnCerrar) btnCerrar.textContent = 'Cerrar';
-
-      const paper = document.getElementById('ticketImpresionContenido');
-      if (paper) paper.innerHTML = construirHtmlComprobante(ventaObj, false);
-
-      return ventaObj;
-    }
-
-    async function anularVenta(ventaId) {
-      if (!esAdministrador()) return mostrarToast('Solo el Administrador puede anular ventas.', 'warn', 'Permisos');
-      const v = historialVentas.find(x => x.id === ventaId);
-      if (!v || v.estado === 'Anulada') return;
-
-      const motivo = prompt(`Motivo para anular el ticket ${v.folio || v.id}:`, 'Error de cobro / devolución');
-      if (motivo === null) return;
-
-      const op = getOperadorActual();
-      const usuarioAnula = op ? op.usuario : 'admin';
-
-      (v.items || []).forEach(it => {
-        const p = productos.find(x => x.codigo === it.codigo);
-        if (p) p.stock = Number(p.stock || 0) + (Number(it.cantidad) || 0);
+      v.items.forEach(it => {
+        const prod = productos.find(p => p.codigo === it.codigo);
+        if (prod) {
+          prod.stock = Math.max(0, (Number(prod.stock) || 0) - Number(it.cantidad));
+          registrarMovimientoStock(prod.codigo, prod.nombre, -Number(it.cantidad), `Venta ${v.folio}`);
+        }
       });
 
       if (v.clienteId) {
         const cli = clientes.find(c => c.id === v.clienteId);
-        if (cli) cli.comprasHoy = Math.max(0, (Number(cli.comprasHoy) || 0) - (Number(v.total) || 0));
+        if (cli) cli.comprasHoy = (Number(cli.comprasHoy) || 0) + Number(v.total);
       }
 
+      historialVentas.push(v);
+      recalcularTotalesDia(v.fechaISO);
+
+      carrito = [];
+      referenciaPagoActual = '';
+      const refInp = document.getElementById('ticketReferenciaInput');
+      if (refInp) refInp.value = '';
+      modoPagoExacto = true;
+      billeteSeleccionado = null;
+      efectivoRecibidoManual = 0;
+      seleccionarMetodoPago('Efectivo');
+      ventaPendienteCobro = null;
+
+      document.getElementById('ventaPendienteAviso').style.display = 'none';
+      document.getElementById('modalTicketTitulo').textContent = 'Reimpresión de Ticket';
+      document.getElementById('btnCerrarModalTicket').textContent = 'Cerrar';
+
+      guardarEstado();
+      actualizarVistas();
+      mostrarToast(`Venta ${v.folio} registrada (${normalizarMetodoPago(v)} • ${fmtMoneda(v.total)}).`, 'success', 'Cobro completado');
+      return true;
+    }
+
+    function anularVenta(ventaId) {
+      if (!esAdministrador()) return mostrarToast('Solo el Administrador puede anular ventas.', 'warn', 'Permisos');
+      const v = historialVentas.find(x => x.id === ventaId);
+      if (!v || v.estado === 'Anulada') return;
+      const motivo = prompt(`Motivo para anular la venta ${v.folio || v.id} (${fmtMoneda(v.total)}):`, 'Error de cobro / devolución');
+      if (motivo === null) return;
+      if (Array.isArray(v.items)) {
+        v.items.forEach(it => {
+          const prod = productos.find(p => p.codigo === it.codigo);
+          if (prod) {
+            prod.stock = (Number(prod.stock) || 0) + Number(it.cantidad);
+            registrarMovimientoStock(prod.codigo, prod.nombre, Number(it.cantidad), `Anulación ${v.folio}`);
+          }
+        });
+      }
+      if (v.clienteId) {
+        const cli = clientes.find(c => c.id === v.clienteId);
+        if (cli) cli.comprasHoy = Math.max(0, (Number(cli.comprasHoy) || 0) - Number(v.total));
+      }
       v.estado = 'Anulada';
       v.motivoAnulacion = motivo.trim() || 'Anulada por administrador';
       v.anuladaEn = new Date().toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' });
-      v.anuladaPor = usuarioAnula;
-
       recalcularTotalesDia(v.fechaISO || obtenerFechaLocalISO());
-      guardarEstado();
-      actualizarVistas();
-      mostrarToast(`Venta ${v.folio || v.id} anulada y stock restaurado.`, 'info', 'Reportes');
+      guardarEstado(); actualizarVistas();
+      mostrarToast(`Venta ${v.folio || v.id} anulada y existencias devueltas.`, 'info', 'Anulación');
     }
 
     function reimprimirTicketVenta(ventaId) {
       const v = historialVentas.find(x => x.id === ventaId);
       if (!v) return;
       ventaPendienteCobro = null;
-
+      document.getElementById('ventaPendienteAviso').style.display = 'none';
+      document.getElementById('modalTicketTitulo').textContent = `Reimpresión • ${v.folio || v.id}`;
+      document.getElementById('btnCerrarModalTicket').textContent = 'Cerrar';
       const paper = document.getElementById('ticketImpresionContenido');
       paper.classList.remove('formato-carta');
       paper.innerHTML = construirHtmlComprobante(v, false);
-
-      const aviso = document.getElementById('ventaPendienteAviso');
-      const titulo = document.getElementById('modalTicketTitulo');
-      const btnCerrar = document.getElementById('btnCerrarModalTicket');
-      if (aviso) aviso.style.display = 'none';
-      if (titulo) titulo.textContent = 'Reimpresión de Ticket';
-      if (btnCerrar) btnCerrar.textContent = 'Cerrar';
-
       document.getElementById('modalTicketImpresion').classList.add('open');
     }
 
     function cerrarModalTicketImpresion() {
+      cerrarSelectorFormatoImpresion();
+      document.getElementById('modalTicketImpresion').classList.remove('open');
       if (ventaPendienteCobro) {
         ventaPendienteCobro = null;
+        document.getElementById('ventaPendienteAviso').style.display = 'none';
+        document.getElementById('modalTicketTitulo').textContent = 'Reimpresión de Ticket';
+        document.getElementById('btnCerrarModalTicket').textContent = 'Cerrar';
+        mostrarToast('Venta cancelada: no se descontó inventario.', 'info', 'Cobro');
       }
-      const aviso = document.getElementById('ventaPendienteAviso');
-      const titulo = document.getElementById('modalTicketTitulo');
-      const btnCerrar = document.getElementById('btnCerrarModalTicket');
-      if (aviso) aviso.style.display = 'none';
-      if (titulo) titulo.textContent = 'Reimpresión de Ticket';
-      if (btnCerrar) btnCerrar.textContent = 'Cerrar';
-      document.getElementById('modalTicketImpresion').classList.remove('open');
     }
 
     function abrirSelectorFormatoImpresion() {
-      const modal = document.getElementById('modalFormatoImpresion');
-      if (modal) modal.classList.add('open');
+      document.getElementById('modalFormatoImpresion').classList.add('open');
     }
 
     function cerrarSelectorFormatoImpresion() {
-      const modal = document.getElementById('modalFormatoImpresion');
-      if (modal) modal.classList.remove('open');
+      document.getElementById('modalFormatoImpresion').classList.remove('open');
     }
 
     function ejecutarImpresionFormato(formato) {
-      if (ventaPendienteCobro) {
-        confirmarVentaPendiente();
-      }
-
       const esCarta = formato === 'carta';
+      if (ventaPendienteCobro) {
+        const ok = confirmarVentaPendiente();
+        if (!ok) {
+          cerrarSelectorFormatoImpresion();
+          return;
+        }
+        const ultimaVenta = historialVentas[historialVentas.length - 1];
+        const paper = document.getElementById('ticketImpresionContenido');
+        if (ultimaVenta && paper) {
+          paper.innerHTML = construirHtmlComprobante(ultimaVenta, false);
+        }
+      }
       const paper = document.getElementById('ticketImpresionContenido');
-      if (paper) paper.classList.toggle('formato-carta', esCarta);
-
+      paper.classList.toggle('formato-carta', esCarta);
       document.body.classList.remove('print-formato-ticket', 'print-formato-carta');
       document.body.classList.add(esCarta ? 'print-formato-carta' : 'print-formato-ticket');
       cerrarSelectorFormatoImpresion();
-
       setTimeout(() => {
-        try {
-          window.print();
-        } catch (_) {
-          const contenido = paper ? paper.outerHTML : '';
-          const win = window.open('', '_blank', 'width=800,height=600');
-          if (win) {
-            win.document.write(`<!DOCTYPE html><html><head><title>Comprobante</title><style>body{font-family:sans-serif;padding:${esCarta ? '24px' : '8px'};max-width:${esCarta ? '760px' : '300px'};margin:0 auto;}</style></head><body>${contenido}</body></html>`);
-            win.document.close();
-            win.focus();
-            win.print();
-          }
-        }
+        window.print();
         setTimeout(() => {
           document.body.classList.remove('print-formato-ticket', 'print-formato-carta');
-        }, 600);
-      }, 120);
-    }
-
-    function abrirModalUsuario(id = null) {
-      if (!esAdministrador()) return mostrarToast('Solo el Administrador puede gestionar usuarios.', 'warn', 'Permisos');
-      document.getElementById('usrEditId').value = ''; document.getElementById('usrNombre').value = ''; document.getElementById('usrUsuario').value = '';
-      document.getElementById('usrRol').value = 'Ventas'; document.getElementById('usrPin').value = ''; document.getElementById('usrEstado').value = 'Activo';
-      document.getElementById('modalUsuarioTitulo').textContent = 'Nuevo Usuario';
-      if (id) {
-        const usr = usuarios.find(u => u.id === id); if (!usr) return;
-        document.getElementById('modalUsuarioTitulo').textContent = 'Editar Usuario';
-        document.getElementById('usrEditId').value = usr.id; document.getElementById('usrNombre').value = usr.nombre || '';
-        document.getElementById('usrUsuario').value = usr.usuario || ''; document.getElementById('usrRol').value = normalizarRol(usr.rol);
-        document.getElementById('usrPin').value = usr.pin || ''; document.getElementById('usrEstado').value = usr.estado || 'Activo';
-      }
-      document.getElementById('modalUsuario').classList.add('open');
-    }
-    function cerrarModalUsuario() { document.getElementById('modalUsuario').classList.remove('open'); }
-    function guardarUsuario(e) {
-      e.preventDefault();
-      if (!esAdministrador()) return;
-      const idEdit = document.getElementById('usrEditId').value;
-      const nombre = document.getElementById('usrNombre').value.trim();
-      const usuario = document.getElementById('usrUsuario').value.trim();
-      const rol = normalizarRol(document.getElementById('usrRol').value);
-      const pin = document.getElementById('usrPin').value.trim();
-      const estado = document.getElementById('usrEstado').value;
-      if (!nombre || !usuario || !pin) return mostrarToast('Completa todos los campos.', 'warn', 'Usuarios');
-      if (usuarios.find(u => u.usuario.toLowerCase() === usuario.toLowerCase() && u.id !== idEdit)) return mostrarToast('Usuario ya existente.', 'warn', 'Usuarios');
-      if (idEdit) {
-        const idx = usuarios.findIndex(u => u.id === idEdit);
-        if (idx !== -1) usuarios[idx] = { ...usuarios[idx], nombre, usuario, rol, pin, estado };
-      } else {
-        usuarios.push({ id: `usr-${Date.now()}`, nombre, usuario, rol, pin, estado });
-      }
-      guardarEstado(); cerrarModalUsuario(); actualizarVistas();
-      mostrarToast('Usuario guardado.', 'success', 'Usuarios');
-    }
-    function eliminarUsuario(id) {
-      if (!esAdministrador() || usuarios.length <= 1) return;
-      if (!confirm('¿Eliminar este usuario?')) return;
-      usuarios = usuarios.filter(u => u.id !== id);
-      if (operadorActivoId === id) operadorActivoId = usuarios[0].id;
-      guardarEstado(); actualizarVistas();
-      mostrarToast('Usuario eliminado.', 'info', 'Usuarios');
-    }
-
-    function cargarFormularioAjustes() {
-      const tipo = ajustes.tipoNegocio || 'tienda';
-      document.getElementById('cfgTipoNegocio').value = tipo;
-      document.getElementById('cfgNombreNegocio').value = ajustes.nombreNegocio || 'OSMOPOS PRO';
-      document.getElementById('cfgTelefono').value = ajustes.telefono || '';
-      document.getElementById('cfgMoneda').value = ajustes.moneda || 'Q';
-      document.getElementById('cfgDireccion').value = ajustes.direccion || '';
-      document.getElementById('cfgUmbralStock').value = ajustes.umbralStock ?? 5;
-      document.getElementById('cfgIvaPct').value = ajustes.ivaPct ?? 12;
-      document.getElementById('cfgNotaPedido').value = ajustes.notaPedido || getRubroConfig(tipo).notaPedido;
-      previsualizarRubroEnAjustes();
-    }
-
-    function guardarAjustesDesdeForm() {
-      if (!esAdministrador()) return;
-      const tipoAnterior = ajustes.tipoNegocio || 'tienda';
-      const tipoNuevo = document.getElementById('cfgTipoNegocio').value || 'tienda';
-      const cfgNuevo = getRubroConfig(tipoNuevo);
-      const notaIngresada = document.getElementById('cfgNotaPedido').value.trim();
-      const notaAnteriorDef = getRubroConfig(tipoAnterior).notaPedido;
-
-      ajustes = {
-        tipoNegocio: tipoNuevo,
-        nombreNegocio: document.getElementById('cfgNombreNegocio').value.trim() || 'OSMOPOS PRO',
-        telefono: document.getElementById('cfgTelefono').value.trim(),
-        moneda: (document.getElementById('cfgMoneda').value || 'Q').trim() || 'Q',
-        direccion: document.getElementById('cfgDireccion').value.trim(),
-        umbralStock: Math.max(0, parseInt(document.getElementById('cfgUmbralStock').value, 10) || 0),
-        ivaPct: Math.max(0, parseFloat(document.getElementById('cfgIvaPct').value) || 0),
-        notaPedido: (!notaIngresada || (tipoNuevo !== tipoAnterior && notaIngresada === notaAnteriorDef))
-          ? cfgNuevo.notaPedido
-          : notaIngresada
-      };
-
-      if (tipoNuevo !== tipoAnterior) {
-        cfgNuevo.proveedores.forEach((nomProv, idx) => {
-          if (!proveedores.some(p => p.nombre.toLowerCase() === nomProv.toLowerCase())) {
-            proveedores.push({
-              id: `prov-rubro-${tipoNuevo}-${idx}-${Date.now()}`,
-              nombre: nomProv,
-              contacto: '',
-              telefono: '',
-              notas: `Proveedor sugerido para ${cfgNuevo.label}`
-            });
-          }
-        });
-        document.getElementById('cfgNotaPedido').value = ajustes.notaPedido;
-      }
-
-      guardarEstado();
-      actualizarVistas();
-      mostrarToast(`Ajustes guardados. App adaptada a: ${cfgNuevo.label}.`, 'success', 'Ajustes');
-    }
-
-    function exportarRespaldoJSON() {
-      if (!esAdministrador()) return;
-      const blob = new Blob([JSON.stringify({ productos, proveedores, clientes, usuarios, historialVentas, operadorActivoId, ajustes, ventasHoy, ingresosHoy, exportadoEn: new Date().toISOString() }, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `respaldo-osmopos-pro-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url);
-      mostrarToast('Respaldo JSON exportado.', 'success', 'Respaldo');
-    }
-    function importarRespaldoJSON(event) {
-      if (!esAdministrador()) return;
-      const file = event.target.files && event.target.files[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const data = JSON.parse(e.target.result);
-          if (!Array.isArray(data.productos)) return mostrarToast('Respaldo no válido.', 'error', 'Respaldo');
-          productos = data.productos.map(p => ({ ...p, lote: p.lote || '', fechaVencimiento: normalizarFechaISO(p.fechaVencimiento) || (p.fechaVencimiento || '') }));
-          if (Array.isArray(data.proveedores)) proveedores = data.proveedores;
-          if (Array.isArray(data.clientes)) clientes = data.clientes;
-          if (Array.isArray(data.usuarios) && data.usuarios.length > 0) usuarios = data.usuarios.map(u => ({ ...u, rol: normalizarRol(u.rol) }));
-          if (Array.isArray(data.historialVentas)) historialVentas = data.historialVentas;
-          if (data.operadorActivoId) operadorActivoId = data.operadorActivoId;
-          if (data.ajustes) ajustes = { ...AJUSTES_INICIALES, ...data.ajustes };
-          recalcularTotalesDia(obtenerFechaLocalISO());
-          paginaCaja = 1; paginaInv = 1;
-          guardarEstado(); cargarFormularioAjustes(); actualizarVistas();
-          mostrarToast('Respaldo importado correctamente.', 'success', 'Respaldo');
-        } catch (err) { mostrarToast('Error al leer el JSON.', 'error', 'Respaldo'); }
-        event.target.value = '';
-      };
-      reader.readAsText(file);
-    }
-
-    function abrirModalCliente(id = null) {
-      document.getElementById('cliEditId').value = ''; document.getElementById('cliNombre').value = ''; document.getElementById('cliTelefono').value = '';
-      document.getElementById('cliNit').value = 'CF'; document.getElementById('cliDireccion').value = ''; document.getElementById('modalClienteTitulo').textContent = 'Nuevo Cliente';
-      if (id) {
-        const cli = clientes.find(c => c.id === id); if (!cli) return;
-        document.getElementById('modalClienteTitulo').textContent = 'Editar Cliente';
-        document.getElementById('cliEditId').value = cli.id; document.getElementById('cliNombre').value = cli.nombre || '';
-        document.getElementById('cliTelefono').value = cli.telefono || ''; document.getElementById('cliNit').value = cli.nit || 'CF'; document.getElementById('cliDireccion').value = cli.direccion || '';
-      }
-      document.getElementById('modalCliente').classList.add('open');
-    }
-    function cerrarModalCliente() { document.getElementById('modalCliente').classList.remove('open'); }
-    function guardarCliente(e) {
-      e.preventDefault();
-      const idEdit = document.getElementById('cliEditId').value, nombre = document.getElementById('cliNombre').value.trim();
-      const telefono = document.getElementById('cliTelefono').value.trim(), nit = document.getElementById('cliNit').value.trim() || 'CF', direccion = document.getElementById('cliDireccion').value.trim();
-      if (!nombre) return;
-      if (idEdit) {
-        const idx = clientes.findIndex(c => c.id === idEdit);
-        if (idx !== -1) clientes[idx] = { ...clientes[idx], nombre, telefono, nit, direccion };
-      } else clientes.push({ id: `cli-${Date.now()}`, nombre, telefono, nit, direccion, comprasHoy: 0 });
-      guardarEstado(); cerrarModalCliente(); actualizarVistas();
-      mostrarToast('Cliente guardado.', 'success', 'Clientes');
-    }
-    function eliminarCliente(id) {
-      if (id === 'cli-1' || !confirm('¿Eliminar cliente?')) return;
-      clientes = clientes.filter(c => c.id !== id);
-      guardarEstado(); actualizarVistas();
-      mostrarToast('Cliente eliminado.', 'info', 'Clientes');
-    }
-
-    function abrirModalProveedor(id = null) {
-      if (!esAdministrador()) return;
-      document.getElementById('provEditId').value = ''; document.getElementById('provNombre').value = ''; document.getElementById('provContacto').value = '';
-      document.getElementById('provTelefono').value = ''; document.getElementById('provNotas').value = ''; document.getElementById('modalProveedorTitulo').textContent = 'Nuevo Proveedor';
-      if (id) {
-        const pr = proveedores.find(p => p.id === id); if (!pr) return;
-        document.getElementById('modalProveedorTitulo').textContent = 'Editar Proveedor';
-        document.getElementById('provEditId').value = pr.id; document.getElementById('provNombre').value = pr.nombre || '';
-        document.getElementById('provContacto').value = pr.contacto || ''; document.getElementById('provTelefono').value = pr.telefono || ''; document.getElementById('provNotas').value = pr.notas || '';
-      }
-      document.getElementById('modalProveedor').classList.add('open');
-    }
-    function cerrarModalProveedor() { document.getElementById('modalProveedor').classList.remove('open'); }
-    function guardarProveedor(e) {
-      e.preventDefault();
-      if (!esAdministrador()) return;
-      const idEdit = document.getElementById('provEditId').value, nombre = document.getElementById('provNombre').value.trim();
-      const contacto = document.getElementById('provContacto').value.trim(), telefono = document.getElementById('provTelefono').value.trim(), notas = document.getElementById('provNotas').value.trim();
-      if (!nombre) return;
-      if (idEdit) {
-        const idx = proveedores.findIndex(p => p.id === idEdit);
-        if (idx !== -1) {
-          const ant = proveedores[idx].nombre;
-          proveedores[idx] = { ...proveedores[idx], nombre, contacto, telefono, notas };
-          productos.forEach(prod => { if ((prod.proveedor || '').trim() === ant) prod.proveedor = nombre; });
-        }
-      } else {
-        const ex = proveedores.find(p => p.nombre.toLowerCase() === nombre.toLowerCase());
-        if (ex) { ex.contacto = contacto || ex.contacto; ex.telefono = telefono || ex.telefono; ex.notas = notas || ex.notas; }
-        else proveedores.push({ id: `prov-${Date.now()}`, nombre, contacto, telefono, notas });
-      }
-      guardarEstado(); cerrarModalProveedor(); actualizarVistas();
-      mostrarToast('Proveedor guardado.', 'success', 'Proveedores');
-    }
-    function eliminarProveedor(id) {
-      if (!esAdministrador() || !confirm('¿Eliminar proveedor?')) return;
-      proveedores = proveedores.filter(p => p.id !== id);
-      guardarEstado(); actualizarVistas();
-      mostrarToast('Proveedor eliminado.', 'info', 'Proveedores');
-    }
-
-    function abrirModalWhatsAppAgotados() {
-      if (!esAdministrador()) return;
-      sincronizarCatalogos();
-      document.getElementById('waFiltroProveedor').value = document.getElementById('invProveedorFilter').value || '';
-      autocompletarTelefonoProveedorWA(); generarMensajeWhatsApp();
-      document.getElementById('modalWhatsApp').classList.add('open');
-    }
-    function abrirWhatsAppParaProveedor(nombreProveedor, telefono) {
-      if (!esAdministrador()) return;
-      sincronizarCatalogos();
-      document.getElementById('waFiltroProveedor').value = nombreProveedor;
-      document.getElementById('waTelefono').value = telefono || '';
-      generarMensajeWhatsApp();
-      document.getElementById('modalWhatsApp').classList.add('open');
-    }
-    function cerrarModalWhatsApp() { document.getElementById('modalWhatsApp').classList.remove('open'); }
-    function autocompletarTelefonoProveedorWA() {
-      const provNombre = document.getElementById('waFiltroProveedor').value;
-      const inpTel = document.getElementById('waTelefono');
-      if (!provNombre) { inpTel.value = ''; return; }
-      const pr = proveedores.find(p => p.nombre === provNombre);
-      if (pr && pr.telefono) inpTel.value = limpiarTelefonoWA(pr.telefono);
-    }
-    function generarMensajeWhatsApp() {
-      const umbral = getUmbralStock(), provFiltro = document.getElementById('waFiltroProveedor').value, nivel = document.getElementById('waNivelStock').value;
-      const lista = productos.filter(p => {
-        const stock = Number(p.stock) || 0;
-        const cumpleNivel = nivel === 'cero' ? stock <= 0 : stock <= umbral;
-        return cumpleNivel && (!provFiltro || (p.proveedor || 'Sin proveedor') === provFiltro);
-      });
-      const lineas = [
-        `Hola, le compartimos el reporte de productos ${nivel === 'cero' ? 'AGOTADOS' : `AGOTADOS / BAJO STOCK (≤ ${umbral})`} de *${ajustes.nombreNegocio || 'OSMOPOS PRO'}*:`,
-        provFiltro ? `Proveedor: *${provFiltro}*` : 'Proveedor: *Todos*', ''
-      ];
-      if (lista.length === 0) lineas.push('No hay productos en este criterio.');
-      else lista.forEach((p, i) => lineas.push(`${i + 1}. [${p.codigo}] ${p.nombre} — Stock: *${formatStock(p.stock, p.unidad)}* (${p.proveedor || 'Sin proveedor'})`));
-      lineas.push('', ajustes.notaPedido || 'Por favor confirmar disponibilidad y precios para reposición.');
-      document.getElementById('waMensajePreview').value = lineas.join('\n');
-    }
-    function copiarMensajeWhatsApp() {
-      const txt = document.getElementById('waMensajePreview').value;
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => mostrarToast('Mensaje copiado al portapapeles.', 'success', 'WhatsApp'));
-      else { const ta = document.getElementById('waMensajePreview'); ta.select(); document.execCommand('copy'); mostrarToast('Mensaje copiado.', 'success', 'WhatsApp'); }
-    }
-    function enviarWhatsAppAhora() {
-      const msg = document.getElementById('waMensajePreview').value.trim();
-      if (!msg) return mostrarToast('El mensaje está vacío.', 'warn', 'WhatsApp');
-      const tel = limpiarTelefonoWA(document.getElementById('waTelefono').value);
-      window.open(tel ? `https://wa.me/${tel}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-    }
-
-    function actualizarVistaMargenModal() {
-      const costo = parseFloat(document.getElementById('prodCosto').value) || 0, precio = parseFloat(document.getElementById('prodPrecio').value) || 0;
-      const ganancia = precio - costo, margen = calcularMargenPct(costo, precio);
-      const ganEl = document.getElementById('previewGanancia'), marEl = document.getElementById('previewMargen');
-      ganEl.textContent = fmtMoneda(ganancia); marEl.textContent = `${margen.toFixed(1)}%`;
-      ganEl.className = claseMargen(margen); marEl.className = claseMargen(margen);
+          paper.classList.remove('formato-carta');
+        }, 400);
+      }, 60);
     }
 
     function abrirModalProducto(codigo = null) {
-      if (!esAdministrador()) return;
+      if (!esAdministrador()) return mostrarToast('Solo el Administrador puede crear o editar productos.', 'warn', 'Permisos');
       sincronizarCatalogos();
       document.getElementById('formProducto').reset();
       document.getElementById('prodEditCodigoOriginal').value = '';
-      document.getElementById('prodCosto').value = '0.00';
       document.getElementById('prodIncluyeIva').checked = true;
       document.getElementById('prodLote').value = '';
       document.getElementById('prodVencimiento').value = '';
-      document.getElementById('modalProductoTitulo').textContent = 'Nuevo Producto';
+      const cfg = getRubroConfig(ajustes.tipoNegocio);
       if (codigo) {
-        const p = productos.find(x => x.codigo === codigo); if (!p) return;
+        const p = productos.find(x => x.codigo === codigo);
+        if (!p) return;
         document.getElementById('modalProductoTitulo').textContent = 'Editar Producto';
         document.getElementById('prodEditCodigoOriginal').value = p.codigo;
-        document.getElementById('prodCodigo').value = p.codigo;
         document.getElementById('prodNombre').value = p.nombre;
-        document.getElementById('prodCategoria').value = p.categoria || 'General';
-        document.getElementById('prodProveedor').value = p.proveedor || '';
-        document.getElementById('prodProveedorSelect').value = p.proveedor || '';
+        document.getElementById('prodCodigo').value = p.codigo;
+        document.getElementById('prodStock').value = p.stock;
+        const selCat = document.getElementById('prodCategoria');
+        if (p.categoria && !Array.from(selCat.options).some(o => o.value === p.categoria)) {
+          selCat.add(new Option(p.categoria, p.categoria));
+        }
+        selCat.value = p.categoria || cfg.categorias[0] || 'General';
+        const selUni = document.getElementById('prodUnidad');
+        if (p.unidad && !Array.from(selUni.options).some(o => o.value === p.unidad)) {
+          selUni.add(new Option(p.unidad, p.unidad));
+        }
+        selUni.value = p.unidad || cfg.unidades[0] || 'Pieza';
         document.getElementById('prodLote').value = p.lote || '';
         document.getElementById('prodVencimiento').value = normalizarFechaISO(p.fechaVencimiento);
-        document.getElementById('prodUnidad').value = p.unidad || 'Pieza';
+        document.getElementById('prodProveedor').value = p.proveedor || '';
+        document.getElementById('prodProveedorSelect').value = p.proveedor || '';
         document.getElementById('prodCosto').value = Number(p.costo || 0).toFixed(2);
         document.getElementById('prodPrecio').value = Number(p.precio || 0).toFixed(2);
-        document.getElementById('prodStock').value = p.stock;
         document.getElementById('prodIncluyeIva').checked = p.incluyeIva !== false;
+      } else {
+        document.getElementById('modalProductoTitulo').textContent = 'Nuevo Producto';
+        document.getElementById('prodCategoria').value = cfg.categorias[0] || 'General';
+        document.getElementById('prodUnidad').value = cfg.unidades[0] || 'Pieza';
+        document.getElementById('prodCosto').value = '0.00';
+        document.getElementById('prodStock').value = '1';
       }
       actualizarVistaMargenModal();
       document.getElementById('modalProducto').classList.add('open');
-      setTimeout(() => document.getElementById('prodNombre').focus(), 50);
     }
+
     function cerrarModalProducto() { document.getElementById('modalProducto').classList.remove('open'); }
+
+    function actualizarVistaMargenModal() {
+      const costo = parseFloat(document.getElementById('prodCosto').value) || 0;
+      const precio = parseFloat(document.getElementById('prodPrecio').value) || 0;
+      const ganancia = precio - costo;
+      const margen = calcularMargenPct(costo, precio);
+      const elGan = document.getElementById('previewGanancia');
+      const elMar = document.getElementById('previewMargen');
+      elGan.textContent = fmtMoneda(ganancia);
+      elGan.className = claseMargen(margen);
+      elMar.textContent = `${margen.toFixed(1)}%`;
+      elMar.className = claseMargen(margen);
+    }
 
     function guardarProducto(e) {
       e.preventDefault();
@@ -4641,62 +4743,327 @@
       const codigo = document.getElementById('prodCodigo').value.trim();
       const nombre = document.getElementById('prodNombre').value.trim();
       const categoria = document.getElementById('prodCategoria').value;
-      const proveedor = (document.getElementById('prodProveedor').value || document.getElementById('prodProveedorSelect').value || '').trim() || 'Distribuidora Central';
-      const lote = usaLoteYVencimiento() ? document.getElementById('prodLote').value.trim() : '';
-      const fechaVencimiento = usaLoteYVencimiento() ? normalizarFechaISO(document.getElementById('prodVencimiento').value) : '';
       const unidad = document.getElementById('prodUnidad').value;
-      const costo = parseFloat(document.getElementById('prodCosto').value);
-      const precio = parseFloat(document.getElementById('prodPrecio').value);
-      const stock = parseFloat(document.getElementById('prodStock').value);
+      const lote = usaLoteYVencimiento() ? (document.getElementById('prodLote').value || '').trim() : '';
+      const fechaVencimiento = usaLoteYVencimiento() ? normalizarFechaISO(document.getElementById('prodVencimiento').value) : '';
+      const proveedor = (document.getElementById('prodProveedor').value || document.getElementById('prodProveedorSelect').value || '').trim() || 'Distribuidora Central';
+      const stock = Math.max(0, parseFloat(document.getElementById('prodStock').value) || 0);
+      const costo = Math.max(0, parseFloat(document.getElementById('prodCosto').value) || 0);
+      const precio = Math.max(0, parseFloat(document.getElementById('prodPrecio').value) || 0);
       const incluyeIva = document.getElementById('prodIncluyeIva').checked;
-      if (!codigo || !nombre || isNaN(costo) || costo < 0 || isNaN(precio) || precio < 0 || isNaN(stock) || stock < 0) return mostrarToast('Verifica los datos del producto.', 'warn', 'Inventario');
+      if (!codigo || !nombre) return;
+      const duplicado = productos.some(p => p.codigo.toLowerCase() === codigo.toLowerCase() && p.codigo !== codigoOriginal);
+      if (duplicado) return mostrarToast('Ya existe otro producto con ese código o SKU.', 'error', 'Duplicado');
       if (!proveedores.some(pr => pr.nombre.toLowerCase() === proveedor.toLowerCase())) {
         proveedores.push({ id: `prov-${Date.now()}`, nombre: proveedor, contacto: '', telefono: '', notas: '' });
       }
-      const duplicado = productos.find(p => p.codigo.toLowerCase() === codigo.toLowerCase() && p.codigo !== codigoOriginal);
-      if (duplicado) return mostrarToast('Ya existe otro producto con ese código o SKU.', 'warn', 'Inventario');
-      const nuevoProd = { codigo, nombre, categoria, proveedor, lote, fechaVencimiento, unidad, costo, precio, stock, incluyeIva };
+      const nuevoObj = { codigo, nombre, categoria, proveedor, lote, fechaVencimiento, unidad, costo, precio, stock, incluyeIva };
       if (codigoOriginal) {
         const idx = productos.findIndex(p => p.codigo === codigoOriginal);
-        if (idx !== -1) productos[idx] = nuevoProd;
-      } else productos.push(nuevoProd);
+        if (idx !== -1) {
+          const delta = stock - (Number(productos[idx].stock) || 0);
+          productos[idx] = nuevoObj;
+          if (delta !== 0) registrarMovimientoStock(codigo, nombre, delta, 'Edición producto');
+        }
+      } else {
+        productos.push(nuevoObj);
+        registrarMovimientoStock(codigo, nombre, stock, 'Alta producto');
+      }
       guardarEstado(); cerrarModalProducto(); actualizarVistas();
-      mostrarToast('Producto guardado.', 'success', 'Inventario');
+      mostrarToast('Producto guardado en el inventario.', 'success', 'Inventario');
     }
 
     function ajustarStock(codigo, delta) {
-      if (!esAdministrador()) return;
-      const p = productos.find(x => x.codigo === codigo); if (!p) return;
-      p.stock = Math.max(0, (Number(p.stock) || 0) + delta);
+      if (!esAdministrador()) return mostrarToast('Solo el Administrador puede ajustar existencias.', 'warn', 'Permisos');
+      const prod = productos.find(p => p.codigo === codigo); if (!prod) return;
+      prod.stock = Math.max(0, (Number(prod.stock) || 0) + delta);
+      registrarMovimientoStock(prod.codigo, prod.nombre, delta, delta > 0 ? 'Entrada rápida +1' : 'Salida rápida -1');
       guardarEstado(); actualizarVistas();
     }
+
     function eliminarProducto(codigo) {
-      if (!esAdministrador() || !confirm(`¿Eliminar el producto "${codigo}"?`)) return;
-      productos = productos.filter(x => x.codigo !== codigo);
-      carrito = carrito.filter(c => c.codigo !== codigo);
+      if (!esAdministrador()) return mostrarToast('Solo el Administrador puede eliminar productos.', 'warn', 'Permisos');
+      if (!confirm('¿Eliminar este producto del inventario?')) return;
+      const prod = productos.find(p => p.codigo === codigo);
+      if (prod) registrarMovimientoStock(prod.codigo, prod.nombre, -(Number(prod.stock) || 0), 'Eliminación');
+      productos = productos.filter(p => p.codigo !== codigo);
       guardarEstado(); actualizarVistas();
       mostrarToast('Producto eliminado.', 'info', 'Inventario');
     }
 
+    function abrirModalCliente(id = null) {
+      document.getElementById('formCliente').reset();
+      document.getElementById('cliEditId').value = '';
+      if (id) {
+        const c = clientes.find(x => x.id === id); if (!c) return;
+        document.getElementById('modalClienteTitulo').textContent = 'Editar Cliente';
+        document.getElementById('cliEditId').value = c.id;
+        document.getElementById('cliNombre').value = c.nombre;
+        document.getElementById('cliTelefono').value = c.telefono || '';
+        document.getElementById('cliNit').value = c.nit || 'CF';
+        document.getElementById('cliDireccion').value = c.direccion || '';
+      } else { document.getElementById('modalClienteTitulo').textContent = 'Nuevo Cliente'; }
+      document.getElementById('modalCliente').classList.add('open');
+    }
+    function cerrarModalCliente() { document.getElementById('modalCliente').classList.remove('open'); }
+    function guardarCliente(e) {
+      e.preventDefault();
+      const idEdit = document.getElementById('cliEditId').value;
+      const nombre = document.getElementById('cliNombre').value.trim();
+      const telefono = document.getElementById('cliTelefono').value.trim();
+      const nit = document.getElementById('cliNit').value.trim() || 'CF';
+      const direccion = document.getElementById('cliDireccion').value.trim();
+      if (!nombre) return;
+      if (idEdit) {
+        const c = clientes.find(x => x.id === idEdit);
+        if (c) Object.assign(c, { nombre, telefono, nit, direccion });
+      } else { clientes.push({ id: `cli-${Date.now()}`, nombre, telefono, nit, direccion, comprasHoy: 0 }); }
+      guardarEstado(); cerrarModalCliente(); actualizarVistas();
+      mostrarToast('Cliente guardado.', 'success', 'Clientes');
+    }
+    function eliminarCliente(id) {
+      if (id === 'cli-1' || !confirm('¿Eliminar este cliente?')) return;
+      clientes = clientes.filter(c => c.id !== id);
+      guardarEstado(); actualizarVistas();
+    }
+
+    function abrirModalProveedor(id = null) {
+      if (!esAdministrador()) return mostrarToast('Solo el Administrador puede gestionar proveedores.', 'warn', 'Permisos');
+      document.getElementById('formProveedor').reset();
+      document.getElementById('provEditId').value = '';
+      if (id) {
+        const pr = proveedores.find(x => x.id === id); if (!pr) return;
+        document.getElementById('modalProveedorTitulo').textContent = 'Editar Proveedor';
+        document.getElementById('provEditId').value = pr.id;
+        document.getElementById('provNombre').value = pr.nombre;
+        document.getElementById('provContacto').value = pr.contacto || '';
+        document.getElementById('provTelefono').value = pr.telefono || '';
+        document.getElementById('provNotas').value = pr.notas || '';
+      } else { document.getElementById('modalProveedorTitulo').textContent = 'Nuevo Proveedor'; }
+      document.getElementById('modalProveedor').classList.add('open');
+    }
+    function cerrarModalProveedor() { document.getElementById('modalProveedor').classList.remove('open'); }
+    function guardarProveedor(e) {
+      e.preventDefault();
+      if (!esAdministrador()) return;
+      const idEdit = document.getElementById('provEditId').value;
+      const nombre = document.getElementById('provNombre').value.trim();
+      const contacto = document.getElementById('provContacto').value.trim();
+      const telefono = document.getElementById('provTelefono').value.trim();
+      const notas = document.getElementById('provNotas').value.trim();
+      if (!nombre) return;
+      if (idEdit) {
+        const pr = proveedores.find(x => x.id === idEdit);
+        if (pr) {
+          const anterior = pr.nombre;
+          Object.assign(pr, { nombre, contacto, telefono, notas });
+          productos.forEach(p => { if ((p.proveedor || '').trim() === anterior) p.proveedor = nombre; });
+        }
+      } else { proveedores.push({ id: `prov-${Date.now()}`, nombre, contacto, telefono, notas }); }
+      guardarEstado(); cerrarModalProveedor(); actualizarVistas();
+      mostrarToast('Proveedor guardado.', 'success', 'Proveedores');
+    }
+    function eliminarProveedor(id) {
+      if (!esAdministrador() || !confirm('¿Eliminar este proveedor?')) return;
+      proveedores = proveedores.filter(pr => pr.id !== id);
+      guardarEstado(); actualizarVistas();
+    }
+
+    function abrirModalUsuario(id = null) {
+      if (!esAdministrador()) return mostrarToast('Solo el Administrador puede gestionar usuarios.', 'warn', 'Permisos');
+      document.getElementById('formUsuario').reset();
+      document.getElementById('usrEditId').value = '';
+      if (id) {
+        const u = usuarios.find(x => x.id === id); if (!u) return;
+        document.getElementById('modalUsuarioTitulo').textContent = 'Editar Usuario';
+        document.getElementById('usrEditId').value = u.id;
+        document.getElementById('usrNombre').value = u.nombre;
+        document.getElementById('usrUsuario').value = u.usuario;
+        document.getElementById('usrRol').value = normalizarRol(u.rol);
+        document.getElementById('usrPin').value = u.pin || '';
+        document.getElementById('usrEstado').value = u.estado || 'Activo';
+      } else { document.getElementById('modalUsuarioTitulo').textContent = 'Nuevo Usuario'; }
+      document.getElementById('modalUsuario').classList.add('open');
+    }
+    function cerrarModalUsuario() { document.getElementById('modalUsuario').classList.remove('open'); }
+    function guardarUsuario(e) {
+      e.preventDefault();
+      if (!esAdministrador()) return;
+      const idEdit = document.getElementById('usrEditId').value;
+      const nombre = document.getElementById('usrNombre').value.trim();
+      const usuario = document.getElementById('usrUsuario').value.trim().toLowerCase();
+      const rol = normalizarRol(document.getElementById('usrRol').value);
+      const pin = document.getElementById('usrPin').value.trim();
+      const estado = document.getElementById('usrEstado').value;
+      if (!nombre || !usuario || !pin) return;
+      if (usuarios.some(u => u.usuario.toLowerCase() === usuario && u.id !== idEdit)) return mostrarToast('Ese nombre de usuario ya existe.', 'error', 'Usuarios');
+      if (idEdit) {
+        const u = usuarios.find(x => x.id === idEdit);
+        if (u) Object.assign(u, { nombre, usuario, rol, pin, estado });
+      } else { usuarios.push({ id: `usr-${Date.now()}`, nombre, usuario, rol, pin, estado }); }
+      guardarEstado(); cerrarModalUsuario(); actualizarVistas();
+      mostrarToast('Usuario guardado.', 'success', 'Usuarios');
+    }
+    function eliminarUsuario(id) {
+      if (!esAdministrador() || usuarios.length <= 1 || !confirm('¿Eliminar este usuario?')) return;
+      usuarios = usuarios.filter(u => u.id !== id);
+      if (operadorActivoId === id) operadorActivoId = usuarios[0].id;
+      guardarEstado(); actualizarVistas();
+    }
+
+    function abrirModalWhatsAppAgotados() {
+      if (!esAdministrador()) return mostrarToast('Solo el Administrador puede enviar pedidos por WhatsApp.', 'warn', 'Permisos');
+      sincronizarCatalogos();
+      document.getElementById('waFiltroProveedor').value = document.getElementById('invProveedorFilter').value || '';
+      document.getElementById('waNivelStock').value = 'bajo';
+      autocompletarTelefonoProveedorWA();
+      generarMensajeWhatsApp();
+      document.getElementById('modalWhatsApp').classList.add('open');
+    }
+    function abrirWhatsAppParaProveedor(nombreProveedor, telefonoLimpio) {
+      if (!esAdministrador()) return mostrarToast('Solo el Administrador puede enviar pedidos por WhatsApp.', 'warn', 'Permisos');
+      sincronizarCatalogos();
+      document.getElementById('waFiltroProveedor').value = nombreProveedor;
+      document.getElementById('waNivelStock').value = 'bajo';
+      document.getElementById('waTelefono').value = telefonoLimpio || '';
+      generarMensajeWhatsApp();
+      document.getElementById('modalWhatsApp').classList.add('open');
+    }
+    function cerrarModalWhatsApp() { document.getElementById('modalWhatsApp').classList.remove('open'); }
+    function autocompletarTelefonoProveedorWA() {
+      const provNombre = document.getElementById('waFiltroProveedor').value;
+      const inpTel = document.getElementById('waTelefono');
+      if (!provNombre) { inpTel.value = ''; return; }
+      const pr = proveedores.find(x => x.nombre === provNombre);
+      if (pr && limpiarTelefonoWA(pr.telefono)) inpTel.value = limpiarTelefonoWA(pr.telefono);
+    }
+    function generarMensajeWhatsApp() {
+      const provFiltro = document.getElementById('waFiltroProveedor').value;
+      const nivel = document.getElementById('waNivelStock').value;
+      const umbral = getUmbralStock();
+      const lista = productos.filter(p => {
+        const s = Number(p.stock) || 0;
+        const cumpleNivel = nivel === 'cero' ? s <= 0 : s <= umbral;
+        const cumpleProv = !provFiltro || (p.proveedor || '').trim() === provFiltro;
+        return cumpleNivel && cumpleProv;
+      });
+      const negocio = (ajustes.nombreNegocio || 'OSMOPOS PRO').trim();
+      const fecha = new Date().toLocaleDateString('es-GT');
+      const nota = (ajustes.notaPedido || '').trim();
+      if (lista.length === 0) {
+        document.getElementById('waMensajePreview').value = `Hola, le saludamos de *${negocio}* (${fecha}). No hay productos agotados o en bajo stock para el filtro seleccionado.`;
+        return;
+      }
+      const lineas = lista.map((p, i) => `${i + 1}. *${p.nombre}* (${p.codigo}) — Stock: ${formatStock(p.stock, p.unidad)}${(p.proveedor || '').trim() ? ` [${p.proveedor.trim()}]` : ''}`);
+      document.getElementById('waMensajePreview').value = [`Hola, le compartimos el reporte de *${negocio}* (${fecha})${provFiltro ? ` para *${provFiltro}*` : ''}:`, '', ...lineas, '', nota].filter(Boolean).join('\n');
+    }
+    async function copiarMensajeWhatsApp() {
+      const txt = document.getElementById('waMensajePreview').value;
+      try { await navigator.clipboard.writeText(txt); mostrarToast('Mensaje copiado al portapapeles.', 'success', 'WhatsApp'); }
+      catch (_) { mostrarToast('Selecciona y copia el texto manualmente.', 'info', 'WhatsApp'); }
+    }
+    function enviarWhatsAppAhora() {
+      const msg = document.getElementById('waMensajePreview').value.trim();
+      if (!msg) return;
+      const tel = limpiarTelefonoWA(document.getElementById('waTelefono').value);
+      window.open(tel ? `https://wa.me/${tel}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
+    function cargarFormularioAjustes() {
+      document.getElementById('cfgTipoNegocio').value = ajustes.tipoNegocio || 'tienda';
+      document.getElementById('cfgNombreNegocio').value = ajustes.nombreNegocio || '';
+      document.getElementById('cfgTelefono').value = ajustes.telefono || '';
+      document.getElementById('cfgMoneda').value = ajustes.moneda || 'Q';
+      document.getElementById('cfgDireccion').value = ajustes.direccion || '';
+      document.getElementById('cfgUmbralStock').value = ajustes.umbralStock ?? 5;
+      document.getElementById('cfgIvaPct').value = ajustes.ivaPct ?? 12;
+      document.getElementById('cfgNotaPedido').value = ajustes.notaPedido || '';
+      previsualizarRubroEnAjustes();
+      leerSnapshotIndexedDB();
+    }
+
+    function guardarAjustesDesdeForm() {
+      if (!esAdministrador()) return mostrarToast('Solo el Administrador puede modificar los ajustes.', 'warn', 'Permisos');
+      const tipoAnterior = ajustes.tipoNegocio || 'tienda';
+      const tipoNuevo = document.getElementById('cfgTipoNegocio').value || 'tienda';
+      const cfgAnterior = getRubroConfig(tipoAnterior);
+      const cfgNuevo = getRubroConfig(tipoNuevo);
+      const notaActual = document.getElementById('cfgNotaPedido').value.trim();
+
+      ajustes = {
+        tipoNegocio: tipoNuevo,
+        nombreNegocio: document.getElementById('cfgNombreNegocio').value.trim() || 'OSMOPOS PRO',
+        telefono: document.getElementById('cfgTelefono').value.trim(),
+        moneda: document.getElementById('cfgMoneda').value.trim() || 'Q',
+        direccion: document.getElementById('cfgDireccion').value.trim(),
+        umbralStock: Math.max(0, parseInt(document.getElementById('cfgUmbralStock').value, 10) || 0),
+        ivaPct: Math.max(0, parseFloat(document.getElementById('cfgIvaPct').value) || 0),
+        notaPedido: (!notaActual || notaActual === cfgAnterior.notaPedido) ? cfgNuevo.notaPedido : notaActual
+      };
+      if (tipoAnterior !== tipoNuevo) {
+        cfgNuevo.proveedores.forEach(nom => {
+          if (!proveedores.some(p => p.nombre.toLowerCase() === nom.toLowerCase())) {
+            proveedores.push({ id: `prov-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, nombre: nom, contacto: '', telefono: '', notas: `Rubro: ${cfgNuevo.label}` });
+          }
+        });
+      }
+      guardarEstado(); sincronizarCatalogos(); cargarFormularioAjustes(); actualizarVistas();
+      mostrarToast(`Ajustes guardados (${cfgNuevo.label}).`, 'success', 'Ajustes');
+    }
+
+    function exportarRespaldoJSON() {
+      if (!esAdministrador()) return mostrarToast('Solo el Administrador puede exportar respaldos.', 'warn', 'Permisos');
+      const blob = new Blob([JSON.stringify(construirSnapshotActual(), null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `osmopos-pro-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click(); URL.revokeObjectURL(url);
+      mostrarToast('Respaldo JSON descargado.', 'success', 'Respaldo');
+    }
+
+    function importarRespaldoJSON(event) {
+      if (!esAdministrador()) return mostrarToast('Solo el Administrador puede importar respaldos.', 'warn', 'Permisos');
+      const file = event.target.files && event.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!Array.isArray(data.productos)) return mostrarToast('Archivo de respaldo no válido.', 'error', 'Respaldo');
+          aplicarDatosCargados(data);
+          guardarEstado(); actualizarVistas();
+          mostrarToast('Respaldo JSON importado correctamente.', 'success', 'Respaldo');
+        } catch (_) { mostrarToast('Error al leer el archivo JSON.', 'error', 'Respaldo'); }
+      };
+      reader.readAsText(file);
+    }
+
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'F2') { e.preventDefault(); cambiarModulo('caja', document.querySelector('.sidebar .nav-item[data-mod="caja"]')); document.getElementById('barcodeInput').focus(); }
-      else if (e.key === 'F9') { e.preventDefault(); procesarVenta(); }
-      else if (e.key === 'Escape') {
+      if (e.key === 'F2') {
+        e.preventDefault();
+        cambiarModulo('caja', document.querySelector('.sidebar .nav-item[data-mod="caja"]'));
+        document.getElementById('barcodeInput').focus();
+      }
+      if (e.key === 'F9') { e.preventDefault(); procesarVenta(); }
+      if (e.key === 'Escape') {
         cerrarMenuMasMovil();
-        cerrarSelectorFormatoImpresion();
-        cerrarModalProducto(); cerrarModalCliente(); cerrarModalProveedor(); cerrarModalUsuario(); cerrarModalWhatsApp(); cerrarModalTicketImpresion();
+        cerrarModalProducto(); cerrarModalCliente(); cerrarModalProveedor();
+        cerrarModalUsuario(); cerrarModalWhatsApp(); cerrarModalCorteCaja();
+        cerrarSelectorFormatoImpresion(); cerrarModalTicketImpresion();
       }
     });
 
     function actualizarReloj() {
-      document.getElementById('clockDisplay').textContent = new Date().toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const now = new Date();
+      document.getElementById('clockDisplay').textContent = `${now.toLocaleDateString('es-GT')} ${now.toLocaleTimeString('es-GT')}`;
     }
-    setInterval(actualizarReloj, 1000); actualizarReloj();
 
     cargarEstado();
-    actualizarEstadoRed();
     asegurarControlesReporte();
+    seleccionarMetodoPago('Efectivo');
     actualizarVistas();
+    actualizarReloj();
+    actualizarEstadoRed();
+    setInterval(actualizarReloj, 1000);
     inicializarFirebaseOsmopos();
     abrirModalLogin();
   </script>
