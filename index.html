@@ -1988,18 +1988,21 @@
     </div>
   </div>
 
-  <!-- MODAL REIMPRESIÓN DE TICKET -->
+  <!-- MODAL REIMPRESIÓN / CONFIRMACIÓN DE TICKET -->
   <div id="modalTicketImpresion" class="modal-backdrop">
     <div class="modal-card" style="max-width:380px;">
       <div class="modal-header">
-        <span>Reimpresión de Ticket</span>
+        <span id="modalTicketTitulo">Reimpresión de Ticket</span>
         <button type="button" class="btn-top" onclick="cerrarModalTicketImpresion()">✕</button>
       </div>
       <div class="modal-body">
+        <div id="ventaPendienteAviso" style="display:none; background:#fef3c7; color:#92400e; border:1px solid #fde68a; border-radius:6px; padding:7px 9px; font-size:11.5px; font-weight:700;">
+          Venta pendiente: elige Ticket o Carta para registrar el cobro. Si cierras, se cancela.
+        </div>
         <div id="ticketImpresionContenido" class="ticket-print-paper"></div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn-secondary" onclick="cerrarModalTicketImpresion()">Cerrar</button>
+        <button type="button" id="btnCerrarModalTicket" class="btn-secondary" onclick="cerrarModalTicketImpresion()">Cerrar</button>
         <button type="button" class="btn-primary" onclick="abrirSelectorFormatoImpresion()">Imprimir Ticket</button>
       </div>
     </div>
@@ -2013,7 +2016,7 @@
         <button type="button" class="btn-top" onclick="cerrarSelectorFormatoImpresion()">✕</button>
       </div>
       <div class="modal-body">
-        <p style="font-size:12.5px; color:#475569;">Elige el formato para este comprobante:</p>
+        <p style="font-size:12.5px; color:#475569;">Elige el formato para confirmar y emitir este comprobante:</p>
         <div class="print-choice-grid">
           <button type="button" class="print-choice-btn" onclick="ejecutarImpresionFormato('ticket')">
             <span>Imprimir Ticket</span>
@@ -2039,6 +2042,7 @@
     const ITEMS_POR_PAGINA = 60;
 
     let silenciarSyncNube = false;
+    let ventaPendienteCobro = null;
 
     function actualizarEstadoNube(texto) {
       const el = document.getElementById('cloudSyncStatus');
@@ -3843,6 +3847,40 @@
       actualizarVistas();
     }
 
+    function construirHtmlComprobante(v, esPendiente = false) {
+      const items = Array.isArray(v.items) && v.items.length > 0
+        ? v.items.map(it => `<div class="ticket-print-row"><span>${it.cantidad}x ${escapeHtml(it.nombre)}</span><span>${fmtMoneda(it.precio * it.cantidad)}</span></div>`).join('')
+        : `<div class="ticket-print-row"><span>${v.articulos} artículo(s)</span><span>${fmtMoneda(v.total)}</span></div>`;
+
+      const pagoHtml = typeof v.efectivoRecibido === 'number'
+        ? `<div class="ticket-print-row"><span>Pago (${escapeHtml(v.modoPago || 'Efectivo')})</span><span>${fmtMoneda(v.efectivoRecibido)}</span></div>
+           <div class="ticket-print-row"><span>Cambio / Vuelto</span><strong>${fmtMoneda(v.cambio || 0)}</strong></div>`
+        : '';
+
+      const estadoHtml = esPendiente
+        ? `<div class="ticket-anulada-watermark" style="color:#b45309;border-color:#d97706;">PENDIENTE DE CONFIRMAR<br><small>Elige Ticket o Carta para efectuar la venta</small></div>`
+        : (v.estado === 'Anulada'
+            ? `<div class="ticket-anulada-watermark">ANULADA (${escapeHtml(v.anuladaEn || '')})<br><small>${escapeHtml(v.motivoAnulacion || '')}</small></div>`
+            : '');
+
+      return `
+        <div class="ticket-print-head">
+          <strong>${escapeHtml(ajustes.nombreNegocio || 'OSMOPOS PRO')}</strong><br>
+          ${ajustes.direccion ? `<div>${escapeHtml(ajustes.direccion)}</div>` : ''}
+          ${ajustes.telefono ? `<div>Tel: ${escapeHtml(ajustes.telefono)}</div>` : ''}
+          <div>${esPendiente ? 'BORRADOR DE COBRO' : 'COMPROBANTE'} • Folio: <strong>${escapeHtml(v.folio || v.id)}</strong></div>
+          <div>${escapeHtml(v.fechaISO || '')} ${escapeHtml(v.hora || '')}</div>
+        </div>
+        <div>Vendedor: ${escapeHtml(v.vendedorNombre)} (@${escapeHtml(v.vendedorUsuario)})</div>
+        <div>Cliente: ${escapeHtml(v.clienteNombre || 'CF')}</div>
+        <hr style="border:none;border-top:1px dashed #cbd5e1;margin:6px 0;" />
+        ${items}
+        <div class="ticket-print-total"><span>TOTAL</span><span>${fmtMoneda(v.total)}</span></div>
+        ${pagoHtml}
+        ${estadoHtml}
+      `;
+    }
+
     async function procesarVenta() {
       if (cobrandoVenta) return;
       const op = getOperadorActual();
@@ -3903,30 +3941,63 @@
           motivoAnulacion: ''
         };
 
-        itemsSnap.forEach(item => {
-          const p = productos.find(x => x.codigo === item.codigo);
-          if (p) p.stock = Math.max(0, Number(p.stock) - item.cantidad);
-        });
+        ventaPendienteCobro = ventaObj;
 
-        if (cliId) {
-          const cli = clientes.find(c => c.id === cliId);
-          if (cli) cli.comprasHoy = (Number(cli.comprasHoy) || 0) + total;
-        }
+        const paper = document.getElementById('ticketImpresionContenido');
+        paper.classList.remove('formato-carta');
+        paper.innerHTML = construirHtmlComprobante(ventaObj, true);
 
-        historialVentas.push(ventaObj);
-        carrito = [];
-        modoPagoExacto = true;
-        billeteSeleccionado = null;
-        efectivoRecibidoManual = 0;
-        recalcularTotalesDia(obtenerFechaLocalISO(ahora));
-        guardarEstado();
-        actualizarVistas();
-        reimprimirTicketVenta(ventaObj.id);
+        const titulo = document.getElementById('modalTicketTitulo');
+        const aviso = document.getElementById('ventaPendienteAviso');
+        const btnCerrar = document.getElementById('btnCerrarModalTicket');
+        if (titulo) titulo.textContent = 'Confirmar Cobro e Impresión';
+        if (aviso) aviso.style.display = 'block';
+        if (btnCerrar) btnCerrar.textContent = 'Cancelar cobro';
+
+        document.getElementById('modalTicketImpresion').classList.add('open');
       } catch (err) {
-        alert('No se pudo cobrar: ' + (err.message || err));
+        alert('No se pudo preparar el cobro: ' + (err.message || err));
       } finally {
         cobrandoVenta = false;
       }
+    }
+
+    function confirmarVentaPendiente() {
+      if (!ventaPendienteCobro) return null;
+      const ventaObj = ventaPendienteCobro;
+
+      (ventaObj.items || []).forEach(item => {
+        const p = productos.find(x => x.codigo === item.codigo);
+        if (p) p.stock = Math.max(0, Number(p.stock) - Number(item.cantidad || 0));
+      });
+
+      if (ventaObj.clienteId) {
+        const cli = clientes.find(c => c.id === ventaObj.clienteId);
+        if (cli) cli.comprasHoy = (Number(cli.comprasHoy) || 0) + Number(ventaObj.total || 0);
+      }
+
+      historialVentas.push(ventaObj);
+      carrito = [];
+      modoPagoExacto = true;
+      billeteSeleccionado = null;
+      efectivoRecibidoManual = 0;
+      ventaPendienteCobro = null;
+
+      recalcularTotalesDia(ventaObj.fechaISO || obtenerFechaLocalISO());
+      guardarEstado();
+      actualizarVistas();
+
+      const aviso = document.getElementById('ventaPendienteAviso');
+      const titulo = document.getElementById('modalTicketTitulo');
+      const btnCerrar = document.getElementById('btnCerrarModalTicket');
+      if (aviso) aviso.style.display = 'none';
+      if (titulo) titulo.textContent = 'Reimpresión de Ticket';
+      if (btnCerrar) btnCerrar.textContent = 'Cerrar';
+
+      const paper = document.getElementById('ticketImpresionContenido');
+      if (paper) paper.innerHTML = construirHtmlComprobante(ventaObj, false);
+
+      return ventaObj;
     }
 
     async function anularVenta(ventaId) {
@@ -3963,41 +4034,32 @@
     function reimprimirTicketVenta(ventaId) {
       const v = historialVentas.find(x => x.id === ventaId);
       if (!v) return;
-      const items = Array.isArray(v.items) && v.items.length > 0
-        ? v.items.map(it => `<div class="ticket-print-row"><span>${it.cantidad}x ${escapeHtml(it.nombre)}</span><span>${fmtMoneda(it.precio * it.cantidad)}</span></div>`).join('')
-        : `<div class="ticket-print-row"><span>${v.articulos} artículo(s)</span><span>${fmtMoneda(v.total)}</span></div>`;
-
-      const pagoHtml = typeof v.efectivoRecibido === 'number'
-        ? `<div class="ticket-print-row"><span>Pago (${escapeHtml(v.modoPago || 'Efectivo')})</span><span>${fmtMoneda(v.efectivoRecibido)}</span></div>
-           <div class="ticket-print-row"><span>Cambio / Vuelto</span><strong>${fmtMoneda(v.cambio || 0)}</strong></div>`
-        : '';
-
-      const anuladaHtml = v.estado === 'Anulada'
-        ? `<div class="ticket-anulada-watermark">ANULADA (${escapeHtml(v.anuladaEn || '')})<br><small>${escapeHtml(v.motivoAnulacion || '')}</small></div>`
-        : '';
+      ventaPendienteCobro = null;
 
       const paper = document.getElementById('ticketImpresionContenido');
       paper.classList.remove('formato-carta');
-      paper.innerHTML = `
-        <div class="ticket-print-head">
-          <strong>${escapeHtml(ajustes.nombreNegocio || 'OSMOPOS PRO')}</strong><br>
-          ${ajustes.direccion ? `<div>${escapeHtml(ajustes.direccion)}</div>` : ''}
-          ${ajustes.telefono ? `<div>Tel: ${escapeHtml(ajustes.telefono)}</div>` : ''}
-          <div>COMPROBANTE • Folio: <strong>${escapeHtml(v.folio || v.id)}</strong></div>
-          <div>${escapeHtml(v.fechaISO || '')} ${escapeHtml(v.hora || '')}</div>
-        </div>
-        <div>Vendedor: ${escapeHtml(v.vendedorNombre)} (@${escapeHtml(v.vendedorUsuario)})</div>
-        <div>Cliente: ${escapeHtml(v.clienteNombre || 'CF')}</div>
-        <hr style="border:none;border-top:1px dashed #cbd5e1;margin:6px 0;" />
-        ${items}
-        <div class="ticket-print-total"><span>TOTAL</span><span>${fmtMoneda(v.total)}</span></div>
-        ${pagoHtml}
-        ${anuladaHtml}
-      `;
+      paper.innerHTML = construirHtmlComprobante(v, false);
+
+      const aviso = document.getElementById('ventaPendienteAviso');
+      const titulo = document.getElementById('modalTicketTitulo');
+      const btnCerrar = document.getElementById('btnCerrarModalTicket');
+      if (aviso) aviso.style.display = 'none';
+      if (titulo) titulo.textContent = 'Reimpresión de Ticket';
+      if (btnCerrar) btnCerrar.textContent = 'Cerrar';
+
       document.getElementById('modalTicketImpresion').classList.add('open');
     }
 
     function cerrarModalTicketImpresion() {
+      if (ventaPendienteCobro) {
+        ventaPendienteCobro = null;
+      }
+      const aviso = document.getElementById('ventaPendienteAviso');
+      const titulo = document.getElementById('modalTicketTitulo');
+      const btnCerrar = document.getElementById('btnCerrarModalTicket');
+      if (aviso) aviso.style.display = 'none';
+      if (titulo) titulo.textContent = 'Reimpresión de Ticket';
+      if (btnCerrar) btnCerrar.textContent = 'Cerrar';
       document.getElementById('modalTicketImpresion').classList.remove('open');
     }
 
@@ -4012,6 +4074,10 @@
     }
 
     function ejecutarImpresionFormato(formato) {
+      if (ventaPendienteCobro) {
+        confirmarVentaPendiente();
+      }
+
       const esCarta = formato === 'carta';
       const paper = document.getElementById('ticketImpresionContenido');
       if (paper) paper.classList.toggle('formato-carta', esCarta);
