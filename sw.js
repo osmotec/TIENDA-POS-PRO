@@ -1,4 +1,4 @@
-const CACHE_NAME = 'const CACHE_NAME = 'osmopos-pro-v1.0.2';
+const CACHE_NAME = 'osmopos-pro-v1.0';
 const APP_SHELL = [
   './',
   './index.html',
@@ -9,78 +9,12 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-
-  const url = new URL(req.url);
-
-  // Nunca interceptar llamadas de Firestore / Google APIs
-  if (url.hostname.includes('firestore.googleapis.com') || url.hostname.includes('googleapis.com')) {
-    return;
-  }
-
-  // Navegación / HTML: Network-first con fallback a caché
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          return res;
-        })
-        .catch(() => caches.match('./index.html'))
-    );
-    return;
-  }
-
-  // Assets locales / SDK: Cache-first con actualización en segundo plano
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const fetchPromise = fetch(req)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(APP_SHELL).catch((err) => {
+        console.warn('No se pudieron precachear algunos archivos:', err);
+      });
     })
   );
-});
-';
-const APP_SHELL = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
-];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
-  );
   self.skipWaiting();
 });
 
@@ -103,18 +37,22 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Nunca interceptar llamadas de Firestore / Google APIs
-  if (url.hostname.includes('firestore.googleapis.com') || url.hostname.includes('googleapis.com')) {
+  // No cachear peticiones de Firebase / Firestore
+  if (
+    url.hostname.includes('firestore.googleapis.com') ||
+    url.hostname.includes('firebaseio.com') ||
+    url.hostname.includes('gstatic.com')
+  ) {
     return;
   }
 
-  // Navegación / HTML: Network-first con fallback a caché
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
+  // Para la página principal (HTML): primero red, luego caché
+  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
     event.respondWith(
       fetch(req)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
           return res;
         })
         .catch(() => caches.match('./index.html'))
@@ -122,19 +60,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Assets locales / SDK: Cache-first con actualización en segundo plano
+  // Para íconos, manifest y otros recursos: caché con respaldo de red
   event.respondWith(
     caches.match(req).then((cached) => {
-      const fetchPromise = fetch(req)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
+      if (cached) return cached;
+      return fetch(req).then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      });
     })
   );
 });
