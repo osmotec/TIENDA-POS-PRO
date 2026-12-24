@@ -3,7 +3,7 @@
   "short_name": "OSMOPOS",
   "description": "Sistema POS y control de inventario OSMOTEC para Los Amates.",
   "version": "1.0",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
