@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#0f172a" />
   <title>OSMOPOS PRO</title>
   <link rel="manifest" href="./manifest.json" />
+  <!-- Firebase JS SDK v10 compat (Proyecto dedicado: osmopos-pro) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --bg-app: #f1f5f9;
@@ -1487,8 +1490,9 @@
             </div>
 
             <div class="settings-card">
-              <h3>Respaldo y Datos Locales (Offline)</h3>
+              <h3>Respaldo y Nube (osmopos-pro)</h3>
               <div class="action-group" style="flex-wrap:wrap;">
+                <button type="button" class="btn-secondary" onclick="cargarDesdeFirestoreOsmopos(true)">Sincronizar ahora</button>
                 <button type="button" class="btn-secondary" onclick="forzarRespaldoIndexedDB()">Guardar espejo IndexedDB</button>
                 <button type="button" class="btn-secondary" onclick="exportarRespaldoJSON()">Exportar Respaldo (.json)</button>
                 <label class="btn-secondary" style="cursor:pointer;">
@@ -1496,7 +1500,7 @@
                   <input type="file" id="importarJsonFile" accept="application/json" style="display:none;" onchange="importarRespaldoJSON(event)" />
                 </label>
               </div>
-              <span class="hint-text">Modo 100% offline: el estado se guarda en <code>localStorage</code> y <code>IndexedDB</code> en este dispositivo.</span>
+              <span class="hint-text">Sincronizado con Firebase Firestore proyecto <code>osmopos-pro</code> + respaldo local en <code>localStorage</code> y <code>IndexedDB</code>.</span>
             </div>
           </div>
         </section>
@@ -1505,9 +1509,9 @@
 
     <footer class="status-bar">
       <div class="status-bar-main">
-        <span id="netStatusDot" class="status-dot offline"></span>
-        <span id="netStatusText">Modo Offline</span> •
-        <span id="cloudSyncStatus">Almacenamiento local listo</span> •
+        <span id="netStatusDot" class="status-dot"></span>
+        <span id="netStatusText">Online</span> •
+        <span id="cloudSyncStatus">Nube: conectando...</span> •
         <span id="statusBarBrand">OSMOPOS PRO</span>
         <span class="status-shortcuts">• Listo para operar (F2: Buscar | F9: Cobrar)</span>
       </div>
@@ -2041,6 +2045,22 @@
     const TICKET_POS_KEY = 'osmopos_pro_ticket_pos_v1';
     const ITEMS_POR_PAGINA = 60;
 
+    /* FIREBASE FIRESTORE (PROYECTO DEDICADO: osmopos-pro) */
+    const FIREBASE_CONFIG_OSMOPOS = {
+      apiKey: "AIzaSyBMXyuj_Ms1SBIGsJsCedllccy_SfWYpSQ",
+      authDomain: "osmopos-pro.firebaseapp.com",
+      projectId: "osmopos-pro",
+      storageBucket: "osmopos-pro.firebasestorage.app",
+      messagingSenderId: "694790793145",
+      appId: "1:694790793145:web:4f20c5118cfcd81d033868",
+      measurementId: "G-E0FZ47694Q"
+    };
+
+    let dbCloud = null;
+    let nubeLista = false;
+    let timerSyncNube = null;
+    const DOC_ESTADO_OSMOPOS = 'osmopos_pro_main';
+
     let silenciarSyncNube = false;
     let ventaPendienteCobro = null;
 
@@ -2052,9 +2072,96 @@
     function actualizarEstadoRed() {
       const dot = document.getElementById('netStatusDot');
       const txt = document.getElementById('netStatusText');
-      if (dot) dot.classList.add('offline');
-      if (txt) txt.textContent = 'Modo Offline';
-      actualizarEstadoNube('Almacenamiento local listo');
+      const enLinea = navigator.onLine;
+      if (enLinea && nubeLista) {
+        if (dot) dot.classList.remove('offline');
+        if (txt) txt.textContent = 'Online';
+        actualizarEstadoNube('Nube: osmopos-pro OK');
+      } else if (enLinea) {
+        if (dot) dot.classList.remove('offline');
+        if (txt) txt.textContent = 'Online';
+        actualizarEstadoNube('Nube: iniciando...');
+      } else {
+        if (dot) dot.classList.add('offline');
+        if (txt) txt.textContent = 'Modo Offline';
+        actualizarEstadoNube('Almacenamiento local listo');
+      }
+    }
+
+    window.addEventListener('online', () => {
+      actualizarEstadoRed();
+      if (nubeLista) cargarDesdeFirestoreOsmopos(false);
+    });
+    window.addEventListener('offline', actualizarEstadoRed);
+
+    function inicializarFirebaseOsmopos() {
+      try {
+        if (typeof firebase === 'undefined') {
+          actualizarEstadoNube('Nube: SDK no cargado (local)');
+          return;
+        }
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG_OSMOPOS);
+        }
+        dbCloud = firebase.firestore();
+        dbCloud.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+        nubeLista = true;
+        actualizarEstadoRed();
+        cargarDesdeFirestoreOsmopos(false);
+      } catch (err) {
+        console.error('Firebase osmopos-pro:', err);
+        actualizarEstadoNube('Nube: error local');
+      }
+    }
+
+    async function cargarDesdeFirestoreOsmopos(mostrarAviso = false) {
+      if (!dbCloud || !nubeLista) return;
+      try {
+        actualizarEstadoNube('Nube: sincronizando...');
+        const snap = await dbCloud.collection('osmopos_state').doc(DOC_ESTADO_OSMOPOS).get();
+        if (!snap.exists) {
+          actualizarEstadoNube('Nube: osmopos-pro lista');
+          if (mostrarAviso) alert('Aún no hay datos en la nube. Al guardar cambios se subirán a osmopos-pro.');
+          return;
+        }
+        const data = snap.data();
+        if (!data || !Array.isArray(data.productos)) return;
+
+        const localRaw = localStorage.getItem(STORAGE_KEY);
+        const localUpdated = localRaw ? (JSON.parse(localRaw).updatedAt || 0) : 0;
+        const cloudUpdated = Number(data.updatedAt || 0);
+
+        if (mostrarAviso || cloudUpdated >= localUpdated) {
+          aplicarDatosCargados(data);
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...construirSnapshotActual(), updatedAt: cloudUpdated }));
+          } catch (_) {}
+          actualizarVistas();
+          actualizarEstadoNube('Nube: osmopos-pro OK');
+          if (mostrarAviso) alert('Sincronización completada desde osmopos-pro.');
+        } else {
+          actualizarEstadoNube('Nube: osmopos-pro OK');
+        }
+      } catch (err) {
+        console.warn('Lectura Firestore:', err);
+        actualizarEstadoNube('Nube: pendiente (offline)');
+        if (mostrarAviso) alert('No se pudo conectar con Firestore: ' + (err.message || err));
+      }
+    }
+
+    function programarSyncFirestoreOsmopos(payloadObj) {
+      if (!dbCloud || !nubeLista || silenciarSyncNube) return;
+      clearTimeout(timerSyncNube);
+      actualizarEstadoNube('Nube: guardando...');
+      timerSyncNube = setTimeout(async () => {
+        try {
+          await dbCloud.collection('osmopos_state').doc(DOC_ESTADO_OSMOPOS).set(payloadObj, { merge: false });
+          actualizarEstadoNube('Nube: osmopos-pro OK');
+        } catch (err) {
+          console.warn('Escritura Firestore:', err);
+          actualizarEstadoNube('Nube: pendiente (offline)');
+        }
+      }, 450);
     }
 
     if ('serviceWorker' in navigator) {
@@ -2088,7 +2195,7 @@
         const tx = db.transaction(IDB_STORE, 'readwrite');
         tx.objectStore(IDB_STORE).put({
           key: STORAGE_KEY,
-          updatedAt: Date.now(),
+          updatedAt: payloadObj.updatedAt || Date.now(),
           data: payloadObj
         });
       } catch (_) {}
@@ -2907,7 +3014,8 @@
 
     function construirSnapshotActual() {
       return {
-        productos, proveedores, clientes, usuarios, historialVentas, operadorActivoId, ajustes, ventasHoy, ingresosHoy
+        productos, proveedores, clientes, usuarios, historialVentas, operadorActivoId, ajustes, ventasHoy, ingresosHoy,
+        updatedAt: Date.now()
       };
     }
 
@@ -2992,9 +3100,7 @@
         alert('No se pudo guardar en localStorage (límite de espacio alcanzado).');
       }
       guardarSnapshotIndexedDB(snapshot);
-      if (!silenciarSyncNube) {
-        actualizarEstadoNube('Guardado local');
-      }
+      programarSyncFirestoreOsmopos(snapshot);
     }
 
     /* LOGIN VISUAL + OJO ANIMADO + QUIEBRE DE VIDRIO */
@@ -4408,33 +4514,35 @@
       const precio = parseFloat(document.getElementById('prodPrecio').value);
       const stock = parseFloat(document.getElementById('prodStock').value);
       const incluyeIva = document.getElementById('prodIncluyeIva').checked;
-      if (!codigo || !nombre || isNaN(precio) || isNaN(stock) || precio < 0 || stock < 0 || costo < 0) return alert('Revisa los datos.');
+      if (!codigo || !nombre || isNaN(precio) || isNaN(stock)) return;
+      const prodObj = {
+        codigo, nombre, categoria, proveedor,
+        lote, fechaVencimiento,
+        unidad, costo, precio, stock, incluyeIva
+      };
+
       if (proveedor && !proveedores.some(pr => pr.nombre.toLowerCase() === proveedor.toLowerCase())) {
         proveedores.push({ id: `prov-${Date.now()}`, nombre: proveedor, contacto: '', telefono: '', notas: '' });
       }
-      const datosProducto = { codigo, nombre, categoria, unidad, lote, fechaVencimiento, proveedor, costo, precio, stock, incluyeIva };
       if (codigoOriginal) {
-        if (codigo !== codigoOriginal && productos.some(p => p.codigo === codigo)) return alert('Código ya en uso.');
         const idx = productos.findIndex(p => p.codigo === codigoOriginal);
-        if (idx !== -1) productos[idx] = datosProducto;
-        const itemCar = carrito.find(c => c.codigo === codigoOriginal);
-        if (itemCar) { itemCar.codigo = codigo; itemCar.nombre = nombre; itemCar.costo = costo; itemCar.precio = precio; }
+        if (idx !== -1) productos[idx] = { ...productos[idx], ...prodObj };
       } else {
-        if (productos.some(p => p.codigo === codigo)) return alert('Código ya registrado.');
-        productos.push(datosProducto);
+        const ex = productos.findIndex(p => p.codigo.toLowerCase() === codigo.toLowerCase());
+        if (ex !== -1) productos[ex] = { ...productos[ex], ...prodObj };
+        else productos.push(prodObj);
       }
-
       guardarEstado(); cerrarModalProducto(); actualizarVistas();
     }
 
     async function ajustarStock(codigo, delta) {
       if (!esAdministrador()) return;
       const prod = productos.find(p => p.codigo === codigo); if (!prod) return;
-      prod.stock = Math.max(0, Number((Number(prod.stock) + delta).toFixed(2)));
+      prod.stock = Math.max(0, Number(prod.stock) + delta);
       guardarEstado(); actualizarVistas();
     }
 
-    function eliminarProducto(codigo) {
+    async function eliminarProducto(codigo) {
       if (!esAdministrador() || !confirm('¿Eliminar este producto?')) return;
       productos = productos.filter(p => p.codigo !== codigo);
       carrito = carrito.filter(c => c.codigo !== codigo);
@@ -4452,27 +4560,26 @@
         procesarVenta();
       } else if (e.key === 'Escape') {
         cerrarMenuMasMovil();
-        cerrarModalProducto();
-        cerrarModalWhatsApp();
-        cerrarModalCliente();
-        cerrarModalProveedor();
-        cerrarModalUsuario();
         cerrarSelectorFormatoImpresion();
-        cerrarModalTicketImpresion();
+        cerrarModalProducto(); cerrarModalCliente(); cerrarModalProveedor();
+        cerrarModalUsuario(); cerrarModalWhatsApp(); cerrarModalTicketImpresion();
       }
     });
 
     function actualizarReloj() {
-      const el = document.getElementById('clockDisplay');
-      if (el) el.textContent = new Date().toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const now = new Date();
+      document.getElementById('clockDisplay').textContent =
+        now.toLocaleDateString('es-GT') + ' • ' + now.toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
     setInterval(actualizarReloj, 1000);
     actualizarReloj();
-    actualizarEstadoRed();
+
     cargarEstado();
     asegurarControlesReporte();
+    actualizarEstadoRed();
     actualizarVistas();
     abrirModalLogin();
+    inicializarFirebaseOsmopos();
   </script>
 </body>
 </html>
